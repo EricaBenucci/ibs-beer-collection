@@ -21,7 +21,7 @@ a{color:#e0ac4c}
 </head>
 <body>
 <main class="box">
-  <a href="index.html"><img class="logo" src="LogoMy_BeersCollection.webp" alt="Home"></a>
+  <a href="index.html"><img class="logo" src="LogoMyBeersCollection.webp" alt="Home"></a>
   <h1 id="titolo">Accedi</h1>
   <p id="msg" role="alert"></p>
   <form id="modulo">
@@ -43,20 +43,40 @@ a{color:#e0ac4c}
 const $=id=>document.getElementById(id);
 const scrivi=t=>$('msg').textContent=t;
 const pagina=f=>new URL(f,location.href).href;
-let db,registra=false;
+let db,registra=false,reindirizzato=false;
 try{db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){scrivi('App non ancora collegata al database.')}
+
+function vaiAlProfilo(){
+  if(reindirizzato)return;
+  reindirizzato=true;
+  location.replace(pagina('profilo.html'));
+}
 
 function stato(utente){
   $('modulo').hidden=$('cambia').parentElement.hidden=!!utente;
   $('dentro').hidden=!utente;
   if(utente){$('titolo').textContent='Ciao!';scrivi('Sei dentro con '+utente.email)}
 }
-if(db)db.auth.getSession().then(({data})=>stato(data.session&&data.session.user));
+
+if(db){
+  db.auth.getSession().then(({data})=>{
+    const u=data.session&&data.session.user;
+    stato(u);
+    if(u)vaiAlProfilo();
+  });
+  db.auth.onAuthStateChange((evento,session)=>{
+    if(evento==='SIGNED_IN'&&session&&session.user){
+      stato(session.user);
+      vaiAlProfilo();
+    }
+  });
+}
 
 $('cambia').onclick=()=>{
   registra=!registra;
   document.querySelectorAll('.reg').forEach(e=>e.hidden=!registra);
   $('nick').required=$('eta').required=$('ok').required=registra;
+  $('pass').autocomplete=registra?'new-password':'current-password';
   $('titolo').textContent=registra?'Iscriviti':'Accedi';
   $('invia').textContent=registra?'Crea account':'Entra';
   $('cambia').textContent=registra?'Hai già un account? Accedi':'Non hai un account? Iscriviti';
@@ -68,12 +88,12 @@ $('modulo').onsubmit=async e=>{
   const email=$('email').value.trim(),password=$('pass').value;
   $('invia').disabled=true;scrivi('Un attimo...');
   const {data,error}=registra
-    ?await db.auth.signUp({email,password,options:{data:{nickname:$('nick').value.trim()},emailRedirectTo:pagina('accedi.html')}})
+    ?await db.auth.signUp({email,password,options:{data:{nickname:$('nick').value.trim()},emailRedirectTo:pagina('profilo.html')}})
     :await db.auth.signInWithPassword({email,password});
   $('invia').disabled=false;
   if(error)return scrivi(registra?'Iscrizione non riuscita: '+error.message:'Non riesco a farti entrare. Controlla email e password, e di aver confermato l\'email.');
   if(registra&&!data.session)return scrivi('Controlla la posta e conferma il tuo indirizzo.');
-  location.href='profilo.html';
+  vaiAlProfilo();
 };
 $('persa').onclick=async()=>{
   const email=$('email').value.trim();
