@@ -7,51 +7,33 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-*, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
-html, body { margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; color: #fff; }
-body { min-height: 100vh; background: linear-gradient(rgba(0,0,0,.65), rgba(0,0,0,.65)), url('sfondo-birra-scuola.webp') center / cover fixed, #15110d; padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
-a { color: inherit; text-decoration: none; }
-a:focus-visible { outline: 3px solid #f7d27c; }
-svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-
-header { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; padding: 8px 12px; background: rgba(0,0,0,.88); color: #e0ac4c; }
-header a { display: flex; justify-content: center; align-items: center; min-height: 48px; }
-header img { height: 64px; width: auto; display: block; }
-
-main { max-width: 900px; margin: 0 auto; padding: 8px; }
-.box { background: rgba(15,15,15,.92); border: 1px solid rgba(224,172,76,.45); border-radius: 16px; padding: 12px; text-align: center; }
-h1 { margin: 2px 0; font-size: 1.28rem; color: #e0ac4c; }
-h2 { margin: 18px 0 8px; font-size: 1rem; color: #e0ac4c; text-transform: uppercase; letter-spacing: .8px; }
-h2 span { display: block; font-size: .72rem; color: #f3ece0; text-transform: none; }
-.tagline { margin: 0 0 10px; font-size: .72rem; font-weight: 700; text-transform: uppercase; }
-.total { border: 1px solid #e0ac4c; border-radius: 10px; padding: 10px; background: rgba(224,172,76,.14); font-weight: 700; }
-
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-.style { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border: 1px solid rgba(224,172,76,.65); border-radius: 10px; background: #1c1712; font-size: .76rem; font-weight: 700; overflow-wrap: anywhere; }
-.style:hover { border-color: #f7d27c; }
-.style small { color: #f7d27c; }
-.style svg { width: 46px; height: 46px; color: #8d8478; }
-
-footer { text-align: center; padding: 14px; font-size: .75rem; background: rgba(0,0,0,.88); margin-top: 8px; }
-footer a { color: #e0ac4c; }
-nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); background: #000; border-top: 1px solid rgba(224,172,76,.45); padding-bottom: env(safe-area-inset-bottom); }
-nav a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; font-size: .72rem; font-weight: 700; }
-nav a[aria-current] { color: #e0ac4c; }
-
-#cookie { position: fixed; left: 8px; right: 8px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 20; max-width: 600px; margin: 0 auto; background: #181818; border: 1px solid #e0ac4c; border-radius: 14px; padding: 14px; text-align: center; font-size: .85rem; }
-#cookie p { margin: 0 0 10px; }
-#cookie a { color: #e0ac4c; text-decoration: underline; }
-#cookie button { font: 700 1rem 'Quicksand', sans-serif; min-height: 44px; padding: 8px 22px; margin: 0 4px; border-radius: 10px; border: 1px solid #e0ac4c; background: transparent; color: #f7d27c; cursor: pointer; }
-#cookie button[data-scelta="si"] { background: #e0ac4c; color: #111; }
-
-@media (min-width: 700px) {
-  header img { height: 82px; }
-  main { padding: 20px; }
-  .box { padding: 24px; }
-  h1 { font-size: 2.1rem; }
-  .grid { grid-template-columns: repeat(6, 1fr); gap: 14px; }
-}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;padding:0;font-family:'Quicksand',sans-serif;color:#fff}
+body{min-height:100vh;background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.65)),url('sfondo-birra-scuola.webp') center/cover fixed,#15110d;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;justify-items:center;padding:8px 12px;background:rgba(0,0,0,.88);color:#e0ac4c}
+header img{height:64px;display:block}
+main{max-width:900px;margin:0 auto;padding:8px}
+.box{background:rgba(15,15,15,.92);border:1px solid rgba(224,172,76,.45);border-radius:16px;padding:12px;text-align:center}
+h1{margin:2px 0 10px;font-size:1.4rem;color:#e0ac4c}
+.total{border:1px solid #e0ac4c;border-radius:10px;padding:10px;background:rgba(224,172,76,.14);font-weight:700}
+#cerca{width:100%;margin:10px 0;padding:12px;border-radius:10px;border:1px solid #e0ac4c;background:#fff;color:#3B2314;font:700 1rem 'Quicksand',sans-serif}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.style{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;border:2px solid #d8cfc0;border-radius:10px;background:#fff;color:#3B2314;font-size:.76rem;font-weight:700;overflow-wrap:anywhere}
+.style.full{border-color:#e0ac4c;border-width:4px}
+.style img{width:100%;aspect-ratio:3/4;object-fit:contain}
+.style.full img{object-fit:cover;border-radius:6px}
+.style span{font-size:.66rem;font-weight:600}
+footer{text-align:center;padding:14px;font-size:.75rem;background:rgba(0,0,0,.88);margin-top:8px}
+footer a,#cookie a{color:#e0ac4c}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#000;border-top:1px solid rgba(224,172,76,.45);padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font-size:.72rem;font-weight:700}
+nav a[aria-current]{color:#e0ac4c}
+#cookie{position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:20;background:#181818;border:1px solid #e0ac4c;border-radius:14px;padding:14px;text-align:center;font-size:.85rem}
+#cookie button{font:700 1rem 'Quicksand',sans-serif;min-height:44px;padding:8px 22px;margin:0 4px;border-radius:10px;border:1px solid #e0ac4c;background:transparent;color:#f7d27c}
+#cookie button[data-scelta="si"]{background:#e0ac4c;color:#111}
+@media(min-width:700px){.grid{grid-template-columns:repeat(6,1fr);gap:12px}}
 </style>
 </head>
 <body>
@@ -65,9 +47,9 @@ nav a[aria-current] { color: #e0ac4c; }
 <main>
   <section class="box">
     <h1>I MIEI STILI</h1>
-    <p class="tagline">Tocca uno stile per aprire la figurina</p>
-    <div class="total">0 di 47 stili</div>
-    <div id="album"></div>
+    <div class="total" id="totale"></div>
+    <input type="search" id="cerca" placeholder="Cerca uno stile o un Paese" aria-label="Cerca">
+    <div class="grid" id="album"></div>
   </section>
 </main>
 
@@ -88,7 +70,10 @@ nav a[aria-current] { color: #e0ac4c; }
 </div>
 
 <script>
-const STILI = {
+// Se il calice è in una cartella, scrivi qui il percorso (es. img/Calicegrigio.webp)
+const CALICE = 'Calicegrigio.webp';
+
+const PAESI = {
   'Germania': 'German Pils, Munich Helles, Festbier, Märzen, Rauchbier, Doppelbock, Eisbock, Munich Dunkel, Schwarzbier, Weissbier, Kölsch, Berliner Weisse, Gose',
   'Belgio': 'Witbier, Lambic, Gueuze, Kriek, Framboise, Flanders Red Ale, Saison, Belgian Golden Strong Ale, Belgian Single, Belgian Dubbel, Belgian Tripel, Belgian Dark Strong Ale',
   'Isole Britanniche': 'English IPA, Best Bitter, English Porter, Sweet Stout, English Barley Wine, Imperial Stout, Wee Heavy, Scottish Export, Irish Stout, Irish Red Ale',
@@ -99,43 +84,56 @@ const STILI = {
   'Polonia': 'Piwo Grodziskie',
   'Finlandia': 'Sahti'
 };
-const CALICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8c2 5 1 10-4 10S6 8 8 3zM12 13v7M8 21h8"/></svg>';
-const codice = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ /g, '-');
-let numero = 0;
-document.getElementById('album').innerHTML = Object.entries(STILI).map(([paese, elenco]) => {
-  const stili = elenco.split(', ');
-  return `<h2>${paese}<span>0 di ${stili.length}</span></h2><div class="grid">` +
-    stili.map(s => `<a class="style" href="stile.html?s=${codice(s)}"><small>#${++numero}</small>${CALICE}${s}</a>`).join('') +
-    '</div>';
-}).join('');
+const $ = id => document.getElementById(id);
+const semplice = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const codice = s => semplice(s).replace(/ /g, '-');
+const STILI = Object.entries(PAESI)
+  .flatMap(([paese, elenco]) => elenco.split(', ').map(nome => ({ nome, paese })))
+  .sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
+
+function disegna() {
+  let dati = {}, presi = 0;
+  try { dati = JSON.parse(localStorage.getItem('ibs_stili')) || {}; } catch (e) {}
+  $('album').innerHTML = STILI.map((s, i) => {
+    const lista = dati[codice(s.nome)] || [];
+    const foto = lista.length ? lista[lista.length - 1].foto[0] : '';
+    if (foto) presi++;
+    return `<a class="style ${foto ? 'full' : ''}" href="stile.html?s=${codice(s.nome)}" data-testo="${semplice(s.nome + ' ' + s.paese)}">
+      #${i + 1}<img src="${foto || CALICE}" alt="">${s.nome}<span>${s.paese}${foto ? ' • ' + lista.length + '/10' : ''}</span></a>`;
+  }).join('');
+  $('totale').textContent = `${presi} di ${STILI.length} stili sbloccati`;
+  filtra();
+}
+function filtra() {
+  const q = semplice($('cerca').value.trim());
+  document.querySelectorAll('.style').forEach(c => c.hidden = !c.dataset.testo.includes(q));
+}
+$('cerca').oninput = filtra;
+window.addEventListener('pageshow', disegna);
+disegna();
 
 // Google Analytics, solo con il consenso
 (function () {
-  const ID = 'G-1Z1LYHFBGN', CHIAVE = 'ibs_analytics';
-  const banner = document.getElementById('cookie');
+  const GA = 'G-1Z1LYHFBGN', banner = $('cookie');
   function avvia() {
-    window['ga-disable-' + ID] = false;
+    window['ga-disable-' + GA] = false;
     if (window.gtag) return;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { dataLayer.push(arguments); };
-    gtag('js', new Date());
-    gtag('config', ID);
+    gtag('js', new Date()); gtag('config', GA);
     const s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA;
     document.head.appendChild(s);
   }
   let scelta = null;
-  try { scelta = localStorage.getItem(CHIAVE); } catch (e) {}
-  if (scelta === 'si') avvia();
-  else if (scelta !== 'no') banner.hidden = false;
+  try { scelta = localStorage.getItem('ibs_analytics'); } catch (e) {}
+  if (scelta === 'si') avvia(); else if (scelta !== 'no') banner.hidden = false;
   banner.querySelectorAll('button').forEach(b => b.onclick = () => {
-    try { localStorage.setItem(CHIAVE, b.dataset.scelta); } catch (e) {}
+    try { localStorage.setItem('ibs_analytics', b.dataset.scelta); } catch (e) {}
     banner.hidden = true;
-    if (b.dataset.scelta === 'si') avvia();
-    else window['ga-disable-' + ID] = true;
+    if (b.dataset.scelta === 'si') avvia(); else window['ga-disable-' + GA] = true;
   });
-  document.getElementById('apriCookie').onclick = e => { e.preventDefault(); banner.hidden = false; };
+  $('apriCookie').onclick = e => { e.preventDefault(); banner.hidden = false; };
 })();
 </script>
 </body>
