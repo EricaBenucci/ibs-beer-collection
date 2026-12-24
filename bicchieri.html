@@ -3,70 +3,50 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Bicchieri - My Beer Collection</title>
+<title>Bicchieri - IBS My Beers Collection</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-*, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
-html, body { margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; color: #fff; }
-body { min-height: 100vh; background: linear-gradient(rgba(0,0,0,.65), rgba(0,0,0,.65)), url('sfondo-birra-scuola.webp') center / cover fixed, #15110d; padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
-a { color: inherit; text-decoration: none; }
-svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-
-header { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; padding: 8px 12px; background: rgba(0,0,0,.88); color: #e0ac4c; }
-header a { display: flex; justify-content: center; align-items: center; min-height: 48px; }
-header img { height: 64px; width: auto; display: block; }
-
-main { max-width: 900px; margin: 0 auto; padding: 8px; }
-.box { background: rgba(15,15,15,.92); border: 1px solid rgba(224,172,76,.45); border-radius: 16px; padding: 12px; text-align: center; }
-h1 { margin: 2px 0; font-size: 1.28rem; color: #e0ac4c; }
-.tagline { margin: 0 0 10px; font-size: .72rem; font-weight: 700; text-transform: uppercase; }
-.total { border: 1px solid #e0ac4c; border-radius: 10px; padding: 10px; background: rgba(224,172,76,.14); margin-bottom: 10px; font-weight: 700; }
-
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-.glass { display: flex; flex-direction: column; border: 1px solid rgba(224,172,76,.65); border-radius: 10px; overflow: hidden; background: #1c1712; }
-.glass label { display: block; cursor: pointer; }
-.glass label:focus-within { outline: 3px solid #f7d27c; }
-.glass input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.pic { display: block; aspect-ratio: 3/4; background: #f3ece0; }
-.pic img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(1); opacity: .6; }
-.glass.full { border-color: #f7d27c; }
-.glass.full .pic img { object-fit: cover; filter: none; opacity: 1; }
-.info { display: flex; flex-direction: column; gap: 2px; padding: 8px; font-size: .78rem; }
-.info b { font-size: .92rem; color: #f7d27c; }
-.info .stile { color: #e0ac4c; font-weight: 700; }
-.del { font: 700 .75rem 'Quicksand', sans-serif; min-height: 36px; margin-top: auto; background: rgba(0,0,0,.55); color: #f7d27c; border: 0; border-top: 1px solid rgba(224,172,76,.35); cursor: pointer; }
-
-footer { text-align: center; padding: 14px; font-size: .75rem; background: rgba(0,0,0,.88); margin-top: 8px; }
-footer a { color: #e0ac4c; }
-nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); background: #000; border-top: 1px solid rgba(224,172,76,.45); padding-bottom: env(safe-area-inset-bottom); }
-nav a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; font-size: .72rem; font-weight: 700; }
-nav a[aria-current] { color: #e0ac4c; }
-
-#cookie { position: fixed; left: 8px; right: 8px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 20; max-width: 600px; margin: 0 auto; background: #181818; border: 1px solid #e0ac4c; border-radius: 14px; padding: 14px; text-align: center; font-size: .85rem; }
-#cookie p { margin: 0 0 10px; }
-#cookie a { color: #e0ac4c; text-decoration: underline; }
-#cookie button { font: 700 1rem 'Quicksand', sans-serif; min-height: 44px; padding: 8px 22px; margin: 0 4px; border-radius: 10px; border: 1px solid #e0ac4c; background: transparent; color: #f7d27c; cursor: pointer; }
-#cookie button[data-scelta="si"] { background: #e0ac4c; color: #111; }
-
-@media (min-width: 700px) {
-  header img { height: 82px; }
-  main { padding: 20px; }
-  .box { padding: 24px; }
-  h1 { font-size: 2.1rem; }
-  .grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
-}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font-family:'Quicksand',sans-serif;color:#fff;background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.65)),url('sfondo-birra-scuola.webp') center/cover fixed,#15110d;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;justify-items:center;padding:6px 12px;background:rgba(0,0,0,.88);color:#e0ac4c}
+header img{height:84px;display:block;clip-path:ellipse(45.9% 44.3% at 50.7% 50.8%)}
+main{max-width:900px;margin:0 auto;padding:8px}
+.box{background:rgba(15,15,15,.92);border:1px solid rgba(224,172,76,.45);border-radius:16px;padding:10px;text-align:center}
+h1{margin:2px 0;font-size:1.3rem;color:#e0ac4c}
+.tagline{margin:0 0 10px;font-size:.75rem;font-weight:700}
+.total{border:1px solid #e0ac4c;border-radius:10px;padding:10px;background:rgba(224,172,76,.14);margin-bottom:10px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.glass{display:flex;flex-direction:column;border:2px solid #d8cfc0;border-radius:10px;overflow:hidden;background:#fff;color:#3B2314}
+.glass.full{border-color:#e0ac4c;border-width:3px}
+.glass label{display:block;cursor:pointer}
+.glass label:focus-within{outline:3px solid #e0ac4c}
+.glass input{position:absolute;opacity:0;width:1px;height:1px}
+.pic{display:block;aspect-ratio:3/4}
+.pic img{width:100%;height:100%;object-fit:contain;filter:grayscale(1)}
+.glass.full .pic img{object-fit:cover;filter:none}
+.info{display:flex;flex-direction:column;padding:5px;font-size:.66rem;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.info b{font-size:.76rem}
+.del{font:700 .7rem 'Quicksand',sans-serif;min-height:36px;margin-top:auto;background:#3B2314;color:#f7d27c;border:0;cursor:pointer}
+footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-size:.75rem;background:rgba(0,0,0,.88);margin-top:8px}
+footer img{height:56px;display:block;clip-path:ellipse(45% 44% at 50% 51%)}
+footer a,#cookie a{color:#e0ac4c}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#000;border-top:1px solid rgba(224,172,76,.45);padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font-size:.72rem;font-weight:700}
+nav a[aria-current]{color:#e0ac4c}
+#cookie{position:fixed;left:8px;right:8px;bottom:70px;z-index:20;background:#181818;border:1px solid #e0ac4c;border-radius:14px;padding:14px;text-align:center;font-size:.85rem}
+#cookie button{font:700 1rem 'Quicksand',sans-serif;min-height:44px;padding:8px 22px;border-radius:10px;border:1px solid #e0ac4c;background:#e0ac4c;color:#111}
+@media(min-width:700px){.grid{grid-template-columns:repeat(6,1fr);gap:10px}}
 </style>
 </head>
 <body>
-
 <header>
   <a href="profilo.html" aria-label="Profilo"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a>
-  <a href="https://italianbeerschool.it"><img src="Logo-IBS-italian-beer-school-firenze.png" alt="Italian Beer School"></a>
+  <a href="index.html"><img src="LogoMyBeersCollection.webp" alt="Home IBS My Beers Collection"></a>
   <a href="classifiche.html" aria-label="Classifiche"><svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 21h8M9 18h6"/></svg></a>
 </header>
-
 <main>
   <section class="box">
     <h1>I MIEI BICCHIERI</h1>
@@ -75,9 +55,10 @@ nav a[aria-current] { color: #e0ac4c; }
     <div class="grid" id="griglia"></div>
   </section>
 </main>
-
-<footer>2026 IBS ITALIAN BEER SCHOOL – P.IVA: IT07436420488 | <a href="privacy.html">Privacy</a> | <a href="#" id="apriCookie">Cookie</a></footer>
-
+<footer>
+  <a href="https://italianbeerschool.it"><img src="logonew.jpg" alt="Sito Italian Beer School"></a>
+  <span><a href="privacy.html">Privacy</a> | <a href="#" id="apriCookie">Cookie</a></span>
+</footer>
 <nav aria-label="Menu">
   <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg>Home</a>
   <a href="stili.html"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Stili</a>
@@ -85,131 +66,71 @@ nav a[aria-current] { color: #e0ac4c; }
   <a href="bicchieri.html" aria-current="page"><svg viewBox="0 0 24 24"><path d="M7 3h10c1 5 0 10-5 10S6 8 7 3zM12 13v7M8 21h8"/></svg>Bicchieri</a>
   <a href="mappa.html"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>Mappa</a>
 </nav>
-
-<div id="cookie" hidden>
-  <p>Usiamo Google Analytics per capire come viene usata l'app, solo se accetti. <a href="privacy.html">Privacy</a></p>
-  <button type="button" data-scelta="no">Rifiuta</button>
-  <button type="button" data-scelta="si">Accetta</button>
-</div>
-
+<div id="cookie" hidden><p>Usiamo Google Analytics solo se accetti. <a href="privacy.html">Privacy</a></p><button data-s="no">Rifiuta</button> <button data-s="si">Accetta</button></div>
 <script>
-// File immagine | Nome | Paese | Stile
-const BICCHIERI = [
-  ['BelgianTulip','Tulipano belga','Belgio','Belgian Golden Strong Ale'],
-  ['CanGlass','Can glass','Stati Uniti','Hazy IPA'],
-  ['Chalice','Calice','Belgio','Belgian Dubbel'],
-  ['DimpledMug','Boccale sfaccettato','Isole Britanniche','Best Bitter'],
-  ['Haarikka','Haarikka','Finlandia','Sahti'],
-  ['Jelly','Jelly','Belgio','Witbier'],
-  ['Kwak','Kwak','Belgio','Belgian Dark Strong Ale'],
-  ['Mass','Maß','Germania','Festbier'],
-  ['PilsnerFlute','Flûte da Pils','Germania','German Pils'],
-  ['PintaNonic','Pinta Nonic','Isole Britanniche','English Porter'],
-  ['Pokal','Pokal','Germania','Doppelbock'],
-  ['Seidel','Seidel','Germania','Munich Dunkel'],
-  ['Shaker','Shaker pint','Stati Uniti','American Pale Ale'],
-  ['Snifter','Snifter','Isole Britanniche','Imperial Stout'],
-  ['Stange','Stange','Germania','Kölsch'],
-  ['Stivale','Stivale','Germania','Märzen'],
-  ['Teku','Teku','Italia','Italian Grape Ale'],
-  ['Thistle','Thistle','Isole Britanniche','Wee Heavy'],
-  ['WeizenGlass','Weizen','Germania','Weissbier'],
-  ['WillyBecher','Willibecher','Germania','Munich Helles'],
-  ['YardGlass','Yard','Isole Britanniche','English IPA']
-];
-const CHIAVE_DATI = 'ibs_bicchieri', MAX = 5;
-let dati = {};
-try { dati = JSON.parse(localStorage.getItem(CHIAVE_DATI)) || {}; } catch (e) {}
+const CARTELLA='Immagini.bicchieri/';
+// File | Nome | Paese | Stile
+const BICCHIERI=`BelgianTulip|Tulipano belga|Belgio|Belgian Golden Strong Ale
+CanGlass|Can glass|Stati Uniti|Hazy IPA
+Chalice|Calice|Belgio|Belgian Dubbel
+DimpledMug|Boccale sfaccettato|Isole Britanniche|Best Bitter
+Haarikka|Haarikka|Finlandia|Sahti
+Jelly|Jelly|Belgio|Witbier
+Kwak|Kwak|Belgio|Belgian Dark Strong Ale
+Mass|Maß|Germania|Festbier
+PilsnerFlute|Flûte da Pils|Germania|German Pils
+PintaNonic|Pinta Nonic|Isole Britanniche|English Porter
+Pokal|Pokal|Germania|Doppelbock
+Seidel|Seidel|Germania|Munich Dunkel
+Shaker|Shaker pint|Stati Uniti|American Pale Ale
+Snifter|Snifter|Isole Britanniche|Imperial Stout
+Stange|Stange|Germania|Kölsch
+Stivale|Stivale|Germania|Märzen
+Teku|Teku|Italia|Italian Grape Ale
+Thistle|Thistle|Isole Britanniche|Wee Heavy
+WeizenGlass|Weizen|Germania|Weissbier
+WillyBecher|Willibecher|Germania|Munich Helles
+YardGlass|Yard|Isole Britanniche|English IPA`.split('\n').map(r=>r.split('|'));
+const MAX=5,$=id=>document.getElementById(id);
+let dati={};
+try{dati=JSON.parse(localStorage.getItem('ibs_bicchieri'))||{}}catch(e){}
 
-function salva() {
-  try { localStorage.setItem(CHIAVE_DATI, JSON.stringify(dati)); }
-  catch (e) { alert('Memoria del telefono piena: la foto non è stata salvata.'); }
+function salva(nuovi){
+  try{localStorage.setItem('ibs_bicchieri',JSON.stringify(nuovi));dati=nuovi;disegna()}
+  catch(e){alert('Memoria piena: non ho salvato.')}
 }
-
-function disegna() {
-  let sbloccati = 0, punti = 0;
-  document.getElementById('griglia').innerHTML = BICCHIERI.map(([file, nome, paese, stile]) => {
-    const d = dati[file];
-    if (d) { sbloccati++; punti += 3 + (d.n - 1); }
-    const n = d ? d.n : 0;
-    return `<div class="glass ${d ? 'full' : ''}">
-      <label>
-        <span class="pic"><img src="${d ? d.foto : 'img/bicchieri/' + file + '.webp'}" alt="${nome}"></span>
-        <input type="file" accept="image/*" data-file="${file}" ${n >= MAX ? 'disabled' : ''}>
-      </label>
-      <div class="info"><b>${nome}</b><span>${paese}</span><span class="stile">${stile}</span><span>${n}/${MAX} foto</span></div>
-      ${d ? `<button type="button" class="del" data-file="${file}">Togli tutto</button>` : ''}
-    </div>`;
+function disegna(){
+  let presi=0,punti=0;
+  $('griglia').innerHTML=BICCHIERI.map(([file,nome,paese,stile])=>{
+    const d=dati[file],n=d?d.n:0;
+    if(d){presi++;punti+=2+n}
+    return `<div class="glass ${d?'full':''}">
+      <label><span class="pic"><img src="${d?d.foto:CARTELLA+file+'.webp'}" alt="${nome}"></span>
+      <input type="file" accept="image/*" data-file="${file}" ${n>=MAX?'disabled':''}></label>
+      <div class="info"><b>${nome}</b><span>${paese}</span><span>${stile}</span><span>${n}/${MAX} foto</span></div>
+      ${d?`<button class="del" data-del="${file}">Togli tutto</button>`:''}</div>`;
   }).join('');
-  document.getElementById('totale').textContent = `${sbloccati} di ${BICCHIERI.length} bicchieri • ${punti} punti`;
+  $('totale').textContent=`${presi} di ${BICCHIERI.length} bicchieri • ${punti} punti`;
 }
-
-// Riduce la foto prima di salvarla
-function riduci(foto) {
-  return new Promise((ok, errore) => {
-    const img = new Image(), url = URL.createObjectURL(foto);
-    img.onload = () => {
-      const k = Math.min(1, 360 / Math.max(img.width, img.height));
-      const c = document.createElement('canvas');
-      c.width = img.width * k;
-      c.height = img.height * k;
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      ok(c.toDataURL('image/jpeg', .7));
-    };
-    img.onerror = errore;
-    img.src = url;
-  });
-}
-
-const griglia = document.getElementById('griglia');
-griglia.addEventListener('change', async e => {
-  const file = e.target.dataset.file, foto = e.target.files[0];
-  if (!foto) return;
-  try {
-    const mini = await riduci(foto);
-    dati[file] = { n: Math.min(MAX, (dati[file] ? dati[file].n : 0) + 1), foto: mini };
-    salva();
-    disegna();
-  } catch (err) { alert('Non riesco a leggere questa foto: prova con un JPG.'); }
-});
-griglia.addEventListener('click', e => {
-  if (!e.target.classList.contains('del')) return;
-  if (!confirm('Vuoi togliere le foto di questo bicchiere? Perderai i punti.')) return;
-  delete dati[e.target.dataset.file];
-  salva();
-  disegna();
-});
+function riduci(file){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,360/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};img.onerror=no;img.src=URL.createObjectURL(file)})}
+$('griglia').onchange=async e=>{
+  const file=e.target.dataset.file,foto=e.target.files[0];
+  if(!foto)return;
+  try{const mini=await riduci(foto);salva({...dati,[file]:{n:Math.min(MAX,(dati[file]?dati[file].n:0)+1),foto:mini}})}
+  catch(x){alert('Non riesco a leggere la foto: prova con un JPG.')}
+};
+$('griglia').onclick=e=>{
+  const file=e.target.dataset.del;
+  if(!file||!confirm('Togliere le foto di questo bicchiere? Perderai i punti.'))return;
+  const nuovi={...dati};delete nuovi[file];salva(nuovi);
+};
 disegna();
 
-// Google Analytics, solo con il consenso
-(function () {
-  const ID = 'G-1Z1LYHFBGN', CHIAVE = 'ibs_analytics';
-  const banner = document.getElementById('cookie');
-  function avvia() {
-    window['ga-disable-' + ID] = false;
-    if (window.gtag) return;
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { dataLayer.push(arguments); };
-    gtag('js', new Date());
-    gtag('config', ID);
-    const s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
-    document.head.appendChild(s);
-  }
-  let scelta = null;
-  try { scelta = localStorage.getItem(CHIAVE); } catch (e) {}
-  if (scelta === 'si') avvia();
-  else if (scelta !== 'no') banner.hidden = false;
-  banner.querySelectorAll('button').forEach(b => b.onclick = () => {
-    try { localStorage.setItem(CHIAVE, b.dataset.scelta); } catch (e) {}
-    banner.hidden = true;
-    if (b.dataset.scelta === 'si') avvia();
-    else window['ga-disable-' + ID] = true;
-  });
-  document.getElementById('apriCookie').onclick = e => { e.preventDefault(); banner.hidden = false; };
-})();
+function avvia(){if(window.gtag)return;window.dataLayer=[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-1Z1LYHFBGN');const s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=G-1Z1LYHFBGN';document.head.appendChild(s)}
+let scelta;try{scelta=localStorage.getItem('ibs_analytics')}catch(e){}
+if(scelta==='si')avvia();else if(scelta!=='no')$('cookie').hidden=false;
+$('cookie').onclick=e=>{const s=e.target.dataset.s;if(!s)return;try{localStorage.setItem('ibs_analytics',s)}catch(x){}$('cookie').hidden=true;window['ga-disable-G-1Z1LYHFBGN']=s==='no';if(s==='si')avvia()};
+$('apriCookie').onclick=e=>{e.preventDefault();$('cookie').hidden=false};
 </script>
 </body>
 </html>
