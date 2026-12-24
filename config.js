@@ -1,2 +1,2 @@
-const SUPABASE_URL = 'INCOLLA_QUI_IL_PROJECT_URL';
-const SUPABASE_KEY = 'INCOLLA_QUI_LA_PUBLISHABLE_KEY'; // mai la Secret key
+const SUPABASE_URL = 'https://oxvfxlsgwezcauyboksg.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_oBTbkEyq0ratwdIcRxxQDw_BZVQjYdw'; // mai la Secret key
