@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy - IBS My Beers Collection</title>
+<style>
+body{margin:0;font-family:sans-serif;line-height:1.6;background:#FDF8F2;color:#3B2314}
+main{max-width:700px;margin:0 auto;padding:16px}
+h1,h2{line-height:1.25}a{color:#8a5a12}
+button{min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid #3B2314;background:none;color:#3B2314;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">‹ Torna all'app</a></p>
+<h1>Informativa privacy</h1>
+<p>IBS My Beers Collection. Ultimo aggiornamento: 24 dicembre 2026.</p>
+
+<h2>Titolare</h2>
+<p>Italian Beer School di Erica Benucci, P.IVA IT07436420488, Firenze (FI), info@italianbeerschool.it.</p>
+
+<h2>Quali dati e perché</h2>
+<ul>
+<li>Account: email, password (conservata in forma cifrata) e nickname, per farti accedere e gestire il profilo.</li>
+<li>Contenuti: foto, assaggi, voti, commenti, pub, birrifici e dati facoltativi del profilo (foto profilo, genere, bio, prossima tappa), per gestire la tua collezione, i punti, i livelli e le classifiche. Carica solo foto originali scattate da te e non immagini protette da diritti d'autore.</li>
+<li>Statistiche: Google Analytics, solo se acconsenti.</li>
+</ul>
+<p>La base giuridica è l'esecuzione del servizio che richiedi; per le statistiche è il tuo consenso.</p>
+
+<h2>Chi può vedere</h2>
+<p>Nickname, foto profilo, punti, livello e contenuti della collezione (assaggi, bicchieri, pub e commenti) sono visibili agli altri iscritti. L'email non viene mai mostrata pubblicamente. Non pubblicare foto di altre persone senza il loro permesso.</p>
+
+<h2>Fornitori</h2>
+<p>Supabase (database, autenticazione e archiviazione foto), GitHub (pubblicazione delle pagine), Aruba S.p.A. (invio email di servizio e recupero password), OpenStreetMap (visualizzazione mappe), Google (Analytics e caratteri tipografici), jsDelivr (librerie tecniche). Possono ricevere dati tecnici come l'indirizzo IP, anche fuori dall'Unione europea con le garanzie previste dal GDPR.</p>
+
+<h2>Per quanto tempo</h2>
+<p>Finché l'account è attivo. Se elimini un contenuto o una foto, il file viene rimosso dai nostri sistemi; se chiedi la cancellazione dell'account, eliminiamo profilo e contenuti entro 30 giorni, salvo obblighi di legge.</p>
+
+<h2>I tuoi diritti</h2>
+<p>Puoi chiedere accesso, correzione, cancellazione, limitazione, portabilità dei dati e opporti al trattamento, scrivendo a info@italianbeerschool.it. Puoi revocare il consenso in qualsiasi momento e presentare reclamo al Garante per la protezione dei dati personali.</p>
+
+<h2>Età</h2>
+<p>L'app è riservata ai maggiorenni (18+).</p>
+
+<h2>Cookie e memoria del dispositivo</h2>
+<p>L'app salva sul dispositivo solo i dati tecnici necessari all'accesso e la tua preferenza sulle statistiche. Puoi modificare il consenso qui:</p>
+<p><button data-s="si">Accetta le statistiche</button> <button data-s="no">Rifiuta</button></p>
+<p id="msg" role="status"></p>
+</main>
+<script>
+const msg = document.getElementById('msg');
+const saved = localStorage.getItem('ibs_analytics');
+if (saved) {
+  msg.textContent = saved === 'si' ? 'Preferenza attuale: statistiche accettate.' : 'Preferenza attuale: statistiche rifiutate.';
+}
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+  localStorage.setItem('ibs_analytics', b.dataset.s);
+  msg.textContent = b.dataset.s === 'si' ? 'Scelta salvata: statistiche accettate.' : 'Scelta salvata: statistiche rifiutate.';
+});
+</script>
+</body>
+</html>
