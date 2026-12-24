@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Paesi - IBS My Beers Collection</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font-family:'Quicksand',sans-serif;color:#fff;background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.65)),url('sfondo-birra-scuola.webp') center/cover fixed,#15110d;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;justify-items:center;padding:6px 12px;background:rgba(0,0,0,.88);color:#e0ac4c}
+header img{height:84px;display:block;clip-path:ellipse(45.9% 44.3% at 50.7% 50.8%)}
+main{max-width:600px;margin:0 auto;padding:8px}
+.box{background:rgba(15,15,15,.92);border:1px solid rgba(224,172,76,.45);border-radius:16px;padding:10px;text-align:center}
+h1{margin:2px 0 10px;font-size:1.3rem;color:#e0ac4c}
+details{text-align:left;border:1px solid rgba(224,172,76,.65);border-radius:10px;background:#1c1712;padding:10px;margin-bottom:7px}
+summary{cursor:pointer;font-weight:700;color:#f7d27c}
+summary span{float:right;color:#fff;font-size:.82rem}
+progress{display:block;width:100%;height:8px;margin-top:8px;accent-color:#e0ac4c}
+.stile{display:flex;justify-content:space-between;margin-top:6px;padding:10px;border-radius:8px;background:#fff;color:#3B2314;font-weight:700;font-size:.85rem}
+.stile.ok{border:3px solid #e0ac4c}
+.vuoto{font-size:.82rem}
+footer{display:flex;justify-content:space-between;gap:8px;padding:14px;font-size:.75rem;background:rgba(0,0,0,.88);margin-top:8px}
+footer a{color:#e0ac4c}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#000;border-top:1px solid rgba(224,172,76,.45);padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font-size:.72rem;font-weight:700}
+nav a[aria-current]{color:#e0ac4c}
+#cookie{position:fixed;left:8px;right:8px;bottom:70px;background:#181818;border:1px solid #e0ac4c;border-radius:14px;padding:14px;text-align:center;font-size:.85rem}
+#cookie button{font:700 1rem 'Quicksand',sans-serif;min-height:44px;padding:8px 22px;border-radius:10px;border:1px solid #e0ac4c;background:#e0ac4c;color:#111}
+</style>
+</head>
+<body>
+<header>
+  <a href="profilo.html" aria-label="Profilo"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a>
+  <a href="index.html"><img src="LogoMy_BeersCollection.webp" alt="Home IBS My Beers Collection"></a>
+  <a href="classifiche.html" aria-label="Classifiche"><svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 21h8M9 18h6"/></svg></a>
+</header>
+<main>
+  <section class="box">
+    <h1 id="totale"></h1>
+    <div id="album"></div>
+  </section>
+</main>
+<footer><a href="https://italianbeerschool.it">italianbeerschool.it</a><span><a href="privacy.html">Privacy</a> | <a href="#" id="apriCookie">Cookie</a></span></footer>
+<nav aria-label="Menu">
+  <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg>Home</a>
+  <a href="stili.html"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Stili</a>
+  <a href="paesi.html" aria-current="page"><svg viewBox="0 0 24 24"><path d="M5 21V4h12l-3 4 3 4H5"/></svg>Paesi</a>
+  <a href="bicchieri.html"><svg viewBox="0 0 24 24"><path d="M7 3h10c1 5 0 10-5 10S6 8 7 3zM12 13v7M8 21h8"/></svg>Bicchieri</a>
+  <a href="mappa.html"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>Mappa</a>
+</nav>
+<div id="cookie" hidden><p>Usiamo Google Analytics solo se accetti.</p><button data-s="no">Rifiuta</button> <button data-s="si">Accetta</button></div>
+<script>
+const PAESI={'Austria':'','Belgio':'Witbier,Lambic,Gueuze,Kriek,Framboise,Flanders Red Ale,Saison,Belgian Golden Strong Ale,Belgian Single,Belgian Dubbel,Belgian Tripel,Belgian Dark Strong Ale','Finlandia':'Sahti','Francia':'Bière de Garde','Germania':'German Pils,Munich Helles,Festbier,Märzen,Rauchbier,Doppelbock,Eisbock,Munich Dunkel,Schwarzbier,Weissbier,Kölsch,Berliner Weisse,Gose','Grecia':'','Isole Britanniche':'English IPA,Best Bitter,English Porter,Sweet Stout,English Barley Wine,Imperial Stout,Wee Heavy,Scottish Export,Irish Stout,Irish Red Ale','Italia':'Italian Pilsner,Italian Grape Ale','Paesi Bassi':'','Polonia':'Piwo Grodziskie','Repubblica Ceca':'Czech Pilsner,Czech Dark Lager','Spagna':'','Stati Uniti':'California Common,American IPA,Hazy IPA,Double IPA,American Pale Ale'};
+const $=id=>document.getElementById(id);
+const codice=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ /g,'-');
+function disegna(){
+  let dati={},visitati=0,attivi=0;
+  try{dati=JSON.parse(localStorage.getItem('ibs_stili'))||{}}catch(e){}
+  const scelto=new URLSearchParams(location.search).get('p');
+  const ok=s=>(dati[codice(s)]||[]).length>0;
+  $('album').innerHTML=Object.entries(PAESI).map(([paese,elenco])=>{
+    const stili=elenco?elenco.split(',').sort((a,b)=>a.localeCompare(b,'it')):[];
+    const fatti=stili.filter(ok).length;
+    const perc=stili.length?Math.round(fatti/stili.length*100):0;
+    if(stili.length)attivi++;
+    if(fatti)visitati++;
+    const righe=stili.length
+      ?stili.map(s=>`<a class="stile ${ok(s)?'ok':''}" href="stile.html?s=${codice(s)}">${s}<span>${ok(s)?'✓':'da provare'}</span></a>`).join('')
+      :'<p class="vuoto">Per questo Paese non ci sono stili in album: conta per pub e viaggi.</p>';
+    return `<details id="${codice(paese)}" ${scelto===codice(paese)?'open':''}>
+      <summary>${paese}<span>${stili.length?fatti+'/'+stili.length+' • '+perc+'%':'pub e viaggi'}</span>
+      ${stili.length?`<progress max="100" value="${perc}"></progress>`:''}</summary>${righe}</details>`;
+  }).join('');
+  $('totale').textContent=`PAESI ${visitati} di ${attivi}`;
+  if(scelto&&$(scelto))$(scelto).scrollIntoView();
+}
+addEventListener('pageshow',disegna);
+function avvia(){if(window.gtag)return;window.dataLayer=[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-1Z1LYHFBGN');const s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=G-1Z1LYHFBGN';document.head.appendChild(s)}
+let scelta;try{scelta=localStorage.getItem('ibs_analytics')}catch(e){}
+if(scelta==='si')avvia();else if(scelta!=='no')$('cookie').hidden=false;
+$('cookie').onclick=e=>{const s=e.target.dataset.s;if(!s)return;try{localStorage.setItem('ibs_analytics',s)}catch(x){}$('cookie').hidden=true;window['ga-disable-G-1Z1LYHFBGN']=s==='no';if(s==='si')avvia()};
+$('apriCookie').onclick=e=>{e.preventDefault();$('cookie').hidden=false};
+</script>
+</body>
+</html>
