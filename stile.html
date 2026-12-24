@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Figurina - My Beer Collection</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;padding:0;font-family:'Quicksand',sans-serif;color:#fff}
+body{min-height:100vh;background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.65)),url('sfondo-birra-scuola.webp') center/cover fixed,#15110d;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;justify-items:center;padding:8px 12px;background:rgba(0,0,0,.88);color:#e0ac4c}
+header img{height:64px;display:block}
+main{max-width:600px;margin:0 auto;padding:8px}
+.box{background:rgba(15,15,15,.92);border:1px solid rgba(224,172,76,.45);border-radius:16px;padding:12px;text-align:center}
+h1{margin:4px 0;font-size:1.5rem;color:#e0ac4c}
+.dati{font-size:.85rem;line-height:1.7}
+.hop{width:20px;height:20px;color:#8d8478}.hop.on{color:#6fb548;fill:#3E7B46}
+.total{border:1px solid #e0ac4c;border-radius:10px;padding:10px;background:rgba(224,172,76,.14);font-weight:700;margin:10px 0}
+form{display:grid;gap:8px;text-align:left}
+label{font-weight:700;font-size:.85rem}
+input,textarea{width:100%;margin-top:3px;padding:10px;border-radius:10px;border:1px solid rgba(224,172,76,.65);background:#1c1712;color:#fff;font:600 1rem 'Quicksand',sans-serif}
+button{font:700 1rem 'Quicksand',sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid #e0ac4c;background:transparent;color:#f7d27c;cursor:pointer}
+button.primary,#cookie button[data-scelta="si"]{background:#e0ac4c;color:#111}
+.voto{display:flex;justify-content:center;gap:4px}
+.voto button{border:0;padding:4px;color:#6d665c}
+.voto button.on{color:#f7d27c}.voto button.on svg{fill:#e0ac4c}
+.voto svg{width:36px;height:36px}
+.card{display:flex;gap:10px;margin-top:8px;padding:8px;border:1px solid rgba(224,172,76,.65);border-radius:10px;background:#1c1712;text-align:left;font-size:.82rem}
+.card img{width:80px;height:80px;object-fit:cover;border-radius:8px}
+.card div{flex:1;overflow-wrap:anywhere}
+.card button{min-height:32px;font-size:.75rem;padding:4px 10px}
+footer{text-align:center;padding:14px;font-size:.75rem;background:rgba(0,0,0,.88);margin-top:8px}
+footer a,#cookie a{color:#e0ac4c}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#000;border-top:1px solid rgba(224,172,76,.45);padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font-size:.72rem;font-weight:700}
+nav a[aria-current]{color:#e0ac4c}
+#cookie{position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:20;background:#181818;border:1px solid #e0ac4c;border-radius:14px;padding:14px;text-align:center;font-size:.85rem}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="profilo.html" aria-label="Profilo"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a>
+  <a href="https://italianbeerschool.it"><img src="Logo-IBS-italian-beer-school-firenze.png" alt="Italian Beer School"></a>
+  <a href="classifiche.html" aria-label="Classifiche"><svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 21h8M9 18h6"/></svg></a>
+</header>
+
+<main>
+  <section class="box">
+    <a href="stili.html">‹ Tutti gli stili</a>
+    <h1 id="nome"></h1>
+    <div class="dati" id="scheda"></div>
+    <div class="total" id="totale" aria-live="polite"></div>
+
+    <form id="modulo">
+      <label>Foto (obbligatoria, massimo 2)<input type="file" id="foto" accept="image/*" multiple required></label>
+      <div><label>Il tuo voto (obbligatorio) <span id="numeroVoto"></span></label><div class="voto" id="voto"></div></div>
+      <label>Nome birra<input id="birra" maxlength="60"></label>
+      <label>Birrificio<input id="birrificio" maxlength="60"></label>
+      <label>Pub<input id="pub" maxlength="60"></label>
+      <label>Commento<textarea id="commento" rows="3" maxlength="500"></textarea></label>
+      <button class="primary">Salva figurina</button>
+    </form>
+
+    <div id="assaggi"></div>
+  </section>
+</main>
+
+<footer>2026 IBS ITALIAN BEER SCHOOL – P.IVA: IT07436420488 | <a href="privacy.html">Privacy</a> | <a href="#" id="apriCookie">Cookie</a></footer>
+
+<nav aria-label="Menu">
+  <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg>Home</a>
+  <a href="stili.html" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Stili</a>
+  <a href="paesi.html"><svg viewBox="0 0 24 24"><path d="M5 21V4h12l-3 4 3 4H5"/></svg>Paesi</a>
+  <a href="bicchieri.html"><svg viewBox="0 0 24 24"><path d="M7 3h10c1 5 0 10-5 10S6 8 7 3zM12 13v7M8 21h8"/></svg>Bicchieri</a>
+  <a href="mappa.html"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>Mappa</a>
+</nav>
+
+<div id="cookie" hidden>
+  <p>Usiamo Google Analytics per capire come viene usata l'app, solo se accetti. <a href="privacy.html">Privacy</a></p>
+  <button type="button" data-scelta="no">Rifiuta</button>
+  <button type="button" data-scelta="si">Accetta</button>
+</div>
+
+<script>
+// Nome | ABV | Colore | Amaro (0-5 luppoli)
+const DATI = `German Pils|4.4-5.2|Paglierino - Dorato chiaro|4
+Munich Helles|4.7-5.4|Paglierino - Dorato|2
+Festbier|5.8-6.3|Dorato chiaro - Dorato carico|2
+Märzen|5.6-6.3|Ambrato - Ramato|2
+Rauchbier|4.8-6.0|Ambrato - Bruno|2
+Doppelbock|7.0-10.0|Dorato carico - Bruno scuro|1
+Eisbock|9.0-14.0|Ramato - Bruno scuro|2
+Munich Dunkel|4.5-5.6|Ramato - Bruno scuro|2
+Schwarzbier|4.4-5.4|Bruno scuro - Nero|2
+Weissbier|4.3-5.6|Paglierino - Dorato carico|1
+Kölsch|4.4-5.2|Paglierino - Dorato|2
+Berliner Weisse|2.8-3.8|Paglierino chiaro - Paglierino|0
+Gose|4.2-4.8|Paglierino - Dorato|1
+Witbier|4.5-5.5|Paglierino chiaro - Dorato chiaro|1
+Lambic|5.0-6.5|Paglierino - Dorato carico|0
+Gueuze|5.0-8.0|Dorato chiaro - Dorato carico|0
+Kriek|5.0-7.0|Rosso chiaro - Rosso scuro|0
+Framboise|5.0-7.0|Rosa carico - Rosso|0
+Flanders Red Ale|4.6-6.5|Rosso - Bruno rossastro|1
+Saison|3.5-9.5|Paglierino - Ambrato|2
+Belgian Golden Strong Ale|7.5-10.5|Paglierino - Dorato|2
+Belgian Single|4.8-6.0|Paglierino - Dorato|3
+Belgian Dubbel|6.0-7.6|Ambrato scuro - Ramato|1
+Belgian Tripel|7.5-9.5|Dorato - Dorato carico|2
+Belgian Dark Strong Ale|8.0-12.0|Ambrato scuro - Bruno scuro|2
+English IPA|5.0-7.5|Dorato - Ambrato|4
+Best Bitter|3.8-4.6|Ambrato - Ramato|3
+English Porter|4.0-5.4|Bruno - Bruno scuro|2
+Sweet Stout|4.0-6.0|Bruno scuro - Nero|2
+English Barley Wine|8.0-12.0|Dorato carico - Bruno|3
+Imperial Stout|8.0-12.0|Bruno scuro - Nero|4
+Wee Heavy|6.5-10.0|Ramato - Bruno scuro|1
+Scottish Export|3.9-6.0|Ambrato - Ramato|1
+Irish Stout|3.8-5.0|Bruno scuro - Nero|3
+Irish Red Ale|3.8-5.0|Ambrato - Ramato|2
+California Common|4.5-5.5|Ambrato chiaro - Ramato|3
+American IPA|5.5-7.5|Dorato - Ambrato chiaro|4
+Hazy IPA|6.0-9.0|Paglierino - Dorato carico|3
+Double IPA|7.5-10.0|Dorato - Ambrato|5
+American Pale Ale|4.5-6.2|Dorato chiaro - Ambrato|3
+Italian Pilsner|4.8-5.6|Paglierino - Dorato chiaro|4
+Italian Grape Ale|4.8-10.0|Paglierino - Bruno|1
+Czech Pilsner|4.2-5.8|Dorato - Dorato carico|4
+Czech Dark Lager|4.4-5.8|Ramato - Bruno scuro|2
+Bière de Garde|6.0-8.5|Dorato - Ramato|2
+Piwo Grodziskie|2.5-3.3|Paglierino - Dorato chiaro|2
+Sahti|7.0-11.0|Dorato - Bruno|1`.split('\n').map(r => r.split('|'));
+
+const $ = id => document.getElementById(id);
+const codice = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ /g, '-');
+const pulito = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const id = new URLSearchParams(location.search).get('s');
+const stile = DATI.find(d => codice(d[0]) === id) || DATI[0];
+const chiave = codice(stile[0]), MAX = 10;
+let tutti = {}, voto = 0;
+try { tutti = JSON.parse(localStorage.getItem('ibs_stili')) || {}; } catch (e) {}
+
+const HOP = '<svg class="hop ON" viewBox="0 0 24 24"><path d="M12 3c5 3 7 7 6 12l-6 6-6-6C5 10 7 6 12 3zM7 11l5 4 5-4M12 3v18"/></svg>';
+const CALICE = '<svg viewBox="0 0 24 24"><path d="M8 3h8c2 5 1 10-4 10S6 8 8 3zM12 13v7M8 21h8"/></svg>';
+
+$('nome').textContent = stile[0];
+$('scheda').innerHTML = `ABV: ${stile[1]}%<br>Colore: ${stile[2]}<br>Amaro: ` +
+  [1,2,3,4,5].map(n => HOP.replace('ON', n <= stile[3] ? 'on' : '')).join('');
+$('voto').innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="Voto ${n}">${CALICE}</button>`).join('');
+
+function segnaVoto(n) {
+  voto = n;
+  $('numeroVoto').textContent = n ? n + '/5' : '';
+  $('voto').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.n <= n));
+}
+$('voto').onclick = e => { const b = e.target.closest('button'); if (b) segnaVoto(+b.dataset.n); };
+
+function disegna() {
+  const lista = tutti[chiave] || [];
+  const punti = lista.length ? 3 + lista.length - 1 : 0;
+  $('totale').textContent = `${lista.length}/${MAX} assaggi • ${punti} punti per questo stile`;
+  $('modulo').hidden = lista.length >= MAX;
+  $('assaggi').innerHTML = lista.map((a, i) => `<div class="card">
+    ${a.foto.map(f => `<img src="${f}" alt="">`).join('')}
+    <div><b>${pulito(a.birra || stile[0])}</b><br>${a.voto}/5 • ${a.data}<br>
+    ${pulito([a.birrificio, a.pub].filter(Boolean).join(' • '))}<br>${pulito(a.commento)}<br>
+    <button type="button" data-i="${i}">Elimina</button></div></div>`).join('');
+}
+
+// Riduce la foto prima di salvarla
+function riduci(file) {
+  return new Promise((ok, errore) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 360 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', .7));
+    };
+    img.onerror = errore;
+    img.src = url;
+  });
+}
+
+function salva(lista) {
+  const nuovo = { ...tutti, [chiave]: lista };
+  try { localStorage.setItem('ibs_stili', JSON.stringify(nuovo)); }
+  catch (e) { alert('Memoria piena: non ho salvato.'); return false; }
+  tutti = nuovo;
+  return true;
+}
+
+$('modulo').onsubmit = async e => {
+  e.preventDefault();
+  if (!voto) return alert('Scegli il voto da 1 a 5 calici.');
+  const file = [...$('foto').files];
+  if (file.length > 2) return alert('Massimo 2 foto.');
+  const tasto = e.target.querySelector('.primary');
+  tasto.disabled = true;
+  try {
+    const assaggio = {
+      foto: await Promise.all(file.map(riduci)), voto,
+      data: new Date().toLocaleDateString('it-IT'),
+      birra: $('birra').value.trim(), birrificio: $('birrificio').value.trim(),
+      pub: $('pub').value.trim(), commento: $('commento').value.trim()
+    };
+    if (salva([...(tutti[chiave] || []), assaggio])) { e.target.reset(); segnaVoto(0); disegna(); }
+  } catch (err) { alert('Non riesco a leggere la foto: prova con un JPG.'); }
+  tasto.disabled = false;
+};
+
+$('assaggi').onclick = e => {
+  const i = e.target.dataset.i;
+  if (i === undefined || !confirm('Eliminare questo assaggio? Perderai i punti.')) return;
+  if (salva(tutti[chiave].filter((_, n) => n !== +i))) disegna();
+};
+disegna();
+
+// Google Analytics, solo con il consenso
+(function () {
+  const GA = 'G-1Z1LYHFBGN', banner = $('cookie');
+  function avvia() {
+    window['ga-disable-' + GA] = false;
+    if (window.gtag) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date()); gtag('config', GA);
+    const s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA;
+    document.head.appendChild(s);
+  }
+  let scelta = null;
+  try { scelta = localStorage.getItem('ibs_analytics'); } catch (e) {}
+  if (scelta === 'si') avvia(); else if (scelta !== 'no') banner.hidden = false;
+  banner.querySelectorAll('button').forEach(b => b.onclick = () => {
+    try { localStorage.setItem('ibs_analytics', b.dataset.scelta); } catch (e) {}
+    banner.hidden = true;
+    if (b.dataset.scelta === 'si') avvia(); else window['ga-disable-' + GA] = true;
+  });
+  $('apriCookie').onclick = e => { e.preventDefault(); banner.hidden = false; };
+})();
+</script>
+</body>
+</html>
