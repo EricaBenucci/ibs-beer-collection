@@ -8,22 +8,38 @@
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;min-height:100vh;font-family:'Quicksand',sans-serif;color:#fff;background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.65)),url('sfondo-birra-scuola.webp') center/cover fixed,#15110d;padding:8px;text-align:center}
-.box{max-width:420px;margin:0 auto;background:rgba(15,15,15,.92);border:1px solid rgba(224,172,76,.45);border-radius:16px;padding:16px}
+.box{max-width:420px;margin:0 auto;background:rgba(15,15,15,.92);border:1px solid rgba(224,172,76,.45);border-radius:16px;padding:18px}
 .logo{height:120px;clip-path:ellipse(45.9% 44.3% at 50.7% 50.8%)}
-h1{color:#e0ac4c;font-size:1.3rem}
+h1{color:#e0ac4c;font-size:1.3rem;margin:10px 0}
 form{display:grid;gap:10px;text-align:left;font-weight:700;font-size:.9rem}
 input{width:100%;padding:12px;border-radius:10px;border:1px solid #e0ac4c;background:#fff;color:#3B2314;font-size:1rem}
 input[type=checkbox]{width:auto}
-button{font:700 1rem 'Quicksand',sans-serif;min-height:44px;border-radius:10px;border:1px solid #e0ac4c;background:#e0ac4c;color:#111;padding:8px 16px}
-button.link{background:none;border:0;color:#f7d27c;text-decoration:underline}
+button{font:700 1rem 'Quicksand',sans-serif;min-height:44px;border-radius:10px;border:1px solid #e0ac4c;background:#e0ac4c;color:#111;padding:8px 16px;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.secondary{background:transparent;color:#f7d27c}
+button.link{background:none;border:0;color:#f7d27c;text-decoration:underline;min-height:auto;padding:4px}
 a{color:#e0ac4c}
+.avviso{margin:10px 0;padding:12px;border-radius:12px;border:1px solid rgba(224,172,76,.5);background:rgba(224,172,76,.12);color:#fff;font-size:.92rem;line-height:1.45}
+.avviso.err{border-color:#e06c53;background:rgba(224,108,83,.18);color:#ffd6cd}
+.conferma-box{display:grid;gap:12px;margin:12px 0;padding:16px;border-radius:14px;border:1px solid rgba(224,172,76,.7);background:rgba(224,172,76,.12);text-align:center}
+.conferma-box strong{color:#f7d27c;font-size:1.05rem}
+.conferma-box p{margin:0;font-size:.92rem;line-height:1.45}
 </style>
 </head>
 <body>
 <main class="box">
   <a href="index.html"><img class="logo" src="LogoMyBeersCollection.webp" alt="Home"></a>
   <h1 id="titolo">Accedi</h1>
-  <p id="msg" role="alert"></p>
+  <div id="msg" class="avviso" role="alert" hidden></div>
+
+  <section id="confermaBox" class="conferma-box" hidden>
+    <strong>Controlla la tua casella email</strong>
+    <p>Abbiamo inviato un link di conferma a <span id="emailInviata"></span> (controlla anche Spam).</p>
+    <p>Non cliccare di nuovo su <em>Crea account</em>: apri il link nella mail per entrare.</p>
+    <button type="button" class="secondary" id="rinvia" disabled>Rinvia email (60s)</button>
+    <button type="button" class="link" id="tornaLogin">Ho già confermato: vai ad Accedi</button>
+  </section>
+
   <form id="modulo">
     <label class="reg" hidden>Nickname<input id="nick" maxlength="30"></label>
     <label>Email<input id="email" type="email" autocomplete="email" required></label>
@@ -32,19 +48,30 @@ a{color:#e0ac4c}
     <label class="reg" hidden><input id="ok" type="checkbox"> Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a></label>
     <button id="invia">Entra</button>
   </form>
-  <p><button class="link" id="cambia">Non hai un account? Iscriviti</button><br>
-  <button class="link" id="persa">Password dimenticata?</button></p>
-  <p id="dentro" hidden><a href="profilo.html">Vai al profilo</a><br><button id="esci">Esci</button></p>
+
+  <p id="azioni"><button type="button" class="link" id="cambia">Non hai un account? Iscriviti</button><br>
+  <button type="button" class="link" id="persa">Password dimenticata?</button></p>
+
+  <p id="dentro" hidden><a href="profilo.html">Vai al profilo</a><br><button type="button" id="esci">Esci</button></p>
   <p><a href="https://italianbeerschool.it">italianbeerschool.it</a> | <a href="privacy.html">Privacy</a></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const scrivi=t=>$('msg').textContent=t;
 const pagina=f=>new URL(f,location.href).href;
-let db,registra=false,reindirizzato=false;
-try{db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){scrivi('App non ancora collegata al database.')}
+let db,registra=false,reindirizzato=false,invioInCorso=false,timerCooldown=null;
+let ultimoPayload=null;
+
+try{db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){mostraMsg('App non ancora collegata al database.',true)}
+
+function mostraMsg(testo,isErr=false){
+  const el=$('msg');
+  if(!testo){el.hidden=true;el.textContent='';return;}
+  el.hidden=false;
+  el.className=isErr?'avviso err':'avviso';
+  el.textContent=testo;
+}
 
 function vaiAlProfilo(){
   if(reindirizzato)return;
@@ -52,10 +79,52 @@ function vaiAlProfilo(){
   location.replace(pagina('profilo.html'));
 }
 
+function avviaCooldown(secondi=60){
+  clearInterval(timerCooldown);
+  let rimasti=secondi;
+  const btn=$('rinvia');
+  btn.disabled=true;
+  btn.textContent=`Rinvia email (${rimasti}s)`;
+  timerCooldown=setInterval(()=>{
+    rimasti-=1;
+    if(rimasti<=0){
+      clearInterval(timerCooldown);
+      btn.disabled=false;
+      btn.textContent='Rinvia email';
+    }else{
+      btn.textContent=`Rinvia email (${rimasti}s)`;
+    }
+  },1000);
+}
+
+function mostraConfermaBox(email,secondi=60){
+  $('modulo').hidden=true;
+  $('azioni').hidden=true;
+  $('confermaBox').hidden=false;
+  $('emailInviata').textContent=email;
+  mostraMsg('');
+  avviaCooldown(secondi);
+}
+
+function impostaModalita(nuovaReg){
+  registra=nuovaReg;
+  $('confermaBox').hidden=true;
+  $('modulo').hidden=false;
+  $('azioni').hidden=false;
+  document.querySelectorAll('.reg').forEach(e=>e.hidden=!registra);
+  $('nick').required=$('eta').required=$('ok').required=registra;
+  $('pass').autocomplete=registra?'new-password':'current-password';
+  $('titolo').textContent=registra?'Iscriviti':'Accedi';
+  $('invia').textContent=registra?'Crea account':'Entra';
+  $('cambia').textContent=registra?'Hai già un account? Accedi':'Non hai un account? Iscriviti';
+  mostraMsg('');
+}
+
 function stato(utente){
-  $('modulo').hidden=$('cambia').parentElement.hidden=!!utente;
-  $('dentro').hidden=!utente;
-  if(utente){$('titolo').textContent='Ciao!';scrivi('Sei dentro con '+utente.email)}
+  const loggato=!!utente;
+  $('modulo').hidden=$('azioni').hidden=$('confermaBox').hidden=loggato;
+  $('dentro').hidden=!loggato;
+  if(loggato){$('titolo').textContent='Ciao!';mostraMsg('Sei dentro con '+utente.email,false)}
 }
 
 if(db){
@@ -72,35 +141,79 @@ if(db){
   });
 }
 
-$('cambia').onclick=()=>{
-  registra=!registra;
-  document.querySelectorAll('.reg').forEach(e=>e.hidden=!registra);
-  $('nick').required=$('eta').required=$('ok').required=registra;
-  $('pass').autocomplete=registra?'new-password':'current-password';
-  $('titolo').textContent=registra?'Iscriviti':'Accedi';
-  $('invia').textContent=registra?'Crea account':'Entra';
-  $('cambia').textContent=registra?'Hai già un account? Accedi':'Non hai un account? Iscriviti';
-  scrivi('');
+$('cambia').onclick=()=>impostaModalita(!registra);
+$('tornaLogin').onclick=()=>impostaModalita(false);
+
+async function eseguiRegistrazione(payload){
+  const {email,password,nickname}=payload;
+  const {data,error}=await db.auth.signUp({
+    email,
+    password,
+    options:{data:{nickname},emailRedirectTo:pagina('profilo.html')}
+  });
+  return {data,error};
+}
+
+$('rinvia').onclick=async()=>{
+  if(!db||!ultimoPayload||$('rinvia').disabled)return;
+  $('rinvia').disabled=true;
+  mostraMsg('Invio in corso...',false);
+  const {error}=await eseguiRegistrazione(ultimoPayload);
+  if(error){
+    const match=error.message.match(/after (\d+) seconds/i);
+    avviaCooldown(match?Number(match[1]):60);
+    mostraMsg('Attendi prima di rinviare: '+error.message,true);
+    return;
+  }
+  avviaCooldown(60);
+  mostraMsg('Email reinviata. Controlla posta e Spam.',false);
 };
+
 $('modulo').onsubmit=async e=>{
   e.preventDefault();
-  if(!db)return;
-  const email=$('email').value.trim(),password=$('pass').value;
-  $('invia').disabled=true;scrivi('Un attimo...');
-  const {data,error}=registra
-    ?await db.auth.signUp({email,password,options:{data:{nickname:$('nick').value.trim()},emailRedirectTo:pagina('profilo.html')}})
-    :await db.auth.signInWithPassword({email,password});
+  if(!db||invioInCorso)return;
+  invioInCorso=true;
+  const email=$('email').value.trim();
+  const password=$('pass').value;
+  const nickname=$('nick').value.trim();
+  $('invia').disabled=true;
+  mostraMsg('Un attimo...',false);
+
+  if(registra){
+    ultimoPayload={email,password,nickname};
+    const {data,error}=await eseguiRegistrazione(ultimoPayload);
+    invioInCorso=false;
+    $('invia').disabled=false;
+    if(error){
+      const match=error.message.match(/after (\d+) seconds/i);
+      if(match){
+        mostraConfermaBox(email,Number(match[1]));
+        mostraMsg(`Limite di sicurezza attivo: riprova tra ${match[1]} secondi.`,true);
+        return;
+      }
+      return mostraMsg('Iscrizione non riuscita: '+error.message,true);
+    }
+    if(!data.session){
+      mostraConfermaBox(email,60);
+      return;
+    }
+    vaiAlProfilo();
+    return;
+  }
+
+  const {error}=await db.auth.signInWithPassword({email,password});
+  invioInCorso=false;
   $('invia').disabled=false;
-  if(error)return scrivi(registra?'Iscrizione non riuscita: '+error.message:'Non riesco a farti entrare. Controlla email e password, e di aver confermato l\'email.');
-  if(registra&&!data.session)return scrivi('Controlla la posta e conferma il tuo indirizzo.');
+  if(error)return mostraMsg('Non riesco a farti entrare. Controlla email e password, e di aver confermato l\'email.',true);
   vaiAlProfilo();
 };
+
 $('persa').onclick=async()=>{
   const email=$('email').value.trim();
   if(!db)return;
-  if(!email)return scrivi('Scrivi prima la tua email, poi tocca di nuovo.');
+  if(!email)return mostraMsg('Scrivi prima la tua email, poi tocca di nuovo.',true);
   const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:pagina('nuova-password.html')});
-  scrivi(error?'Invio non riuscito, riprova tra poco.':'Se l\'indirizzo è registrato, riceverai un link.');
+  mostraMsg(error?'Invio non riuscito, riprova tra poco.':'Se l\'indirizzo è registrato, riceverai un link.',!!error);
 };
 $('esci').onclick=async()=>{await db.auth.signOut();location.reload()};
 </script>
