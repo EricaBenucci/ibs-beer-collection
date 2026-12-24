@@ -67,7 +67,7 @@ function disegna(){
     const caselle=stili.map(s=>{
       const l=dati[codice(s)]||[], foto=l.length?l[l.length-1].foto[0]:'';
       if(foto){fatti++;presi++}
-      return `<a class="style ${foto?'full':''}" href="stile.html?s=${codice(s)}">#${++n}<img src="${foto||'Calicegrigio.webp'}" alt="">${s}</a>`;
+      return `<a class="style ${foto?'full':''}" href="stile.html?s=${codice(s)}">#${++n}<img src="${foto||'CaliceGrigio.webp'}" alt="">${s}</a>`;
     }).join('');
     return `<h2><a href="paesi.html?p=${codice(paese)}"><span>${paese} ›</span><span>${fatti}/${stili.length}</span></a></h2><div class="grid">${caselle}</div>`;
   }).join('');
