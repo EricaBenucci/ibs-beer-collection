@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Profilo - IBS My Beers Collection</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font-family:'Quicksand',sans-serif;color:#fff;background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.65)),url('sfondo-birra-scuola.webp') center/cover fixed,#15110d;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;justify-items:center;padding:6px 12px;background:rgba(0,0,0,.88);color:#e0ac4c}
+header img{height:84px;display:block;clip-path:ellipse(45.9% 44.3% at 50.7% 50.8%)}
+main{max-width:600px;margin:0 auto;padding:8px}
+.box{background:rgba(15,15,15,.92);border:1px solid rgba(224,172,76,.45);border-radius:16px;padding:12px;text-align:center}
+h2{font-size:1rem;color:#e0ac4c;text-transform:uppercase;margin:18px 0 8px}
+.foto{width:130px;height:130px;border-radius:50%;object-fit:cover;border:3px solid #e0ac4c;background:#3B2314}
+#nome{margin:6px 0;font-size:1.6rem}
+.grado{display:inline-block;background:#e0ac4c;color:#111;border-radius:20px;padding:5px 14px;font-weight:700}
+progress{width:100%;accent-color:#e0ac4c}
+.griglia{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.medaglia{display:block;font-size:.72rem;font-weight:700}
+.medaglia b{display:flex;align-items:center;justify-content:center;width:62px;height:62px;margin:0 auto 4px;border-radius:50%;background:linear-gradient(#f7d27c,#b97f22);color:#2a1607;font-size:1.4rem}
+.attivita{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid rgba(224,172,76,.65);border-radius:10px;background:#1c1712;padding:8px;margin-bottom:6px;font-size:.85rem}
+.attivita img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+form{display:grid;gap:8px;text-align:left;font-weight:700;font-size:.85rem}
+input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #e0ac4c;background:#1c1712;color:#fff;font:600 1rem 'Quicksand',sans-serif}
+button{font:700 1rem 'Quicksand',sans-serif;min-height:44px;padding:8px 20px;border-radius:10px;border:1px solid #e0ac4c;background:#e0ac4c;color:#111}
+footer{display:flex;justify-content:space-between;gap:8px;padding:14px;font-size:.75rem;background:rgba(0,0,0,.88);margin-top:8px}
+footer a{color:#e0ac4c}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#000;border-top:1px solid rgba(224,172,76,.45);padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font-size:.72rem;font-weight:700}
+#cookie{position:fixed;left:8px;right:8px;bottom:70px;background:#181818;border:1px solid #e0ac4c;border-radius:14px;padding:14px;text-align:center;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <a href="profilo.html" aria-current="page" aria-label="Profilo"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a>
+  <a href="index.html"><img src="LogoMy_BeersCollection.webp" alt="Home IBS My Beers Collection"></a>
+  <a href="classifiche.html" aria-label="Classifiche"><svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 21h8M9 18h6"/></svg></a>
+</header>
+<main>
+  <section class="box">
+    <img class="foto" id="avatar" alt="Foto profilo">
+    <h1 id="nome"></h1>
+    <span class="grado" id="grado"></span>
+    <p id="punti"></p>
+    <p id="bio"></p>
+    <p id="tappa"></p>
+    <progress id="barra" max="100"></progress>
+    <p id="manca"></p>
+    <button id="modifica">Modifica profilo</button>
+    <form id="modulo" hidden>
+      <label>Nickname<input id="fNome" maxlength="30" required></label>
+      <label>Foto<input id="fFoto" type="file" accept="image/*"></label>
+      <label>Titolo<select id="fGenere"><option value="">Studentello/a</option><option value="m">Maschile</option><option value="f">Femminile</option></select></label>
+      <label>Bio<textarea id="fBio" maxlength="160" rows="3"></textarea></label>
+      <label>Prossima tappa?<input id="fTappa" maxlength="80"></label>
+      <button>Salva</button>
+    </form>
+    <h2>Badge e traguardi</h2>
+    <div class="griglia" id="medaglie"></div>
+    <h2>Ultime attività</h2>
+    <div id="attivita"></div>
+    <p><a href="regole.html">Regole del gioco ›</a></p>
+  </section>
+</main>
+<footer><a href="https://italianbeerschool.it">italianbeerschool.it</a><span><a href="privacy.html">Privacy</a> | <a href="#" id="apriCookie">Cookie</a></span></footer>
+<nav aria-label="Menu">
+  <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg>Home</a>
+  <a href="stili.html"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Stili</a>
+  <a href="paesi.html"><svg viewBox="0 0 24 24"><path d="M5 21V4h12l-3 4 3 4H5"/></svg>Paesi</a>
+  <a href="bicchieri.html"><svg viewBox="0 0 24 24"><path d="M7 3h10c1 5 0 10-5 10S6 8 7 3zM12 13v7M8 21h8"/></svg>Bicchieri</a>
+  <a href="mappa.html"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>Mappa</a>
+</nav>
+<div id="cookie" hidden><p>Usiamo Google Analytics solo se accetti.</p><button data-s="no">Rifiuta</button> <button data-s="si">Accetta</button></div>
+<script>
+const PAESI=['Witbier,Lambic,Gueuze,Kriek,Framboise,Flanders Red Ale,Saison,Belgian Golden Strong Ale,Belgian Single,Belgian Dubbel,Belgian Tripel,Belgian Dark Strong Ale','Sahti','Bière de Garde','German Pils,Munich Helles,Festbier,Märzen,Rauchbier,Doppelbock,Eisbock,Munich Dunkel,Schwarzbier,Weissbier,Kölsch,Berliner Weisse,Gose','English IPA,Best Bitter,English Porter,Sweet Stout,English Barley Wine,Imperial Stout,Wee Heavy,Scottish Export,Irish Stout,Irish Red Ale','Italian Pilsner,Italian Grape Ale','Piwo Grodziskie','Czech Pilsner,Czech Dark Lager','California Common,American IPA,Hazy IPA,Double IPA,American Pale Ale'].map(p=>p.split(','));
+// punti, stili, bicchieri, Paesi, pub
+const LIVELLI=[[0,0,0,0,0],[30,7,3,3,1],[95,15,8,6,4],[240,28,16,9,9],[520,38,19,9,15]];
+const TITOLI={'':['Studentello/a di birra','Assetato/a in carriera','Appassionato/a','Viaggiatore/trice','Guru della Birra'],m:['Studentello di birra','Assetato in carriera','Appassionato','Viaggiatore','Guru della Birra'],f:['Studentella di birra','Assetata in carriera','Appassionata','Viaggiatrice','Guru della Birra']};
+const $=id=>document.getElementById(id);
+const codice=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ /g,'-');
+const pulito=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const leggi=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const VUOTA='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#8d7866"><circle cx="12" cy="9" r="4"/><path d="M4 22c0-10 16-10 16 0z"/></svg>');
+let profilo=leggi('ibs_profilo');
+
+function disegna(){
+  const stili=leggi('ibs_stili'),bicchieri=leggi('ibs_bicchieri');
+  const assaggi=Object.values(stili).flat();
+  const nStili=Object.values(stili).filter(l=>l.length).length;
+  const nBic=Object.keys(bicchieri).length;
+  const nPaesi=PAESI.filter(p=>p.some(s=>(stili[codice(s)]||[]).length)).length;
+  const diversi=k=>new Set(assaggi.map(a=>(a[k]||'').trim().toLowerCase()).filter(Boolean)).size;
+  const pub=diversi('pub'),birrifici=diversi('birrificio');
+  const punti=assaggi.length+nStili*2+Object.values(bicchieri).reduce((t,b)=>t+2+b.n,0)+(pub+birrifici)*3;
+  const ho=[punti,nStili,nBic,nPaesi,pub];
+  let liv=0;
+  while(liv<4&&LIVELLI[liv+1].every((v,i)=>ho[i]>=v))liv++;
+  const prossimo=LIVELLI[Math.min(liv+1,4)];
+  const titoli=TITOLI[profilo.genere||''];
+
+  $('avatar').src=profilo.foto||VUOTA;
+  $('nome').textContent=profilo.nome||'Il tuo nome';
+  $('grado').textContent=`${titoli[liv]} • Livello ${liv+1}`;
+  $('punti').textContent=`${punti} punti`;
+  $('bio').textContent=profilo.bio||'';
+  $('tappa').textContent=profilo.tappa?'Prossima tappa? '+profilo.tappa:'';
+  $('barra').value=Math.min(100,punti/prossimo[0]*100);
+  const nomi=['punti','stili','bicchieri','Paesi','pub'];
+  const manca=prossimo.map((v,i)=>v>ho[i]?`${v-ho[i]} ${nomi[i]}`:'').filter(Boolean);
+  $('manca').textContent=manca.length?`Per il livello ${liv+2} mancano: ${manca.join(', ')}`:'Hai raggiunto il massimo!';
+  $('medaglie').innerHTML=[['stili.html',nStili,'Stili'],['bicchieri.html',nBic,'Bicchieri'],['pub-birrifici.html',pub,'Pub'],['paesi.html',nPaesi,'Paesi']]
+    .map(([u,n,t])=>`<a class="medaglia" href="${u}"><b>${n}</b>${t}</a>`).join('');
+
+  const giorno=d=>d.split('/').reverse().map(x=>x.padStart(2,'0')).join('');
+  const ultime=Object.entries(stili).flatMap(([c,l])=>l.map(a=>({c,a})))
+    .sort((x,y)=>giorno(y.a.data).localeCompare(giorno(x.a.data))).slice(0,4);
+  $('attivita').innerHTML=ultime.map(({c,a})=>{
+    const nome=PAESI.flat().find(s=>codice(s)===c)||c;
+    return `<a class="attivita" href="stile.html?s=${c}"><img src="${a.foto[0]}" alt=""><span><b>${nome}</b><br>${a.voto}/5 • ${a.data}<br>${pulito([a.birra,a.pub].filter(Boolean).join(' • '))}</span></a>`;
+  }).join('')||'<p>Ancora niente: <a href="stili.html"><u>registra il primo assaggio</u></a>.</p>';
+}
+
+$('modifica').onclick=()=>{
+  $('modulo').hidden=!$('modulo').hidden;
+  $('fNome').value=profilo.nome||'';$('fGenere').value=profilo.genere||'';
+  $('fBio').value=profilo.bio||'';$('fTappa').value=profilo.tappa||'';
+};
+function riduci(file){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),l=Math.min(img.width,img.height);c.width=c.height=300;c.getContext('2d').drawImage(img,(img.width-l)/2,(img.height-l)/2,l,l,0,0,300,300);ok(c.toDataURL('image/jpeg',.8))};img.onerror=no;img.src=URL.createObjectURL(file)})}
+$('modulo').onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    const f=$('fFoto').files[0];
+    const nuovo={nome:$('fNome').value.trim(),genere:$('fGenere').value,bio:$('fBio').value.trim(),tappa:$('fTappa').value.trim(),foto:f?await riduci(f):profilo.foto};
+    localStorage.setItem('ibs_profilo',JSON.stringify(nuovo));
+    profilo=nuovo;$('modulo').hidden=true;disegna();
+  }catch(x){alert('Non sono riuscito a salvare: prova con un\'altra foto.')}
+};
+addEventListener('pageshow',disegna);
+
+function avvia(){if(window.gtag)return;window.dataLayer=[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-1Z1LYHFBGN');const s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=G-1Z1LYHFBGN';document.head.appendChild(s)}
+let scelta;try{scelta=localStorage.getItem('ibs_analytics')}catch(e){}
+if(scelta==='si')avvia();else if(scelta!=='no')$('cookie').hidden=false;
+$('cookie').onclick=e=>{const s=e.target.dataset.s;if(!s)return;try{localStorage.setItem('ibs_analytics',s)}catch(x){}$('cookie').hidden=true;window['ga-disable-G-1Z1LYHFBGN']=s==='no';if(s==='si')avvia()};
+$('apriCookie').onclick=e=>{e.preventDefault();$('cookie').hidden=false};
+</script>
+</body>
+</html>
