@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accedi - IBS My Beers Collection</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font-family:'Quicksand',sans-serif;color:#fff;background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.65)),url('sfondo-birra-scuola.webp') center/cover fixed,#15110d;padding:8px;text-align:center}
+.box{max-width:420px;margin:0 auto;background:rgba(15,15,15,.92);border:1px solid rgba(224,172,76,.45);border-radius:16px;padding:16px}
+.logo{height:120px;clip-path:ellipse(45.9% 44.3% at 50.7% 50.8%)}
+h1{color:#e0ac4c;font-size:1.3rem}
+form{display:grid;gap:10px;text-align:left;font-weight:700;font-size:.9rem}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #e0ac4c;background:#fff;color:#3B2314;font-size:1rem}
+input[type=checkbox]{width:auto}
+button{font:700 1rem 'Quicksand',sans-serif;min-height:44px;border-radius:10px;border:1px solid #e0ac4c;background:#e0ac4c;color:#111;padding:8px 16px}
+button.link{background:none;border:0;color:#f7d27c;text-decoration:underline}
+a{color:#e0ac4c}
+</style>
+</head>
+<body>
+<main class="box">
+  <a href="index.html"><img class="logo" src="LogoMy_BeersCollection.webp" alt="Home"></a>
+  <h1 id="titolo">Accedi</h1>
+  <p id="msg" role="alert"></p>
+  <form id="modulo">
+    <label class="reg" hidden>Nickname<input id="nick" maxlength="30"></label>
+    <label>Email<input id="email" type="email" autocomplete="email" required></label>
+    <label>Password (almeno 8 caratteri)<input id="pass" type="password" minlength="8" autocomplete="current-password" required></label>
+    <label class="reg" hidden><input id="eta" type="checkbox"> Ho almeno 18 anni</label>
+    <label class="reg" hidden><input id="ok" type="checkbox"> Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a></label>
+    <button id="invia">Entra</button>
+  </form>
+  <p><button class="link" id="cambia">Non hai un account? Iscriviti</button><br>
+  <button class="link" id="persa">Password dimenticata?</button></p>
+  <p id="dentro" hidden><a href="profilo.html">Vai al profilo</a><br><button id="esci">Esci</button></p>
+  <p><a href="https://italianbeerschool.it">italianbeerschool.it</a> | <a href="privacy.html">Privacy</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const scrivi=t=>$('msg').textContent=t;
+const pagina=f=>new URL(f,location.href).href;
+let db,registra=false;
+try{db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){scrivi('App non ancora collegata al database.')}
+
+function stato(utente){
+  $('modulo').hidden=$('cambia').parentElement.hidden=!!utente;
+  $('dentro').hidden=!utente;
+  if(utente){$('titolo').textContent='Ciao!';scrivi('Sei dentro con '+utente.email)}
+}
+if(db)db.auth.getSession().then(({data})=>stato(data.session&&data.session.user));
+
+$('cambia').onclick=()=>{
+  registra=!registra;
+  document.querySelectorAll('.reg').forEach(e=>e.hidden=!registra);
+  $('nick').required=$('eta').required=$('ok').required=registra;
+  $('titolo').textContent=registra?'Iscriviti':'Accedi';
+  $('invia').textContent=registra?'Crea account':'Entra';
+  $('cambia').textContent=registra?'Hai già un account? Accedi':'Non hai un account? Iscriviti';
+  scrivi('');
+};
+$('modulo').onsubmit=async e=>{
+  e.preventDefault();
+  if(!db)return;
+  const email=$('email').value.trim(),password=$('pass').value;
+  $('invia').disabled=true;scrivi('Un attimo...');
+  const {data,error}=registra
+    ?await db.auth.signUp({email,password,options:{data:{nickname:$('nick').value.trim()},emailRedirectTo:pagina('accedi.html')}})
+    :await db.auth.signInWithPassword({email,password});
+  $('invia').disabled=false;
+  if(error)return scrivi(registra?'Iscrizione non riuscita: '+error.message:'Non riesco a farti entrare. Controlla email e password, e di aver confermato l\'email.');
+  if(registra&&!data.session)return scrivi('Controlla la posta e conferma il tuo indirizzo.');
+  location.href='profilo.html';
+};
+$('persa').onclick=async()=>{
+  const email=$('email').value.trim();
+  if(!db)return;
+  if(!email)return scrivi('Scrivi prima la tua email, poi tocca di nuovo.');
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:pagina('nuova-password.html')});
+  scrivi(error?'Invio non riuscito, riprova tra poco.':'Se l\'indirizzo è registrato, riceverai un link.');
+};
+$('esci').onclick=async()=>{await db.auth.signOut();location.reload()};
+</script>
+</body>
+</html>
