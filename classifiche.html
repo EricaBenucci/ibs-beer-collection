@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Classifiche e regole - IBS My Beers Collection</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font-family:'Quicksand',sans-serif;color:#fff;background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.65)),url('sfondo-birra-scuola.webp') center/cover fixed,#15110d;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;justify-items:center;padding:6px 12px;background:rgba(0,0,0,.88);color:#e0ac4c}
+header img{height:84px;display:block;clip-path:ellipse(45.9% 44.3% at 50.7% 50.8%)}
+main{max-width:600px;margin:0 auto;padding:8px}
+.box{background:rgba(15,15,15,.92);border:1px solid rgba(224,172,76,.45);border-radius:16px;padding:12px;text-align:center}
+h1{margin:2px 0 10px;font-size:1.3rem;color:#e0ac4c}
+h2{margin:22px 0 8px;font-size:1rem;color:#e0ac4c;text-transform:uppercase}
+.filtri{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}
+button{font:700 .8rem 'Quicksand',sans-serif;min-height:44px;border-radius:10px;border:1px solid #e0ac4c;background:transparent;color:#f7d27c}
+button.on,#cookie button{background:#e0ac4c;color:#111}
+.riga,.regola{display:flex;gap:10px;align-items:center;padding:10px;margin-bottom:6px;border-radius:10px;text-align:left}
+.riga{background:#fff;color:#3B2314;font-weight:700}
+.riga span,.regola span{flex:1}
+.regola{border:1px solid rgba(224,172,76,.65);background:#1c1712;font-size:.85rem}
+.regola>b{color:#f7d27c;min-width:44px}
+.badge{display:flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;color:#111;font-weight:700}
+.nota{font-size:.85rem;line-height:1.5}
+footer{display:flex;justify-content:space-between;gap:8px;padding:14px;font-size:.75rem;background:rgba(0,0,0,.88);margin-top:8px}
+footer a{color:#e0ac4c}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#000;border-top:1px solid rgba(224,172,76,.45);padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font-size:.72rem;font-weight:700}
+#cookie{position:fixed;left:8px;right:8px;bottom:70px;background:#181818;border:1px solid #e0ac4c;border-radius:14px;padding:14px;text-align:center;font-size:.85rem}
+#cookie button{padding:8px 22px}
+</style>
+</head>
+<body>
+<header>
+  <a href="profilo.html" aria-label="Profilo"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a>
+  <a href="index.html"><img src="LogoMy_BeersCollection.webp" alt="Home IBS My Beers Collection"></a>
+  <a href="classifiche.html" aria-current="page" aria-label="Classifiche"><svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 21h8M9 18h6"/></svg></a>
+</header>
+<main>
+  <section class="box">
+    <h1>CLASSIFICHE</h1>
+    <div class="filtri" id="filtri"></div>
+    <div id="lista" aria-live="polite"></div>
+    <p class="nota">La classifica con gli altri appassionati arriva con l'accesso all'app.</p>
+
+    <div id="regole">
+      <h2>Come si fanno i punti</h2>
+      <div class="regola"><b>+3</b><span>Novità con foto: stile, bicchiere o pub</span></div>
+      <div class="regola"><b>+3</b><span>Nuovo birrificio</span></div>
+      <div class="regola"><b>+1</b><span>Nuovo assaggio dello stesso stile o nuova foto dello stesso bicchiere</span></div>
+      <div class="regola"><b>+5</b><span>Quiz settimanale</span></div>
+      <div class="regola"><b>+10</b><span>Quiz del mese</span></div>
+      <p class="nota">I punti si sommano: stile, bicchiere, pub e birrificio nuovi valgono 12 punti. Massimo 10 assaggi per stile e 5 foto per bicchiere. Se cancelli una foto, perdi i suoi punti.</p>
+
+      <h2>I 5 livelli</h2>
+      <div id="livelli"></div>
+      <p class="nota"><b>I punti ti fanno salire in classifica.</b> Per cambiare livello e colore del badge servono <b>sia i punti sia la collezione</b> richiesta.</p>
+    </div>
+  </section>
+</main>
+<footer><a href="https://italianbeerschool.it">italianbeerschool.it</a><span><a href="privacy.html">Privacy</a> | <a href="#" id="apriCookie">Cookie</a></span></footer>
+<nav aria-label="Menu">
+  <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg>Home</a>
+  <a href="stili.html"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Stili</a>
+  <a href="paesi.html"><svg viewBox="0 0 24 24"><path d="M5 21V4h12l-3 4 3 4H5"/></svg>Paesi</a>
+  <a href="bicchieri.html"><svg viewBox="0 0 24 24"><path d="M7 3h10c1 5 0 10-5 10S6 8 7 3zM12 13v7M8 21h8"/></svg>Bicchieri</a>
+  <a href="mappa.html"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>Mappa</a>
+</nav>
+<div id="cookie" hidden><p>Usiamo Google Analytics solo se accetti.</p><button data-s="no">Rifiuta</button> <button data-s="si">Accetta</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const leggi=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const pulito=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const codice=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ /g,'-');
+const PAESI=['Witbier,Lambic,Gueuze,Kriek,Framboise,Flanders Red Ale,Saison,Belgian Golden Strong Ale,Belgian Single,Belgian Dubbel,Belgian Tripel,Belgian Dark Strong Ale','Sahti','Bière de Garde','German Pils,Munich Helles,Festbier,Märzen,Rauchbier,Doppelbock,Eisbock,Munich Dunkel,Schwarzbier,Weissbier,Kölsch,Berliner Weisse,Gose','English IPA,Best Bitter,English Porter,Sweet Stout,English Barley Wine,Imperial Stout,Wee Heavy,Scottish Export,Irish Stout,Irish Red Ale','Italian Pilsner,Italian Grape Ale','Piwo Grodziskie','Czech Pilsner,Czech Dark Lager','California Common,American IPA,Hazy IPA,Double IPA,American Pale Ale'];
+// nome, colore, punti, stili, bicchieri, Paesi, pub
+const LIVELLI=[
+  ['Studentello/a di birra','#d9d9d9',0,0,0,0,0],
+  ['Assetato/a in carriera','#cd7f32',30,7,3,3,1],
+  ['Appassionato/a','#c0c0c0',95,15,8,6,4],
+  ['Viaggiatore/trice','#e6b422',240,28,16,9,9],
+  ['Guru della Birra','linear-gradient(135deg,#f9c,#9cf,#cf9)',520,38,19,9,15]
+];
+const badge=i=>`<i class="badge" style="background:${LIVELLI[i][1]}">${i+1}</i>`;
+$('livelli').innerHTML=LIVELLI.map((l,i)=>`<div class="regola">${badge(i)}<span><b>${l[0]}</b> • ${l[2]} punti<br>${i?`${l[3]} stili, ${l[4]} bicchieri, ${l[5]} Paesi, almeno ${l[6]} pub`:'Ingresso nell\'app'}</span></div>`).join('');
+let filtro='Generale';
+function disegna(){
+  const dati=leggi('ibs_stili'),stili=Object.values(dati),assaggi=stili.flat(),bic=Object.values(leggi('ibs_bicchieri'));
+  const diversi=k=>new Set(assaggi.map(a=>(a[k]||'').trim().toLowerCase()).filter(Boolean)).size;
+  const p={Stili:stili.reduce((t,l)=>t+(l.length?l.length+2:0),0),Bicchieri:bic.reduce((t,b)=>t+2+b.n,0),Pub:diversi('pub')*3};
+  p.Generale=p.Stili+p.Bicchieri+p.Pub+diversi('birrificio')*3;
+  const ho=[p.Generale,stili.filter(l=>l.length).length,bic.length,PAESI.filter(e=>e.split(',').some(s=>(dati[codice(s)]||[]).length)).length,diversi('pub')];
+  let liv=0;
+  while(liv<4&&LIVELLI[liv+1].slice(2).every((v,i)=>ho[i]>=v))liv++;
+  $('filtri').innerHTML=['Generale','Stili','Bicchieri','Pub'].map(f=>`<button class="${f===filtro?'on':''}" data-f="${f}">${f}</button>`).join('');
+  $('lista').innerHTML=`<a class="riga" href="profilo.html">${badge(liv)}<span>${pulito(leggi('ibs_profilo').nome||'Tu')}<br><small>${LIVELLI[liv][0]}</small></span><b>${p[filtro]} pt</b></a>`;
+}
+$('filtri').onclick=e=>{if(e.target.dataset.f){filtro=e.target.dataset.f;disegna()}};
+addEventListener('pageshow',disegna);
+function avvia(){if(window.gtag)return;window.dataLayer=[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-1Z1LYHFBGN');const s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=G-1Z1LYHFBGN';document.head.appendChild(s)}
+let scelta;try{scelta=localStorage.getItem('ibs_analytics')}catch(e){}
+if(scelta==='si')avvia();else if(scelta!=='no')$('cookie').hidden=false;
+$('cookie').onclick=e=>{const s=e.target.dataset.s;if(!s)return;try{localStorage.setItem('ibs_analytics',s)}catch(x){}$('cookie').hidden=true;window['ga-disable-G-1Z1LYHFBGN']=s==='no';if(s==='si')avvia()};
+$('apriCookie').onclick=e=>{e.preventDefault();$('cookie').hidden=false};
+</script>
+</body>
+</html>
