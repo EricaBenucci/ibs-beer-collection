@@ -93,6 +93,7 @@ input, select, textarea {
   padding: 10px; border-radius: 12px;
   border: 1px solid rgba(224,172,76,.35); background: rgba(28,23,18,.72);
 }
+.glass-album-opts { display: grid; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(224,172,76,.22); }
 .glass-row { display: grid; grid-template-columns: 1fr 64px; gap: 10px; align-items: end; }
 .glass-preview {
   width: 64px; height: 64px; border-radius: 10px;
@@ -101,7 +102,6 @@ input, select, textarea {
 }
 .glass-preview img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
 .glass-preview span { font-size: .66rem; font-weight: 700; color: #3B2314; text-align: center; padding: 4px; }
-.glass-album-opts { display: grid; gap: 8px; padding-top: 2px; }
 .check-row {
   display: flex; align-items: center; gap: 8px;
   font-size: .82rem; font-weight: 700; color: #f5ecdc; cursor: pointer;
@@ -207,6 +207,18 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
       </div>
 
       <div class="glass-box">
+        <div class="glass-album-opts" id="opzioniAlbumBicchiere">
+          <label class="check-row">
+            <input type="checkbox" id="usaFotoAlbum" checked>
+            <span>Usa foto per album bicchieri</span>
+          </label>
+          <label class="field" style="margin:0">
+            <span>Foto dedicata del bicchiere (facoltativo)</span>
+            <input type="file" id="fotoBicchiere" accept="image/*">
+          </label>
+          <div class="glass-photo-hint">la foto va nella tua galleria dei bicchieri salvati</div>
+        </div>
+
         <div class="glass-row">
           <label class="field" style="margin:0">
             <span>Forma bicchiere (facoltativo)</span>
@@ -217,18 +229,6 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
           <div class="glass-preview" id="anteprimaBicchiere">
             <span>Calice</span>
           </div>
-        </div>
-
-        <div class="glass-album-opts" id="opzioniAlbumBicchiere" hidden>
-          <label class="check-row">
-            <input type="checkbox" id="usaFotoAlbum" checked>
-            <span>Usa foto per album bicchieri</span>
-          </label>
-          <label class="field" style="margin:0">
-            <span>Oppure carica foto dedicata del bicchiere (facoltativo)</span>
-            <input type="file" id="fotoBicchiere" accept="image/*">
-          </label>
-          <div class="glass-photo-hint">Utile se hai caricato solo una lattina o etichetta e vuoi salvare il calice separato.</div>
         </div>
       </div>
 
@@ -381,12 +381,8 @@ $('btnPreferita').onclick = () => {
 function aggiornaAnteprimaBicchiere() {
   const key = $('bicchiere').value;
   const box = $('anteprimaBicchiere');
-  $('opzioniAlbumBicchiere').hidden = !key;
   if (!key) {
     box.innerHTML = '<span>Calice</span>';
-    $('fotoBicchiere').value = '';
-    $('usaFotoAlbum').checked = true;
-    $('usaFotoAlbum').disabled = false;
     return;
   }
   const info = BICCHIERI.find(b => b[0] === key);
@@ -507,18 +503,20 @@ function riduciDataUrl(dataUrl, maxSide = 360, quality = .7) {
 }
 
 async function aggiornaBicchiere(fileKey, fotoAssaggio, fotoDedicataFile, usaFotoAlbum) {
-  if (!fileKey) return;
+  const chiave = fileKey || 'Generico';
   let fotoAlbum = '';
   if (fotoDedicataFile) {
     fotoAlbum = await riduci(fotoDedicataFile, 360, .7);
-  } else if (usaFotoAlbum && fotoAssaggio) {
+  } else if (fileKey && usaFotoAlbum && fotoAssaggio) {
     fotoAlbum = await riduciDataUrl(fotoAssaggio, 360, .7);
+  } else {
+    return;
   }
-  const attuale = bicchieriStore[fileKey] || { n: 0, foto: fotoAlbum };
+  const attuale = bicchieriStore[chiave] || { n: 0, foto: fotoAlbum };
   bicchieriStore = {
     ...bicchieriStore,
-    [fileKey]: {
-      n: Math.min(5, (attuale.n || 0) + 1),
+    [chiave]: {
+      n: fileKey ? Math.min(5, (attuale.n || 0) + 1) : (attuale.n || 0),
       foto: fotoAlbum || attuale.foto || ''
     }
   };
@@ -562,13 +560,15 @@ $('modulo').onsubmit = async e => {
     tutti = nuovo;
     sincronizzaPreferite(k, nuovaLista);
     aggiornaSuggerimentiStili();
-    if (glassKey) await aggiornaBicchiere(glassKey, fotoCompresse[0], fotoDed, usaAlbum);
+    await aggiornaBicchiere(glassKey, fotoCompresse[0], fotoDed, usaAlbum);
 
     e.target.reset();
     segnaVoto(0);
     preferita = false;
     $('btnPreferita').classList.remove('on');
     $('btnPreferita').setAttribute('aria-pressed', 'false');
+    $('usaFotoAlbum').disabled = false;
+    $('usaFotoAlbum').checked = true;
     aggiornaAnteprimaBicchiere();
     aggiornaStileUI();
   } catch (err) {
