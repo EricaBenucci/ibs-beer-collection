@@ -75,6 +75,7 @@ h1 { margin: 2px 0 6px; font-size: 1.35rem; color: #e0ac4c; text-transform: uppe
   font: 700 .95rem 'Quicksand', sans-serif; cursor: pointer;
   transition: background .15s, color .15s, border-color .15s;
 }
+.tf-btn:disabled { cursor: default; opacity: .95; }
 .tf-btn.picked { background: #e0ac4c; color: #111; border-color: #fff2be; }
 .tf-btn.is-right { background: #2d6a3e; color: #fff; border-color: #7ee09a; }
 .tf-btn.is-wrong { background: #7a2626; color: #fff; border-color: #ff9a9a; }
@@ -103,12 +104,13 @@ h1 { margin: 2px 0 6px; font-size: 1.35rem; color: #e0ac4c; text-transform: uppe
 .tag-ko { color: #ff9a9a; }
 
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
-button.action-btn {
+a.action-btn {
+  display: inline-flex; align-items: center; justify-content: center;
   min-height: 42px; padding: 8px 16px; border-radius: 10px;
   border: 1px solid #e0ac4c; background: transparent; color: #f7d27c;
   font: 700 .88rem 'Quicksand', sans-serif; cursor: pointer;
 }
-button.action-btn.primary { background: #e0ac4c; color: #111; }
+a.action-btn.primary { background: #e0ac4c; color: #111; }
 
 footer { text-align: center; padding: 14px; font-size: .74rem; background: rgba(0,0,0,.88); margin-top: 10px; }
 footer a, #cookie a { color: #e0ac4c; }
@@ -148,7 +150,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
     <div class="score-bar">
       <div class="score-pill">Punti quiz profilo: <strong id="puntiProfilo">0</strong></div>
-      <div class="score-pill">+10 pt per risposta esatta</div>
+      <div class="score-pill">Premio quiz: <strong>+5 punti</strong> (3 su 3 corrette)</div>
     </div>
 
     <div id="domande"></div>
@@ -157,8 +159,8 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
       <p class="reveal-summary" id="riepilogoQuiz"></p>
       <div id="dettaglioRisposte"></div>
       <div class="actions">
-        <a class="action-btn primary" href="classifiche.html">Vai alle classifiche</a>
-        <button type="button" class="action-btn" id="btnRiprova">Riprova quiz</button>
+        <a class="action-btn primary" href="profilo.html">Vedi profilo</a>
+        <a class="action-btn" href="classifiche.html">Classifiche</a>
       </div>
     </section>
   </section>
@@ -185,7 +187,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
 <script>
 const QUIZ_ID = 'quiz_set_1';
-const PT_DOMANDA = 10;
+const PREMIO_QUIZ = 5;
 
 const DOMANDE = [
   {
@@ -278,12 +280,14 @@ function render() {
       if (scelta === false && d.corretta !== false) clsFalso.push('is-wrong');
     }
 
+    const dis = statoQuiz.completato ? 'disabled' : '';
+
     return `<article class="q-card">
       <div class="q-num">Domanda ${idx + 1} di ${DOMANDE.length}</div>
       <p class="q-text">${d.testo}</p>
       <div class="tf-row">
-        <button type="button" class="${clsVero.join(' ')}" data-qid="${d.id}" data-val="true">VERO</button>
-        <button type="button" class="${clsFalso.join(' ')}" data-qid="${d.id}" data-val="false">FALSO</button>
+        <button type="button" class="${clsVero.join(' ')}" data-qid="${d.id}" data-val="true" ${dis}>VERO</button>
+        <button type="button" class="${clsFalso.join(' ')}" data-qid="${d.id}" data-val="false" ${dis}>FALSO</button>
       </div>
     </article>`;
   }).join('');
@@ -291,23 +295,30 @@ function render() {
   const tutteRisposte = DOMANDE.every(d => typeof risposte[d.id] === 'boolean');
   if (tutteRisposte && !statoQuiz.completato) {
     const corrette = DOMANDE.filter(d => risposte[d.id] === d.corretta).length;
-    const guadagnati = corrette * PT_DOMANDA;
+    const guadagnati = corrette === DOMANDE.length ? PREMIO_QUIZ : 0;
+
     statoQuiz.completato = true;
     statoQuiz.puntiAssegnati = guadagnati;
-    salvaPuntiQuiz(leggiPuntiQuiz() + guadagnati);
+    if (guadagnati > 0) {
+      salvaPuntiQuiz(leggiPuntiQuiz() + guadagnati);
+    }
     salvaStato();
     $('puntiProfilo').textContent = leggiPuntiQuiz();
   }
 
   if (statoQuiz.completato) {
     const corrette = DOMANDE.filter(d => risposte[d.id] === d.corretta).length;
-    $('riepilogoQuiz').textContent = `Quiz completato: ${corrette}/${DOMANDE.length} corrette (+${statoQuiz.puntiAssegnati} punti al profilo)`;
+    const msgExtra = statoQuiz.puntiAssegnati > 0
+      ? `Hai vinto +${statoQuiz.puntiAssegnati} punti nel profilo!`
+      : 'Quiz completato (servivano 3/3 corrette per i +5 punti).';
+    $('riepilogoQuiz').textContent = `${corrette}/${DOMANDE.length} corrette · ${msgExtra}`;
+
     $('dettaglioRisposte').innerHTML = DOMANDE.map((d, idx) => {
       const ok = risposte[d.id] === d.corretta;
       return `<div class="ans-item">
         <div class="ans-head">
           <span>${idx + 1} · ${d.etichetta}</span>
-          <span class="${ok ? 'tag-ok' : 'tag-ko'}">${ok ? '+10 pt' : '0 pt'}</span>
+          <span class="${ok ? 'tag-ok' : 'tag-ko'}">${ok ? 'Corretta' : 'Errata'}</span>
         </div>
         <div>${d.spiegazione}</div>
       </div>`;
@@ -326,14 +337,6 @@ $('domande').onclick = e => {
   risposte[qid] = val;
   salvaStato();
   render();
-};
-
-$('btnRiprova').onclick = () => {
-  risposte = {};
-  statoQuiz = { completato: false, puntiAssegnati: 0 };
-  salvaStato();
-  render();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
 caricaStato();
