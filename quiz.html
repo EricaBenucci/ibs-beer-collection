@@ -75,10 +75,10 @@ h1 { margin: 2px 0 6px; font-size: 1.35rem; color: #e0ac4c; text-transform: uppe
   font: 700 .95rem 'Quicksand', sans-serif; cursor: pointer;
   transition: background .15s, color .15s, border-color .15s;
 }
-.tf-btn:disabled { cursor: default; opacity: .95; }
+.tf-btn:disabled { cursor: default; opacity: .98; }
 .tf-btn.picked { background: #e0ac4c; color: #111; border-color: #fff2be; }
-.tf-btn.is-right { background: #2d6a3e; color: #fff; border-color: #7ee09a; }
-.tf-btn.is-wrong { background: #7a2626; color: #fff; border-color: #ff9a9a; }
+.tf-btn.is-right { background: #266b3c; color: #fff; border-color: #8ef0ac; box-shadow: 0 0 0 2px rgba(142,240,172,.25); }
+.tf-btn.is-wrong { background: #8c2626; color: #fff; border-color: #ff9c9c; box-shadow: 0 0 0 2px rgba(255,156,156,.25); }
 
 /* RISPOSTE RIVELATE */
 .reveal-box {
@@ -100,8 +100,8 @@ h1 { margin: 2px 0 6px; font-size: 1.35rem; color: #e0ac4c; text-transform: uppe
 }
 .ans-item:first-of-type { border-top: 0; padding-top: 0; }
 .ans-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; margin-bottom: 4px; }
-.tag-ok { color: #8be2a3; }
-.tag-ko { color: #ff9a9a; }
+.tag-ok { color: #8ef0ac; }
+.tag-ko { color: #ff9c9c; }
 
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
 a.action-btn {
@@ -270,14 +270,17 @@ function render() {
     const clsVero = ['tf-btn'];
     const clsFalso = ['tf-btn'];
 
-    if (scelta === true) clsVero.push('picked');
-    if (scelta === false) clsFalso.push('picked');
-
-    if (statoQuiz.completato) {
-      if (d.corretta === true) clsVero.push('is-right');
-      else clsFalso.push('is-right');
-      if (scelta === true && d.corretta !== true) clsVero.push('is-wrong');
-      if (scelta === false && d.corretta !== false) clsFalso.push('is-wrong');
+    if (!statoQuiz.completato) {
+      if (scelta === true) clsVero.push('picked');
+      if (scelta === false) clsFalso.push('picked');
+    } else {
+      if (d.corretta === true) {
+        clsVero.push('is-right');
+        if (scelta === false) clsFalso.push('is-wrong');
+      } else {
+        clsFalso.push('is-right');
+        if (scelta === true) clsVero.push('is-wrong');
+      }
     }
 
     const dis = statoQuiz.completato ? 'disabled' : '';
