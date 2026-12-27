@@ -36,14 +36,14 @@ main { max-width: 560px; margin: 0 auto; padding: 10px; }
 .box { background: rgba(15,13,11,.93); border: 1px solid rgba(224,172,76,.45); border-radius: 16px; padding: 14px; text-align: center; }
 .page-kicker {
   margin: 0 0 2px;
-  font-size: .76rem;
+  font-size: .78rem;
   font-weight: 700;
-  letter-spacing: .6px;
+  letter-spacing: 1px;
   text-transform: uppercase;
   color: #f7d27c;
 }
-h1 { margin: 2px 0 2px; font-size: 1.45rem; color: #e0ac4c; }
-.sub { margin: 0 0 10px; font-size: .8rem; color: #dfd4c2; }
+h1 { margin: 2px 0 4px; font-size: 2rem; line-height: 1.08; letter-spacing: .5px; text-transform: uppercase; color: #e0ac4c; }
+.sub { margin: 0 0 10px; font-size: .82rem; color: #dfd4c2; }
 .dati { font-size: .84rem; line-height: 1.65; color: #efe6d6; margin-bottom: 8px; }
 .hop { width: 18px; height: 18px; color: #8d8478; vertical-align: middle; }
 .hop.on { color: #6fb548; fill: #3E7B46; }
@@ -109,7 +109,7 @@ input, select, textarea {
 .check-row input[type="checkbox"] {
   width: 18px; height: 18px; margin: 0; accent-color: #e0ac4c; flex-shrink: 0; cursor: pointer;
 }
-.glass-photo-hint { font-size: .74rem; color: #dfd4c2; margin-top: -2px; }
+.glass-photo-hint { font-size: .76rem; color: #dfd4c2; }
 
 button { font: 700 .96rem 'Quicksand', sans-serif; min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid #e0ac4c; background: transparent; color: #f7d27c; cursor: pointer; }
 button.primary, #cookie button[data-scelta="si"] { background: #e0ac4c; color: #111; }
@@ -152,22 +152,22 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
 <main>
   <section class="box">
-    <p class="page-kicker">+ Aggiungi una nuova birra</p>
-    <h1 id="nome">Aggiungi birra</h1>
+    <p class="page-kicker">IBS Le Mie Birre</p>
+    <h1 id="nome">+ Aggiungi birra</h1>
     <p class="sub">Taccuino personale di degustazione</p>
-    <div class="dati" id="scheda"></div>
-    <div class="total" id="totale" aria-live="polite"></div>
+    <div class="dati" id="scheda" hidden></div>
+    <div class="total" id="totale" aria-live="polite" hidden></div>
 
     <form id="modulo">
       <label class="field">
-        <span>Foto <span class="req">*</span> (obbligatoria, max 2)</span>
+        <span>Foto <span class="req">*</span></span>
         <input type="file" id="foto" accept="image/*" multiple required>
       </label>
 
       <div class="field">
         <span>Stile <span class="req">*</span></span>
         <div class="row-inline">
-          <input id="stileRicerca" list="stiliSuggeriti" placeholder="Cerca stile..." autocomplete="off">
+          <input id="stileRicerca" list="stiliSuggeriti" placeholder="Cerca o digita uno stile..." autocomplete="off">
           <select id="stileSelect" required aria-label="Seleziona stile"></select>
         </div>
         <datalist id="stiliSuggeriti"></datalist>
@@ -175,7 +175,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
       <label class="field">
         <span>Produttore <span class="req">*</span></span>
-        <input id="produttore" maxlength="90" placeholder="Es. Birrificio, abbazia o brewpub" required>
+        <input id="produttore" maxlength="90" placeholder="Birrificio, abbazia o brewpub" required>
       </label>
 
       <div class="voto-fav-row">
@@ -192,13 +192,12 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
       </div>
 
       <label class="field">
-        <span>Nome birra (facoltativo)</span>
-        <input id="birra" maxlength="80" placeholder="Es. Nome in etichetta">
+        <input id="birra" maxlength="80" placeholder="Nome birra (facoltativo)">
       </label>
 
       <div class="field">
         <label class="field" style="margin:0">
-          <span>Dove (facoltativo)</span>
+          <span>Dove</span>
           <div class="row-inline">
             <input id="dove" maxlength="80" placeholder="Pub, locale o città">
             <button type="button" class="ghost-sm" id="btnCasa">A casa</button>
@@ -210,18 +209,14 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
         <div class="glass-album-opts" id="opzioniAlbumBicchiere">
           <label class="check-row">
             <input type="checkbox" id="usaFotoAlbum" checked>
-            <span>Usa foto per album bicchieri</span>
-          </label>
-          <label class="field" style="margin:0">
-            <span>Foto dedicata del bicchiere (facoltativo)</span>
             <input type="file" id="fotoBicchiere" accept="image/*">
           </label>
-          <div class="glass-photo-hint">la foto va nella tua galleria dei bicchieri salvati</div>
+          <div class="glass-photo-hint">Salva: la foto va nella tua galleria dei bicchieri</div>
         </div>
 
         <div class="glass-row">
           <label class="field" style="margin:0">
-            <span>Forma bicchiere (facoltativo)</span>
+            <span>Forma bicchiere</span>
             <select id="bicchiere">
               <option value="">— Seleziona bicchiere —</option>
             </select>
@@ -233,7 +228,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
       </div>
 
       <label class="field">
-        <span>Note / commento (facoltativo)</span>
+        <span>Note</span>
         <textarea id="commento" rows="3" maxlength="500" placeholder="Profumi, schiuma, abbinamento..."></textarea>
       </label>
 
@@ -348,7 +343,7 @@ try { preferiteIdx = JSON.parse(localStorage.getItem('ibs_preferite')) || []; } 
 
 let voto = 0, preferita = false;
 const paramS = new URLSearchParams(location.search).get('s');
-let stileCorrente = DATI.find(d => codice(d[0]) === paramS) || DATI[0];
+let stileCorrente = paramS ? (DATI.find(d => codice(d[0]) === paramS) || null) : null;
 
 const HOP = '<svg class="hop ON" viewBox="0 0 24 24"><path d="M12 3c5 3 7 7 6 12l-6 6-6-6C5 10 7 6 12 3zM7 11l5 4 5-4M12 3v18"/></svg>';
 const CALICE = '<svg viewBox="0 0 24 24"><path d="M8 3h8c2 5 1 10-4 10S6 8 8 3zM12 13v7M8 21h8"/></svg>';
@@ -358,7 +353,8 @@ function aggiornaSuggerimentiStili() {
   const nomiUnici = [...new Set([...DATI.map(d => d[0]), ...inseriti])];
   $('stiliSuggeriti').innerHTML = nomiUnici.map(n => `<option value="${pulito(n)}"></option>`).join('');
 }
-$('stileSelect').innerHTML = DATI.map(d => `<option value="${codice(d[0])}">${pulito(d[0])}</option>`).join('');
+$('stileSelect').innerHTML = '<option value="">— Seleziona stile —</option>' +
+  DATI.map(d => `<option value="${codice(d[0])}">${pulito(d[0])}</option>`).join('');
 $('bicchiere').innerHTML += BICCHIERI.map(([file, nome]) => `<option value="${file}">${pulito(nome)}</option>`).join('');
 aggiornaSuggerimentiStili();
 
@@ -407,10 +403,21 @@ $('fotoBicchiere').onchange = () => {
 };
 
 function aggiornaStileUI() {
+  if (!stileCorrente) {
+    $('stileSelect').value = '';
+    $('stileRicerca').value = '';
+    $('nome').textContent = '+ Aggiungi birra';
+    $('scheda').hidden = true;
+    $('totale').hidden = true;
+    $('modulo').hidden = false;
+    $('assaggi').innerHTML = '';
+    return;
+  }
   const k = codice(stileCorrente[0]);
   $('stileSelect').value = k;
   $('stileRicerca').value = stileCorrente[0];
   $('nome').textContent = stileCorrente[0];
+  $('scheda').hidden = false;
   $('scheda').innerHTML = `Alcol: ${stileCorrente[1]}% • Colore: ${stileCorrente[2]}<br>Amaro: ` +
     [1,2,3,4,5].map(n => HOP.replace('ON', n <= stileCorrente[3] ? 'on' : '')).join('') +
     ` (${stileCorrente[4]} IBU)`;
@@ -418,18 +425,23 @@ function aggiornaStileUI() {
 }
 
 $('stileSelect').onchange = e => {
-  stileCorrente = DATI.find(d => codice(d[0]) === e.target.value) || DATI[0];
+  stileCorrente = DATI.find(d => codice(d[0]) === e.target.value) || null;
   aggiornaStileUI();
 };
 
 $('stileRicerca').oninput = e => {
   const q = e.target.value.trim().toLowerCase();
-  if (!q) return;
+  if (!q) {
+    stileCorrente = null;
+    aggiornaStileUI();
+    return;
+  }
   const match = DATI.find(d => d[0].toLowerCase().includes(q));
   if (match) {
     stileCorrente = match;
     $('stileSelect').value = codice(match[0]);
     $('nome').textContent = match[0];
+    $('scheda').hidden = false;
     $('scheda').innerHTML = `Alcol: ${match[1]}% • Colore: ${match[2]}<br>Amaro: ` +
       [1,2,3,4,5].map(n => HOP.replace('ON', n <= match[3] ? 'on' : '')).join('') +
       ` (${match[4]} IBU)`;
@@ -447,9 +459,11 @@ function sincronizzaPreferite(k, lista) {
 }
 
 function disegnaAssaggi() {
+  if (!stileCorrente) return;
   const k = codice(stileCorrente[0]);
   const lista = tutti[k] || [];
   const raggiunto = lista.length >= MAX;
+  $('totale').hidden = false;
   $('totale').textContent = raggiunto
     ? `${lista.length}/${MAX} assaggi • Limite iniziale raggiunto per questo stile`
     : `${lista.length}/${MAX} assaggi registrati per ${stileCorrente[0]}`;
@@ -525,6 +539,7 @@ async function aggiornaBicchiere(fileKey, fotoAssaggio, fotoDedicataFile, usaFot
 
 $('modulo').onsubmit = async e => {
   e.preventDefault();
+  if (!stileCorrente) return alert('Seleziona uno stile.');
   const k = codice(stileCorrente[0]);
   const listaAttuale = tutti[k] || [];
   if (listaAttuale.length >= MAX) return alert('Hai raggiunto il limite iniziale di 20 assaggi per questo stile.');
@@ -579,7 +594,7 @@ $('modulo').onsubmit = async e => {
 
 $('assaggi').onclick = e => {
   const i = e.target.dataset.i;
-  if (i === undefined || !confirm('Eliminare questo assaggio?')) return;
+  if (i === undefined || !stileCorrente || !confirm('Eliminare questo assaggio?')) return;
   const k = codice(stileCorrente[0]);
   const nuovaLista = (tutti[k] || []).filter((_, n) => n !== +i);
   const nuovo = { ...tutti, [k]: nuovaLista };
