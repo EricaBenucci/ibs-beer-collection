@@ -100,14 +100,13 @@ input::placeholder, textarea::placeholder { color: #b9aa94; opacity: 1; }
 .fav-btn.on { border-color: #ffd43b; background: rgba(255,212,59,.14); }
 .fav-btn.on svg { fill: #ffd43b; stroke: #ffd43b; }
 
-/* ANTEPRIMA BICCHIERE + OPZIONI FOTO ALBUM */
+/* BLOCCO CALICE */
 .glass-box {
   display: grid; gap: 10px;
   padding: 10px; border-radius: 12px;
   border: 1px solid rgba(224,172,76,.35); background: rgba(28,23,18,.72);
 }
-.glass-album-opts { display: grid; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(224,172,76,.22); }
-.glass-row { display: grid; grid-template-columns: 1fr 64px; gap: 10px; align-items: end; }
+.glass-row { display: grid; grid-template-columns: 1fr 64px; gap: 10px; align-items: center; }
 .glass-preview {
   width: 64px; height: 64px; border-radius: 10px;
   border: 1px solid rgba(224,172,76,.6); background: #fff;
@@ -115,14 +114,12 @@ input::placeholder, textarea::placeholder { color: #b9aa94; opacity: 1; }
 }
 .glass-preview img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
 .glass-preview span { font-size: .66rem; font-weight: 700; color: #3B2314; text-align: center; padding: 4px; }
-.check-row {
-  display: flex; align-items: center; gap: 8px;
-  font-size: .82rem; font-weight: 700; color: #f5ecdc; cursor: pointer;
+.glass-photo-hint { font-size: .78rem; color: #dfd4c2; }
+.glass-guide-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: fit-content; min-height: 36px; padding: 6px 12px; border-radius: 9px;
+  border: 1px solid rgba(224,172,76,.65); color: #f7d27c; font-size: .82rem; font-weight: 700;
 }
-.check-row input[type="checkbox"] {
-  width: 18px; height: 18px; margin: 0; accent-color: #e0ac4c; flex-shrink: 0; cursor: pointer;
-}
-.glass-photo-hint { font-size: .76rem; color: #dfd4c2; }
 
 button { font: 700 .96rem 'Quicksand', sans-serif; min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid #e0ac4c; background: transparent; color: #f7d27c; cursor: pointer; }
 button.primary, #cookie button[data-scelta="si"] { background: #e0ac4c; color: #111; }
@@ -173,14 +170,6 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
     <form id="modulo">
       <div class="field">
-        <label class="file-pill" for="foto">
-          <span>Foto <span class="req">*</span></span>
-          <span class="file-cta" id="fotoLabel">Carica foto</span>
-        </label>
-        <input type="file" id="foto" accept="image/*" multiple required style="display:none">
-      </div>
-
-      <div class="field">
         <div class="row-inline">
           <input id="stileRicerca" list="stiliSuggeriti" placeholder="Stile" autocomplete="off">
           <select id="stileSelect" required aria-label="Stile">
@@ -193,6 +182,37 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
       <label class="field">
         <input id="produttore" maxlength="90" placeholder="Produttore" required>
       </label>
+
+      <label class="field">
+        <input id="birra" maxlength="80" placeholder="Nome della birra">
+      </label>
+
+      <div class="field">
+        <label class="file-pill" for="foto">
+          <span>Foto della birra <span class="req">*</span></span>
+          <span class="file-cta" id="fotoLabel">Carica foto</span>
+        </label>
+        <input type="file" id="foto" accept="image/*" multiple required style="display:none">
+      </div>
+
+      <div class="glass-box">
+        <label class="file-pill" for="fotoBicchiere">
+          <span>Foto del calice</span>
+          <span class="file-cta" id="fotoBicchiereLabel">Carica foto bicchiere</span>
+        </label>
+        <input type="file" id="fotoBicchiere" accept="image/*" style="display:none">
+        <div class="glass-photo-hint">La foto va nella tua galleria dei bicchieri</div>
+        <a class="glass-guide-link" href="bicchieri.html">Guida alla forma del bicchiere</a>
+
+        <div class="glass-row">
+          <select id="bicchiere" aria-label="Forma bicchiere">
+            <option value="">Forma bicchiere</option>
+          </select>
+          <div class="glass-preview" id="anteprimaBicchiere">
+            <span>Calice</span>
+          </div>
+        </div>
+      </div>
 
       <div class="voto-fav-row">
         <div>
@@ -207,36 +227,10 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
         </div>
       </div>
 
-      <label class="field">
-        <input id="birra" maxlength="80" placeholder="Nome birra (facoltativo)">
-      </label>
-
       <div class="field">
         <div class="row-inline">
           <input id="dove" maxlength="80" placeholder="Dove l'ho bevuta">
           <button type="button" class="ghost-sm" id="btnCasa">A casa</button>
-        </div>
-      </div>
-
-      <div class="glass-box">
-        <div class="glass-album-opts" id="opzioniAlbumBicchiere">
-          <label class="check-row">
-            <input type="checkbox" id="usaFotoAlbum" checked>
-            <input type="file" id="fotoBicchiere" accept="image/*">
-          </label>
-          <div class="glass-photo-hint">Salva: la foto va nella tua galleria dei bicchieri</div>
-        </div>
-
-        <div class="glass-row">
-          <label class="field" style="margin:0">
-            <span>Forma bicchiere</span>
-            <select id="bicchiere">
-              <option value="">— Seleziona bicchiere —</option>
-            </select>
-          </label>
-          <div class="glass-preview" id="anteprimaBicchiere">
-            <span>Calice</span>
-          </div>
         </div>
       </div>
 
@@ -392,6 +386,11 @@ $('foto').onchange = () => {
   $('fotoLabel').textContent = n ? `${n} foto selezionate` : 'Carica foto';
 };
 
+$('fotoBicchiere').onchange = () => {
+  const f = $('fotoBicchiere').files && $('fotoBicchiere').files[0];
+  $('fotoBicchiereLabel').textContent = f ? f.name : 'Carica foto bicchiere';
+};
+
 function aggiornaAnteprimaBicchiere() {
   const key = $('bicchiere').value;
   const box = $('anteprimaBicchiere');
@@ -408,17 +407,6 @@ function aggiornaAnteprimaBicchiere() {
   box.appendChild(img);
 }
 $('bicchiere').onchange = aggiornaAnteprimaBicchiere;
-
-$('fotoBicchiere').onchange = () => {
-  const haFotoDed = Boolean($('fotoBicchiere').files && $('fotoBicchiere').files[0]);
-  if (haFotoDed) {
-    $('usaFotoAlbum').checked = false;
-    $('usaFotoAlbum').disabled = true;
-  } else {
-    $('usaFotoAlbum').disabled = false;
-    $('usaFotoAlbum').checked = true;
-  }
-};
 
 function aggiornaStileUI() {
   if (!stileCorrente) {
@@ -534,16 +522,16 @@ function riduciDataUrl(dataUrl, maxSide = 360, quality = .7) {
   });
 }
 
-async function aggiornaBicchiere(fileKey, fotoAssaggio, fotoDedicataFile, usaFotoAlbum) {
-  const chiave = fileKey || 'Generico';
+async function aggiornaBicchiere(fileKey, fotoAssaggio, fotoDedicataFile) {
   let fotoAlbum = '';
   if (fotoDedicataFile) {
     fotoAlbum = await riduci(fotoDedicataFile, 360, .7);
-  } else if (fileKey && usaFotoAlbum && fotoAssaggio) {
+  } else if (fileKey && fotoAssaggio) {
     fotoAlbum = await riduciDataUrl(fotoAssaggio, 360, .7);
   } else {
     return;
   }
+  const chiave = fileKey || 'Generico';
   const attuale = bicchieriStore[chiave] || { n: 0, foto: fotoAlbum };
   bicchieriStore = {
     ...bicchieriStore,
@@ -572,7 +560,6 @@ $('modulo').onsubmit = async e => {
     const fotoCompresse = await Promise.all(file.map(f => riduci(f, 1200, .78)));
     const glassKey = $('bicchiere').value;
     const fotoDed = $('fotoBicchiere').files && $('fotoBicchiere').files[0] ? $('fotoBicchiere').files[0] : null;
-    const usaAlbum = $('usaFotoAlbum').checked;
 
     const assaggio = {
       id: `${k}-${Date.now()}`,
@@ -593,16 +580,15 @@ $('modulo').onsubmit = async e => {
     tutti = nuovo;
     sincronizzaPreferite(k, nuovaLista);
     aggiornaSuggerimentiStili();
-    await aggiornaBicchiere(glassKey, fotoCompresse[0], fotoDed, usaAlbum);
+    await aggiornaBicchiere(glassKey, fotoCompresse[0], fotoDed);
 
     e.target.reset();
     $('fotoLabel').textContent = 'Carica foto';
+    $('fotoBicchiereLabel').textContent = 'Carica foto bicchiere';
     segnaVoto(0);
     preferita = false;
     $('btnPreferita').classList.remove('on');
     $('btnPreferita').setAttribute('aria-pressed', 'false');
-    $('usaFotoAlbum').disabled = false;
-    $('usaFotoAlbum').checked = true;
     aggiornaAnteprimaBicchiere();
     aggiornaStileUI();
   } catch (err) {
