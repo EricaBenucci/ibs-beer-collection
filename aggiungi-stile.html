@@ -285,6 +285,7 @@ WeizenGlass|Weizen|Germania|Weissbier
 WillyBecher|Willibecher|Germania|Munich Helles
 YardGlass|Yard|Isole Britanniche|English IPA`.split('\n').map(r => r.split('|'));
 
+const BUCKET_FOTO = 'tastings-photos';
 const $ = id => document.getElementById(id);
 const codice = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const pulito = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -395,7 +396,7 @@ $('stileRicerca').oninput = e => {
   aggiornaStileUI();
 };
 
-function riduci(file, maxSide = 1200, quality = .78) {
+function riduciBlob(file, maxSide = 1200, quality = .78) {
   return new Promise((ok, errore) => {
     const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => {
@@ -404,11 +405,32 @@ function riduci(file, maxSide = 1200, quality = .78) {
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      ok(c.toDataURL('image/jpeg', quality));
+      c.toBlob(blob => {
+        if (!blob) return errore(new Error('Conversione immagine fallita'));
+        const reader = new FileReader();
+        reader.onload = () => ok({ blob, dataUrl: reader.result });
+        reader.onerror = errore;
+        reader.readAsDataURL(blob);
+      }, 'image/jpeg', quality);
     };
     img.onerror = errore;
     img.src = url;
   });
+}
+
+async function caricaFotoSuStorage(blobs, userId, styleKey) {
+  const urls = [];
+  for (let idx = 0; idx < blobs.length; idx++) {
+    const path = `${userId}/${styleKey}-${Date.now()}-${idx + 1}.jpg`;
+    const { error } = await sb.storage.from(BUCKET_FOTO).upload(path, blobs[idx], {
+      contentType: 'image/jpeg',
+      upsert: false
+    });
+    if (error) throw error;
+    const { data } = sb.storage.from(BUCKET_FOTO).getPublicUrl(path);
+    urls.push(data.publicUrl);
+  }
+  return urls;
 }
 
 $('modulo').onsubmit = async e => {
@@ -425,7 +447,8 @@ $('modulo').onsubmit = async e => {
   const tasto = e.target.querySelector('.primary');
   tasto.disabled = true;
   try {
-    const fotoCompresse = await Promise.all(file.slice(0, 2).map(f => riduci(f, 900, .72)));
+    const ridotte = await Promise.all(file.slice(0, 2).map(f => riduciBlob(f, 900, .72)));
+    const fotoCompresse = ridotte.map(r => r.dataUrl);
     const glassKey = $('bicchiere').value || null;
     const birraNome = $('birra').value.trim();
     const produttoreNome = $('produttore').value.trim();
@@ -452,6 +475,15 @@ $('modulo').onsubmit = async e => {
     tutti = nuovo;
 
     if (sb && utenteCorrente) {
+      let urlFoto = [null, null];
+      let erroreUpload = null;
+      try {
+        const caricate = await caricaFotoSuStorage(ridotte.map(r => r.blob), utenteCorrente.id, k);
+        urlFoto = [caricate[0] || null, caricate[1] || null];
+      } catch (upErr) {
+        erroreUpload = upErr.message || String(upErr);
+      }
+
       const tags = [doveNome, preferita ? 'preferita' : null].filter(Boolean);
       const { error } = await sb.from('tastings').insert({
         user_id: utenteCorrente.id,
@@ -460,15 +492,17 @@ $('modulo').onsubmit = async e => {
         brewery_name: produttoreNome,
         glass_id: glassKey,
         rating: voto,
-        photo_url_1: null,
-        photo_url_2: null,
+        photo_url_1: urlFoto[0],
+        photo_url_2: urlFoto[1],
         comment: commentoTesto,
         tags
       });
       if (error) {
         alert('Salvato in locale, ma Supabase ha dato errore: ' + error.message);
+      } else if (erroreUpload) {
+        alert('Assaggio salvato su Supabase, ma upload foto fallito: ' + erroreUpload);
       } else {
-        alert('Assaggio salvato anche su Supabase!');
+        alert('Assaggio e foto salvati su Supabase!');
       }
     }
 
