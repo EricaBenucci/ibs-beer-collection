@@ -265,8 +265,8 @@ const TITOLI = {
 
 const SUPABASE_URL = 'https://oxvfxlsgwezcauyboksg.supabase.co';
 // Sostituisci con la tua chiave pubblica (anon key) di Supabase -> Project Settings -> API
-const SUPABASE_ANON_KEY = 'INSERISCI_QUI_LA_TUA_ANON_KEY';
-const sb = (window.supabase && SUPABASE_ANON_KEY !== 'INSERISCI_QUI_LA_TUA_ANON_KEY')
+const SUPABASE_ANON_KEY = 'sb_publishable_oBTbkEyq0ratwdIcRxxQDw_BZVQjYdw';
+const sb = (window.supabase && SUPABASE_ANON_KEY !== 'sb_publishable_oBTbkEyq0ratwdIcRxxQDw_BZVQjYdw')
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
