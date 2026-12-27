@@ -246,6 +246,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script>
 const PAESI = [
   'Witbier,Lambic,Gueuze,Kriek,Framboise,Flanders Red Ale,Saison,Belgian Golden Strong Ale,Belgian Single,Belgian Dubbel,Belgian Tripel,Belgian Dark Strong Ale',
@@ -263,10 +264,9 @@ const TITOLI = {
   f: ['Studentella di birra','Assetata in carriera','Appassionata','Viaggiatrice','Guru della Birra']
 };
 
-const SUPABASE_URL = 'https://oxvfxlsgwezcauyboksg.supabase.co';
-// Sostituisci con la tua chiave pubblica (anon key) di Supabase -> Project Settings -> API
-const SUPABASE_ANON_KEY = 'sb_publishable_oBTbkEyq0ratwdIcRxxQDw_BZVQjYdw';
-const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const sb = (window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_KEY !== 'undefined')
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
 
 const $ = id => document.getElementById(id);
 const codice = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -274,8 +274,10 @@ const pulito = s => String(s || '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(
 const leggi = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
 const VUOTA = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#8d7866"><circle cx="12" cy="9" r="4"/><path d="M4 22c0-10 16-10 16 0z"/></svg>');
 
+let utenteCorrente = null;
 let profilo = leggi('ibs_profilo');
 let bozzaFoto = '';
+let assaggiRemoti = null;
 
 function leggiPuntiQuiz() {
   try {
@@ -285,8 +287,7 @@ function leggiPuntiQuiz() {
   return Number(profilo.puntiQuiz) || 0;
 }
 
-function disegna() {
-  const stili = leggi('ibs_stili'), bicchieri = leggi('ibs_bicchieri');
+function calcolaPuntiELivello(stili, bicchieri) {
   const assaggi = Object.values(stili).flat();
   const nStili = Object.values(stili).filter(l => Array.isArray(l) && l.length).length;
   const nBic = Object.keys(bicchieri).length;
@@ -300,22 +301,66 @@ function disegna() {
   const ho = [punti, nStili, nBic, nPaesi, pub];
   let liv = 0;
   while (liv < 4 && LIVELLI[liv + 1].every((v, i) => ho[i] >= v)) liv++;
-  const prossimo = LIVELLI[Math.min(liv + 1, 4)];
+  return { punti, liv, nStili, nBic, nPaesi, pub, ho, puntiQuiz };
+}
+
+function disegna() {
+  const stiliLocale = leggi('ibs_stili');
+  const bicchieri = leggi('ibs_bicchieri');
+  const usaRemoti = Boolean(utenteCorrente && Array.isArray(assaggiRemoti));
+
+  let stili = stiliLocale;
+  let ultime = [];
+
+  if (usaRemoti) {
+    stili = {};
+    assaggiRemoti.forEach(r => {
+      const k = r.style_id || 'altro';
+      if (!stili[k]) stili[k] = [];
+      stili[k].push({
+        birra: r.beer_name || '',
+        produttore: r.brewery_name || '',
+        voto: r.rating || 0,
+        data: r.created_at ? new Date(r.created_at).toLocaleDateString('it-IT') : '',
+        dove: Array.isArray(r.tags) ? (r.tags[0] || '') : '',
+        foto: [r.photo_url_1, r.photo_url_2].filter(Boolean)
+      });
+    });
+    ultime = assaggiRemoti.slice(0, 4).map(r => ({
+      c: r.style_id || 'altro',
+      a: {
+        birra: r.beer_name || '',
+        voto: r.rating || 0,
+        data: r.created_at ? new Date(r.created_at).toLocaleDateString('it-IT') : '',
+        dove: Array.isArray(r.tags) ? (r.tags[0] || '') : '',
+        foto: [r.photo_url_1, r.photo_url_2].filter(Boolean)
+      }
+    }));
+  } else {
+    const giorno = d => (d || '').split('/').reverse().map(x => x.padStart(2, '0')).join('');
+    ultime = Object.entries(stili).flatMap(([c, l]) => (l || []).map(a => ({ c, a })))
+      .sort((x, y) => giorno(y.a.data).localeCompare(giorno(x.a.data))).slice(0, 4);
+  }
+
+  const { punti, liv, nStili, nBic, nPaesi, pub, ho, puntiQuiz } = calcolaPuntiELivello(stili, bicchieri);
+  const puntiMostrati = usaRemoti && typeof profilo.points === 'number' && profilo.points > 0 ? profilo.points : punti;
+  const livMostrato = usaRemoti && typeof profilo.level === 'number' && profilo.level > 0 ? profilo.level - 1 : liv;
+  const prossimo = LIVELLI[Math.min(livMostrato + 1, 4)];
   const titoli = TITOLI[profilo.genere || ''] || TITOLI[''];
 
   $('avatar').src = bozzaFoto || profilo.foto || VUOTA;
   $('nome').textContent = profilo.nome || 'Nickname';
-  $('grado').textContent = `${titoli[liv]} • Livello ${liv + 1}`;
-  $('punti').innerHTML = `<strong>${punti}</strong> punti` + (puntiQuiz ? ` <span style="font-size:.78rem;color:#dfd4c2">(di cui ${puntiQuiz} quiz)</span>` : '');
+  $('grado').textContent = `${titoli[livMostrato]} • Livello ${livMostrato + 1}`;
+  $('punti').innerHTML = `<strong>${puntiMostrati}</strong> punti` + (puntiQuiz ? ` <span style="font-size:.78rem;color:#dfd4c2">(di cui ${puntiQuiz} quiz)</span>` : '');
   $('bio').textContent = profilo.bio || '';
   $('bio').hidden = !profilo.bio;
   $('tappa').textContent = profilo.tappa ? 'La tua prossima tappa? ' + profilo.tappa : '';
   $('tappa').hidden = !profilo.tappa;
-  $('barra').value = Math.min(100, (punti / prossimo[0]) * 100);
+  $('barra').value = Math.min(100, (puntiMostrati / prossimo[0]) * 100);
 
   const nomi = ['punti','stili','bicchieri','Paesi','pub'];
   const manca = prossimo.map((v, i) => v > ho[i] ? `${v - ho[i]} ${nomi[i]}` : '').filter(Boolean);
-  $('manca').textContent = manca.length ? `Per il livello ${liv + 2} mancano: ${manca.join(', ')}` : 'Hai raggiunto il massimo!';
+  $('manca').textContent = manca.length ? `Per il livello ${livMostrato + 2} mancano: ${manca.join(', ')}` : 'Hai raggiunto il massimo!';
 
   $('medaglie').innerHTML = [
     ['stili.html', nStili, 'Stili'],
@@ -324,10 +369,6 @@ function disegna() {
     ['paesi.html', nPaesi, 'Paesi']
   ].map(([u, n, t]) => `<a class="medaglia" href="${u}"><b>${n}</b>${t}</a>`).join('');
 
-  const giorno = d => (d || '').split('/').reverse().map(x => x.padStart(2, '0')).join('');
-  const ultime = Object.entries(stili).flatMap(([c, l]) => (l || []).map(a => ({ c, a })))
-    .sort((x, y) => giorno(y.a.data).localeCompare(giorno(x.a.data))).slice(0, 4);
-
   $('attivita').innerHTML = ultime.map(({ c, a }) => {
     const nome = PAESI.flat().find(s => codice(s) === c) || c;
     const imgSrc = (a.foto && a.foto[0]) || VUOTA;
@@ -335,45 +376,90 @@ function disegna() {
   }).join('') || '<p style="font-size:.86rem;color:#dfd4c2">Ancora niente: <a href="aggiungi-stile.html" style="color:#f7d27c;text-decoration:underline">registra il primo assaggio</a>.</p>';
 }
 
-function aggiornaStatoAuth(user) {
+async function sincronizzaDaSupabase(user) {
+  if (!sb || !user) {
+    assaggiRemoti = null;
+    disegna();
+    return;
+  }
+
+  const meta = user.user_metadata || {};
+  const fallbackNick = String(meta.full_name || meta.name || user.email?.split('@')[0] || 'Beer Lover').slice(0, 30);
+  const fallbackAvatar = meta.avatar_url || meta.picture || null;
+
+  const { data: rows, error: errProf } = await sb
+    .from('profiles')
+    .select('id, nickname, avatar_url, gender, bio, next_stop, points, level')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (!errProf && rows) {
+    profilo = {
+      ...profilo,
+      nome: rows.nickname || profilo.nome || fallbackNick,
+      foto: rows.avatar_url || profilo.foto || fallbackAvatar || '',
+      genere: rows.gender || profilo.genere || '',
+      bio: rows.bio || profilo.bio || '',
+      tappa: rows.next_stop || profilo.tappa || '',
+      points: rows.points ?? 0,
+      level: rows.level ?? 1
+    };
+  } else {
+    profilo = {
+      ...profilo,
+      nome: profilo.nome || fallbackNick,
+      foto: profilo.foto || fallbackAvatar || ''
+    };
+    await sb.from('profiles').upsert({
+      id: user.id,
+      nickname: profilo.nome,
+      avatar_url: profilo.foto || null,
+      gender: profilo.genere || null,
+      bio: profilo.bio || null,
+      next_stop: profilo.tappa || null,
+      points: 0,
+      level: 1,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'id' });
+  }
+
+  const { data: tastings, error: errTastings } = await sb
+    .from('tastings')
+    .select('id, style_id, beer_name, brewery_name, glass_id, rating, photo_url_1, photo_url_2, comment, tags, created_at')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+    .limit(50);
+
+  if (!errTastings && Array.isArray(tastings)) {
+    assaggiRemoti = tastings;
+  }
+
+  try { localStorage.setItem('ibs_profilo', JSON.stringify(profilo)); } catch (e) {}
+  disegna();
+}
+
+async function aggiornaStatoAuth(user) {
+  utenteCorrente = user || null;
   if (user) {
     $('statoAuth').innerHTML = `Collegato con Google: <strong>${pulito(user.email || '')}</strong>`;
     $('loginGoogle').hidden = true;
     $('logoutGoogle').hidden = false;
-
-    const meta = user.user_metadata || {};
-    let cambiato = false;
-    if (!profilo.nome && (meta.full_name || meta.name)) {
-      profilo.nome = String(meta.full_name || meta.name).slice(0, 30);
-      cambiato = true;
-    }
-    if (!profilo.foto && (meta.avatar_url || meta.picture)) {
-      profilo.foto = meta.avatar_url || meta.picture;
-      cambiato = true;
-    }
-    if (cambiato) {
-      try { localStorage.setItem('ibs_profilo', JSON.stringify(profilo)); } catch (e) {}
-      disegna();
-    }
+    await sincronizzaDaSupabase(user);
   } else {
+    assaggiRemoti = null;
     $('statoAuth').textContent = sb
       ? 'Account non collegato (salvataggio solo locale)'
-      : 'Inserisci la chiave anon di Supabase nel codice per attivare Google';
+      : 'Configura config.js per attivare Google';
     $('loginGoogle').hidden = false;
     $('logoutGoogle').hidden = true;
+    disegna();
   }
 }
 
 $('loginGoogle').onclick = async () => {
-  if (!sb) {
-    alert('Manca SUPABASE_ANON_KEY in profilo.html (Project Settings -> API).');
-    return;
-  }
+  if (!sb) return alert('Manca configurazione Supabase in config.js.');
   const redirectTo = window.location.origin + window.location.pathname;
-  const { error } = await sb.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo }
-  });
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
   if (error) alert('Errore accesso Google: ' + error.message);
 };
 
@@ -445,7 +531,7 @@ $('fFoto').onchange = async () => {
   }
 };
 
-$('modulo').onsubmit = e => {
+$('modulo').onsubmit = async e => {
   e.preventDefault();
   try {
     const genere = $('chkM').checked ? 'm' : ($('chkF').checked ? 'f' : '');
@@ -459,6 +545,21 @@ $('modulo').onsubmit = e => {
     };
     localStorage.setItem('ibs_profilo', JSON.stringify(nuovo));
     profilo = nuovo;
+
+    if (sb && utenteCorrente) {
+      const fotoRemota = (nuovo.foto && !nuovo.foto.startsWith('data:')) ? nuovo.foto : null;
+      const { error } = await sb.from('profiles').upsert({
+        id: utenteCorrente.id,
+        nickname: nuovo.nome || 'Beer Lover',
+        avatar_url: fotoRemota,
+        gender: genere || null,
+        bio: nuovo.bio || null,
+        next_stop: nuovo.tappa || null,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+      if (error) alert('Salvato in locale, ma errore su Supabase: ' + error.message);
+    }
+
     chiudiModifica();
   } catch (x) {
     alert('Non sono riuscito a salvare: prova con un\'altra foto.');
