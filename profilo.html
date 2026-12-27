@@ -71,6 +71,29 @@ button {
 }
 button.ghost { background: transparent; color: #f7d27c; }
 
+/* ACCOUNT / GOOGLE AUTH */
+.auth-box {
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #1c1712;
+  border: 1px solid rgba(224,172,76,.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.auth-status { font-size: .82rem; color: #efe6d6; margin: 0; }
+.auth-status strong { color: #f7d27c; }
+.btn-google {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  color: #111;
+  border-color: #fff;
+}
+
 /* FORM MODIFICA */
 form { display: grid; gap: 8px; text-align: left; font-weight: 700; font-size: .84rem; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(224,172,76,.3); }
 .checks { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; padding: 4px 0; }
@@ -154,6 +177,14 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
       <progress id="barra" max="100"></progress>
       <p class="manca" id="manca"></p>
 
+      <div class="auth-box">
+        <p class="auth-status" id="statoAuth">Account non collegato (salvataggio solo locale)</p>
+        <div class="btn-row">
+          <button type="button" class="btn-google" id="loginGoogle">Accedi / Registrati con Google</button>
+          <button type="button" class="ghost" id="logoutGoogle" hidden>Esci</button>
+        </div>
+      </div>
+
       <div class="btn-row">
         <button type="button" id="modifica">Modifica profilo</button>
       </div>
@@ -214,6 +245,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
   <button type="button" data-scelta="si">Accetta</button>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const PAESI = [
   'Witbier,Lambic,Gueuze,Kriek,Framboise,Flanders Red Ale,Saison,Belgian Golden Strong Ale,Belgian Single,Belgian Dubbel,Belgian Tripel,Belgian Dark Strong Ale',
@@ -230,6 +262,13 @@ const TITOLI = {
   m: ['Studentello di birra','Assetato in carriera','Appassionato','Viaggiatore','Guru della Birra'],
   f: ['Studentella di birra','Assetata in carriera','Appassionata','Viaggiatrice','Guru della Birra']
 };
+
+const SUPABASE_URL = 'https://oxvfxlsgwezcauyboksg.supabase.co';
+// Sostituisci con la tua chiave pubblica (anon key) di Supabase -> Project Settings -> API
+const SUPABASE_ANON_KEY = 'INSERISCI_QUI_LA_TUA_ANON_KEY';
+const sb = (window.supabase && SUPABASE_ANON_KEY !== 'INSERISCI_QUI_LA_TUA_ANON_KEY')
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
 
 const $ = id => document.getElementById(id);
 const codice = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -297,6 +336,54 @@ function disegna() {
     return `<a class="attivita" href="aggiungi-stile.html?s=${c}"><img src="${imgSrc}" alt=""><span><b>${pulito(nome)}</b><br>${a.voto || 0}/5 • ${pulito(a.data || '')}<br>${pulito([a.birra, a.dove || a.pub].filter(Boolean).join(' • '))}</span></a>`;
   }).join('') || '<p style="font-size:.86rem;color:#dfd4c2">Ancora niente: <a href="aggiungi-stile.html" style="color:#f7d27c;text-decoration:underline">registra il primo assaggio</a>.</p>';
 }
+
+function aggiornaStatoAuth(user) {
+  if (user) {
+    $('statoAuth').innerHTML = `Collegato con Google: <strong>${pulito(user.email || '')}</strong>`;
+    $('loginGoogle').hidden = true;
+    $('logoutGoogle').hidden = false;
+
+    const meta = user.user_metadata || {};
+    let cambiato = false;
+    if (!profilo.nome && (meta.full_name || meta.name)) {
+      profilo.nome = String(meta.full_name || meta.name).slice(0, 30);
+      cambiato = true;
+    }
+    if (!profilo.foto && (meta.avatar_url || meta.picture)) {
+      profilo.foto = meta.avatar_url || meta.picture;
+      cambiato = true;
+    }
+    if (cambiato) {
+      try { localStorage.setItem('ibs_profilo', JSON.stringify(profilo)); } catch (e) {}
+      disegna();
+    }
+  } else {
+    $('statoAuth').textContent = sb
+      ? 'Account non collegato (salvataggio solo locale)'
+      : 'Inserisci la chiave anon di Supabase nel codice per attivare Google';
+    $('loginGoogle').hidden = false;
+    $('logoutGoogle').hidden = true;
+  }
+}
+
+$('loginGoogle').onclick = async () => {
+  if (!sb) {
+    alert('Manca SUPABASE_ANON_KEY in profilo.html (Project Settings -> API).');
+    return;
+  }
+  const redirectTo = window.location.origin + window.location.pathname;
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo }
+  });
+  if (error) alert('Errore accesso Google: ' + error.message);
+};
+
+$('logoutGoogle').onclick = async () => {
+  if (!sb) return;
+  const { error } = await sb.auth.signOut();
+  if (error) alert('Errore uscita: ' + error.message);
+};
 
 function apriModifica() {
   bozzaFoto = '';
@@ -382,6 +469,13 @@ $('modulo').onsubmit = e => {
 
 addEventListener('pageshow', disegna);
 disegna();
+
+if (sb) {
+  sb.auth.getSession().then(({ data }) => aggiornaStatoAuth(data?.session?.user || null));
+  sb.auth.onAuthStateChange((_event, session) => aggiornaStatoAuth(session?.user || null));
+} else {
+  aggiornaStatoAuth(null);
+}
 
 (function () {
   const GA = 'G-1Z1LYHFBGN', banner = $('cookie');
