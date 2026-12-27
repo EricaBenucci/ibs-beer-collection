@@ -126,22 +126,15 @@ summary::-webkit-details-marker { display: none; }
   margin-top: 8px; padding: 10px 12px; border-radius: 10px;
   background: #fff; color: #3B2314; border-left: 5px solid #e0ac4c;
 }
-.pub-card.closed { opacity: .72; border-left-color: #9e4747; background: #f3ece4; }
 .pub-main { flex: 1; min-width: 210px; }
 .pub-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .92rem; }
 .pub-name svg.cup { width: 16px; height: 16px; fill: #e0ac4c; stroke: #3B2314; stroke-width: 1.4; flex-shrink: 0; }
-.badge-closed {
-  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
-  background: #9e4747; color: #fff; font-size: .68rem; font-weight: 700; text-transform: uppercase;
-}
 .pub-meta { font-size: .78rem; color: #5b4633; margin-top: 2px; line-height: 1.35; }
-.pub-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .btn-gmaps {
   display: inline-flex; align-items: center; gap: 5px;
-  padding: 7px 11px; border-radius: 8px;
+  padding: 7px 12px; border-radius: 8px;
   background: #1c1712; color: #f7d27c; font-weight: 700; font-size: .78rem;
 }
-.btn-gmaps.secondary { background: #e0ac4c; color: #111; }
 
 .empty-note { text-align: left; font-size: .84rem; color: #d8ccb8; padding: 6px 2px; }
 
@@ -226,27 +219,55 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 <script>
 const CARTELLA_MAPPE = 'Immagini-Paesi/';
 
+const SAGOMA_PAESE = {
+  'Italia': 'italia',
+  'Isole Britanniche': 'irlanda',
+  'Repubblica Ceca': 'repubblica-ceca'
+};
+
 const PAESI_PUB = {
-  'Irlanda': {
-    'Dublino': [
-      { nome: 'The Black Sheep', indirizzo: '61 Capel St, Rotunda, Dublin', orari: 'Lun–Gio/Dom 12:00–23:30 · Ven–Sab 12:00–01:00', chiuso: false },
-      { nome: 'Rascals Brewing Company', indirizzo: 'Goldenbridge Estate, Tyrconnell Rd, Inchicore, Dublin, D08 HF68', orari: 'Lun–Mer 16:00–23:00 · Gio 16:00–23:30 · Ven 16:00–00:00 · Sab 13:00–00:00 · Dom 13:00–23:00', chiuso: false },
-      { nome: 'Fidelity Bar & Studio', indirizzo: '79 Queen St, Smithfield, Dublin 7, D07 DW3R', orari: 'Lun–Mer 16:00–00:00 · Gio 13:00–00:00 · Ven–Sab 13:00–01:00 · Dom 13:00–23:30', chiuso: false },
-      { nome: 'Porterhouse Temple Bar', indirizzo: '16-18 Parliament St, Temple Bar, Dublin 2, D02 VR94', orari: 'Lun–Mer 11:30–01:00 · Gio 11:30–01:30 · Ven–Sab 10:30–03:00 · Dom 11:00–01:00', chiuso: false },
-      { nome: 'Priory Market', indirizzo: 'Main Rd, Tallaght, Dublin, D24 YYK4', orari: 'Lun–Dom 08:00–23:00', chiuso: false },
-      { nome: 'Teach Tabhairne Ag Teacht (ex Against the Grain)', indirizzo: 'Wexford St, Dublin', orari: 'Chiuso in modo definitivo', chiuso: true }
+  'Italia': {
+    'Firenze': [
+      { nome: 'Chianti Brew Fighters PUB Firenze', citta: 'Firenze', nota: 'cucina e snack' },
+      { nome: 'Archea Brewery', citta: 'Firenze', nota: 'no cucina, si snack, cibo da fuori consentito' },
+      { nome: 'Alibi Craft Beer & Kitchen', citta: 'Firenze', nota: 'piatti da pub, no cucina strutturata' },
+      { nome: 'Art.17 Birreria', citta: 'Firenze', nota: '' },
+      { nome: 'Beerstro7', citta: 'Firenze', nota: 'ottima cucina, piatti ricercati' },
+      { nome: 'Birreria Arnolfo', citta: 'Firenze', nota: '' },
+      { nome: 'Rione Brewpub Firenze', citta: 'Firenze', nota: '' }
+    ],
+    'Roma': [
+      { nome: "Ma Che Siete Venuti A Fa'", citta: 'Roma', nota: '' },
+      { nome: 'Luppolo Station', citta: 'Roma', nota: '' },
+      { nome: 'Sam', citta: 'Roma', nota: 'esclusi Baladin e altri locali non craft' }
     ]
   },
-  'Italia': {},
-  'Belgio': {},
-  'Germania': {},
-  'Inghilterra': {},
-  'Scozia': {},
-  'Repubblica Ceca': {},
-  'Francia': {},
-  'Finlandia': {},
-  'Polonia': {},
-  'Stati Uniti': {}
+  'Isole Britanniche': {
+    'Dublino': [
+      { nome: 'The Black Sheep', citta: 'Dublino', nota: '' },
+      { nome: 'Rascals Brewing Co.', citta: 'Dublino', nota: '' },
+      { nome: 'Against the Grain', citta: 'Dublino', nota: '' },
+      { nome: 'Fidelity by Whiplash', citta: 'Dublino', nota: '' },
+      { nome: 'The Porterhouse', citta: 'Dublino', nota: '' },
+      { nome: 'Priory Market', citta: 'Dublino', nota: '' }
+    ],
+    'Londra': [
+      { nome: 'The Old Cheshire Cheese', citta: 'Londra', nota: '' },
+      { nome: 'The Barrowboy and Banker', citta: 'Londra', nota: '' },
+      { nome: 'The Royal Oak', citta: 'Londra', nota: '' }
+    ]
+  },
+  'Repubblica Ceca': {
+    'Praga': [
+      { nome: 'U Fleku', citta: 'Praga', nota: '' },
+      { nome: 'U Tri Ruzi', citta: 'Praga', nota: '' },
+      { nome: 'Vinohradsky pivovar', citta: 'Praga', nota: '' },
+      { nome: 'U Medvidku', citta: 'Praga', nota: '' },
+      { nome: 'Cobolis', citta: 'Praga', nota: '' },
+      { nome: 'Narodni', citta: 'Praga', nota: '' },
+      { nome: 'Strahov Monastery Brewery', citta: 'Praga', nota: '' }
+    ]
+  }
 };
 
 const $ = id => document.getElementById(id);
@@ -258,10 +279,7 @@ const paesiNomi = Object.keys(PAESI_PUB).sort((a, b) => a.localeCompare(b, 'it')
 $('selectPaese').innerHTML += paesiNomi.map(p => `<option value="${codice(p)}">${p}</option>`).join('');
 
 function mapsSearchUrl(pub) {
-  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${pub.nome} ${pub.indirizzo}`);
-}
-function mapsDirUrl(pub) {
-  return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(`${pub.nome}, ${pub.indirizzo}`) + '&travelmode=walking';
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${pub.nome} ${pub.citta}`);
 }
 
 let cityFilter = '';
@@ -292,16 +310,16 @@ function disegna() {
   const q = $('ricercaPub').value.trim().toLowerCase();
   const sel = $('selectPaese').value;
 
-  // 1. Griglia nazioni con sagoma e calice città
   $('grigliaMappe').innerHTML = paesiNomi.map(paese => {
     const slug = codice(paese);
+    const imgSlug = SAGOMA_PAESE[paese] || slug;
     const cittaObj = PAESI_PUB[paese] || {};
     const cittaNomi = Object.keys(cittaObj);
-    const totPub = cittaNomi.reduce((sum, c) => sum + (cittaObj[c] || []).filter(p => !p.chiuso).length, 0);
+    const totPub = cittaNomi.reduce((sum, c) => sum + (cittaObj[c] || []).length, 0);
     const isSelected = sel === slug;
 
     const cityTags = cittaNomi.map(c => {
-      const n = (cittaObj[c] || []).filter(p => !p.chiuso).length;
+      const n = (cittaObj[c] || []).length;
       return `<button type="button" class="city-tag" data-paese="${slug}" data-citta="${c}">${CALICE_SVG}<span>${c} (${n})</span></button>`;
     }).join('');
 
@@ -311,14 +329,13 @@ function disegna() {
         <span class="country-count">${totPub} pub</span>
       </div>
       <div class="map-frame">
-        <img class="sil" src="${CARTELLA_MAPPE}${slug}.webp" alt="${paese}" onerror="this.style.display='none';this.nextElementSibling.hidden=false;">
+        <img class="sil" src="${CARTELLA_MAPPE}${imgSlug}.webp" alt="${paese}" onerror="this.style.display='none';this.nextElementSibling.hidden=false;">
         <span class="map-fallback" hidden>${paese}</span>
         <div class="city-tags">${cityTags}</div>
       </div>
     </article>`;
   }).join('');
 
-  // 2. Elenco città (calice) e pub (coppa)
   const blocks = [];
   paesiNomi.forEach(paese => {
     const slug = codice(paese);
@@ -328,21 +345,20 @@ function disegna() {
       if (cityFilter && citta !== cityFilter) return;
       const pubs = (cittaObj[citta] || []).filter(p => {
         if (!q) return true;
-        return citta.toLowerCase().includes(q) || paese.toLowerCase().includes(q) || p.nome.toLowerCase().includes(q) || p.indirizzo.toLowerCase().includes(q);
+        return citta.toLowerCase().includes(q)
+          || paese.toLowerCase().includes(q)
+          || p.nome.toLowerCase().includes(q)
+          || (p.nota && p.nota.toLowerCase().includes(q));
       });
       if (!pubs.length && (q || cityFilter)) return;
 
-      const attivi = pubs.filter(p => !p.chiuso).length;
       const cards = pubs.map(p => `
-        <div class="pub-card ${p.chiuso ? 'closed' : ''}">
+        <div class="pub-card">
           <div class="pub-main">
-            <div class="pub-name">${COPPA_SVG}<span>${p.nome}</span>${p.chiuso ? '<span class="badge-closed">Chiuso</span>' : ''}</div>
-            <div class="pub-meta">${p.indirizzo}<br>${p.orari}</div>
+            <div class="pub-name">${COPPA_SVG}<span>${p.nome}</span></div>
+            <div class="pub-meta">${p.citta}${p.nota ? ` · ${p.nota}` : ''}</div>
           </div>
-          <div class="pub-actions">
-            <a class="btn-gmaps" href="${mapsSearchUrl(p)}" target="_blank" rel="noopener">Google Maps</a>
-            ${p.chiuso ? '' : `<a class="btn-gmaps secondary" href="${mapsDirUrl(p)}" target="_blank" rel="noopener">A piedi</a>`}
-          </div>
+          <a class="btn-gmaps" href="${mapsSearchUrl(p)}" target="_blank" rel="noopener">Google Maps</a>
         </div>
       `).join('');
 
@@ -350,7 +366,7 @@ function disegna() {
         <summary>
           <div class="sum-top">
             <span class="sum-title">${CALICE_SVG}<span>${citta} (${paese})</span></span>
-            <span class="sum-meta">${attivi} pub attivi</span>
+            <span class="sum-meta">${pubs.length} pub</span>
           </div>
         </summary>
         ${cards || '<div class="empty-note">Nessun pub ancora inserito per questa città.</div>'}
