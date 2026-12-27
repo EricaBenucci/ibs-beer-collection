@@ -129,9 +129,8 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
     <form id="modulo">
       <div class="field">
-        <input id="stileRicerca" list="stiliSuggeriti" placeholder="Stile" autocomplete="off" required>
+        <input id="stileRicerca" type="search" placeholder="Stile (es. Hazy IPA)" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" required>
         <select id="stileSelect" aria-hidden="true" tabindex="-1" style="display:none"></select>
-        <datalist id="stiliSuggeriti"></datalist>
       </div>
 
       <label class="field">
@@ -310,7 +309,6 @@ const CALICE = '<svg viewBox="0 0 24 24"><path d="M8 3h8c2 5 1 10-4 10S6 8 8 3zM
 
 $('stileSelect').innerHTML = '<option value="">Stile</option>' + DATI.map(d => `<option value="${codice(d[0])}">${pulito(d[0])}</option>`).join('');
 $('bicchiere').innerHTML += BICCHIERI.map(([file, nome]) => `<option value="${file}">${pulito(nome)}</option>`).join('');
-$('stiliSuggeriti').innerHTML = DATI.map(d => `<option value="${pulito(d[0])}"></option>`).join('');
 $('voto').innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="Voto ${n}">${CALICE}</button>`).join('');
 
 function segnaVoto(n) {
@@ -379,7 +377,9 @@ function aggiornaStileUI() {
   }
   const k = codice(stileCorrente[0]);
   $('stileSelect').value = k;
-  $('stileRicerca').value = stileCorrente[0];
+  if ($('stileRicerca').value !== stileCorrente[0]) {
+    $('stileRicerca').value = stileCorrente[0];
+  }
   $('nome').textContent = stileCorrente[0];
   $('scheda').hidden = false;
   $('scheda').innerHTML = `Alcol: ${stileCorrente[1]}% • Colore: ${stileCorrente[2]}<br>Amaro: ` +
@@ -391,9 +391,16 @@ function aggiornaStileUI() {
 $('stileRicerca').oninput = e => {
   const raw = e.target.value.trim();
   if (!raw) { stileCorrente = null; aggiornaStileUI(); return; }
-  const match = DATI.find(d => d[0].toLowerCase() === raw.toLowerCase()) || DATI.find(d => d[0].toLowerCase().includes(raw.toLowerCase()));
+  const match = DATI.find(d => d[0].toLowerCase() === raw.toLowerCase());
   stileCorrente = match || [raw, '—', '—', 0, '—'];
-  aggiornaStileUI();
+  const k = codice(stileCorrente[0]);
+  $('stileSelect').value = k;
+  $('nome').textContent = stileCorrente[0];
+  $('scheda').hidden = false;
+  $('scheda').innerHTML = `Alcol: ${stileCorrente[1]}% • Colore: ${stileCorrente[2]}<br>Amaro: ` +
+    [1,2,3,4,5].map(n => HOP.replace('ON', n <= stileCorrente[3] ? 'on' : '')).join('') +
+    ` (${stileCorrente[4]} IBU)`;
+  disegnaAssaggi();
 };
 
 function riduciBlob(file, maxSide = 1200, quality = .78) {
