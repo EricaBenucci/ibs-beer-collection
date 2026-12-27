@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>IBS Le Mie Birre - Italian Beer School</title>
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0806">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; }
@@ -82,7 +87,30 @@ main { max-width: 520px; margin: 0 auto; padding: 10px; }
   text-align: center;
 }
 h1 { margin: 2px 0; font-size: 1.32rem; color: #e0ac4c; letter-spacing: .4px; }
-.tagline { margin: 0 0 14px; font-size: .74rem; font-weight: 700; text-transform: uppercase; color: #e8dcc8; letter-spacing: .6px; }
+.tagline { margin: 0 0 12px; font-size: .74rem; font-weight: 700; text-transform: uppercase; color: #e8dcc8; letter-spacing: .6px; }
+
+/* PULSANTE INSTALLA APP */
+.install-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #e0ac4c;
+  background: rgba(224,172,76,.16);
+  color: #f7d27c;
+  font: 700 .9rem 'Quicksand', sans-serif;
+  cursor: pointer;
+}
+.install-btn img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
 
 /* 4 PULSANTI QUADRATI HOME (SENZA SCRITTE PICCOLE) */
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -284,6 +312,11 @@ nav a.nav-add .plus-circle svg { width: 28px; height: 28px; stroke-width: 2.5; }
     <h1>IBS LE MIE BIRRE</h1>
     <p class="tagline">Il tuo taccuino di degustazione</p>
 
+    <button type="button" id="btnInstallaApp" class="install-btn" hidden>
+      <img src="LogoMyBeersCollection.webp" alt="">
+      <span>Installa app sul telefono</span>
+    </button>
+
     <div class="grid">
       <a class="card-btn" href="le-mie-birre.html" style="background-image:linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.86)),url('lemiebirredegustate.webp')">
         <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
@@ -399,6 +432,44 @@ nav a.nav-add .plus-circle svg { width: 28px; height: 28px; stroke-width: 2.5; }
     e.preventDefault();
     banner.hidden = false;
   };
+})();
+
+(function () {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  const btn = document.getElementById('btnInstallaApp');
+  if (!btn) return;
+
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (isStandalone) return;
+
+  let deferredPrompt = null;
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    btn.hidden = false;
+  });
+
+  if (isIos) {
+    btn.querySelector('span').textContent = 'Aggiungi alla Home (iPhone)';
+    btn.hidden = false;
+  }
+
+  btn.addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btn.hidden = true;
+    } else if (isIos) {
+      alert('Su Safari tocca Condividi (quadrato con freccia) e poi "Aggiungi a schermata Home".');
+    }
+  });
+
+  window.addEventListener('appinstalled', () => { btn.hidden = true; });
 })();
 </script>
 
