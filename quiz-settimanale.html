@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nuovo Quiz - IBS Le Mie Birre</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; color: #fff; }
+body {
+  min-height: 100vh;
+  background: linear-gradient(rgba(0,0,0,.68), rgba(0,0,0,.68)), url('sfondo-birra-scuola.webp') center / cover fixed, #15110d;
+  padding-bottom: calc(86px + env(safe-area-inset-bottom));
+}
+a { color: inherit; text-decoration: none; }
+svg.ui { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* TOP BAR */
+header {
+  position: sticky; top: 0; z-index: 15;
+  display: grid; grid-template-columns: 1fr 1.15fr auto 1.15fr 1fr; align-items: center; gap: 2px;
+  padding: 6px 6px; background: rgba(10,8,6,.95); border-bottom: 1px solid rgba(224,172,76,.35); color: #e0ac4c;
+}
+header a { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-height: 48px; text-align: center; line-height: 1.05; }
+header a span { font-size: .58rem; font-weight: 700; letter-spacing: .2px; text-transform: uppercase; }
+header .logo-center { padding: 0 4px; }
+header .logo-center img { height: 64px; width: auto; display: block; clip-path: ellipse(45.9% 44.3% at 50.7% 50.8%); }
+.quiz-link.is-active svg, .quiz-link.is-active span { color: #f7d27c; animation: pulseQuiz 1.4s infinite; }
+@keyframes pulseQuiz { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
+
+/* MAIN */
+main { max-width: 640px; margin: 0 auto; padding: 10px; }
+.box { background: rgba(15,13,11,.93); border: 1px solid rgba(224,172,76,.45); border-radius: 16px; padding: 16px; text-align: center; }
+h1 { margin: 2px 0 6px; font-size: 1.35rem; color: #e0ac4c; text-transform: uppercase; }
+.lead {
+  margin: 0 auto 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(224,172,76,.55);
+  background: rgba(224,172,76,.12);
+  color: #f7d27c;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.score-bar {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  margin-bottom: 14px; font-size: .84rem; font-weight: 700; color: #efe6d6;
+}
+.score-pill {
+  padding: 6px 12px; border-radius: 999px;
+  border: 1px solid rgba(224,172,76,.45); background: #1c1712;
+}
+.score-pill strong { color: #e0ac4c; }
+
+/* DOMANDE */
+.q-card {
+  text-align: left;
+  border: 1px solid rgba(224,172,76,.45);
+  border-radius: 14px;
+  background: #1c1712;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.q-num { font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #e0ac4c; margin-bottom: 4px; }
+.q-text { margin: 0 0 12px; font-size: .96rem; font-weight: 700; line-height: 1.45; color: #fff; }
+.tf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tf-btn {
+  min-height: 44px; border-radius: 10px;
+  border: 1px solid rgba(224,172,76,.65);
+  background: #120f0c; color: #f7d27c;
+  font: 700 .95rem 'Quicksand', sans-serif; cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.tf-btn:disabled { cursor: default; opacity: .98; }
+.tf-btn.picked { background: #e0ac4c; color: #111; border-color: #fff2be; }
+.tf-btn.is-right { background: #266b3c; color: #fff; border-color: #8ef0ac; box-shadow: 0 0 0 2px rgba(142,240,172,.25); }
+.tf-btn.is-wrong { background: #8c2626; color: #fff; border-color: #ff9c9c; box-shadow: 0 0 0 2px rgba(255,156,156,.25); }
+
+/* RISPOSTE RIVELATE */
+.reveal-box {
+  margin-top: 14px;
+  text-align: left;
+  border: 1px solid #e0ac4c;
+  border-radius: 14px;
+  background: rgba(24,20,16,.96);
+  padding: 14px;
+}
+.reveal-summary {
+  margin: 0 0 12px;
+  font-size: 1rem; font-weight: 700; color: #f7d27c; text-align: center;
+}
+.ans-item {
+  border-top: 1px solid rgba(224,172,76,.28);
+  padding: 10px 0;
+  font-size: .88rem; line-height: 1.48; color: #efe6d6;
+}
+.ans-item:first-of-type { border-top: 0; padding-top: 0; }
+.ans-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; margin-bottom: 4px; }
+.tag-ok { color: #8ef0ac; }
+.tag-ko { color: #ff9c9c; }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+a.action-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 42px; padding: 8px 16px; border-radius: 10px;
+  border: 1px solid #e0ac4c; background: transparent; color: #f7d27c;
+  font: 700 .88rem 'Quicksand', sans-serif; cursor: pointer;
+}
+a.action-btn.primary { background: #e0ac4c; color: #111; }
+
+footer { text-align: center; padding: 14px; font-size: .74rem; background: rgba(0,0,0,.88); margin-top: 10px; }
+footer a, #cookie a { color: #e0ac4c; }
+
+/* BOTTOM BAR */
+nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+  display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
+  background: #080705; border-top: 1px solid rgba(224,172,76,.45); padding: 4px 2px calc(5px + env(safe-area-inset-bottom));
+}
+nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; font-size: .62rem; font-weight: 700; color: #e6dccb; text-align: center; line-height: 1.05; }
+nav a svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+nav a img.nav-school-logo { height: 24px; width: auto; display: block; border-radius: 4px; }
+nav a[aria-current] { color: #e0ac4c; }
+nav a.nav-add { position: relative; margin-top: -22px; color: #f7d27c; padding-top: 0; }
+nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; background: #e0ac4c; color: #111; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,.8), 0 0 0 3px #080705; margin-bottom: 2px; }
+
+#cookie { position: fixed; left: 8px; right: 8px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 20; max-width: 520px; margin: 0 auto; background: #181818; border: 1px solid #e0ac4c; border-radius: 14px; padding: 14px; text-align: center; font-size: .85rem; }
+#cookie button { font: 700 1rem 'Quicksand', sans-serif; min-height: 44px; padding: 8px 22px; margin: 0 4px; border-radius: 10px; border: 1px solid #e0ac4c; background: transparent; color: #f7d27c; cursor: pointer; }
+#cookie button[data-scelta="si"] { background: #e0ac4c; color: #111; }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="profilo.html" aria-label="Profilo"><svg class="ui" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profilo</span></a>
+  <a href="community.html" aria-label="Beer Friends"><svg class="ui" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.5.4 4.5 2 4.5 4.8"/></svg><span>Beer Friends</span></a>
+  <a href="index.html" class="logo-center" aria-label="Home IBS Le Mie Birre"><img src="LogoMyBeersCollection.webp" alt="Home IBS Le Mie Birre"></a>
+  <a href="quiz.html" class="quiz-link is-active" aria-current="page" aria-label="Nuovo Quiz"><svg class="ui" viewBox="0 0 24 24"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7"/><path d="M9.5 9.5a2.5 2.5 0 014.8.8c0 1.7-2.3 2.2-2.3 3.7"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></svg><span>Nuovo quiz</span></a>
+  <a href="classifiche.html" aria-label="Classifiche"><svg class="ui" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 21h8M9 18h6"/></svg><span>Classifiche</span></a>
+</header>
+
+<main>
+  <section class="box">
+    <h1>Quiz Settimanale</h1>
+    <p class="lead">Partecipa ai quiz per vincere punti e salire nella classifica!</p>
+
+    <div class="score-bar">
+      <div class="score-pill">Punti quiz profilo: <strong id="puntiProfilo">0</strong></div>
+      <div class="score-pill">Premio quiz: <strong>+5 punti</strong> (3 su 3 corrette)</div>
+    </div>
+
+    <div id="domande"></div>
+
+    <section class="reveal-box" id="risposteBox" hidden>
+      <p class="reveal-summary" id="riepilogoQuiz"></p>
+      <div id="dettaglioRisposte"></div>
+      <div class="actions">
+        <a class="action-btn primary" href="profilo.html">Vedi profilo</a>
+        <a class="action-btn" href="classifiche.html">Classifiche</a>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer>2026 IBS ITALIAN BEER SCHOOL – P.IVA: IT07436420488 | <a href="privacy.html">Privacy</a> | <a href="#" id="apriCookie">Cookie</a></footer>
+
+<nav aria-label="Menu principale">
+  <a href="https://italianbeerschool.it" target="_blank" rel="noopener">
+    <img class="nav-school-logo" src="logonew.png" alt="IBS Italian Beer School">
+    <span>Home Scuola</span>
+  </a>
+  <a href="le-mie-birre.html"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span>Le mie birre</span></a>
+  <a href="aggiungi-stile.html" class="nav-add" aria-label="Aggiungi birra"><span class="plus-circle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>+ Aggiungi birra</span></a>
+  <a href="stili.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg><span>Stili, Paesi</span></a>
+  <a href="mappa.html"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Pub</span></a>
+</nav>
+
+<div id="cookie" hidden>
+  <p>Usiamo Google Analytics solo se accetti. <a href="privacy.html">Privacy</a></p>
+  <button type="button" data-scelta="no">Rifiuta</button>
+  <button type="button" data-scelta="si">Accetta</button>
+</div>
+
+<script>
+const QUIZ_ID = 'quiz_set_1';
+const PREMIO_QUIZ = 5;
+
+const DOMANDE = [
+  {
+    id: 'q1',
+    testo: 'Le IPA americane sono come quelle inglesi ma più alcoliche. Vero o falso?',
+    corretta: false,
+    etichetta: 'FALSO',
+    spiegazione: 'È falso: le due versioni hanno gradazioni simili. Cambia il carattere: le IPA americane, fatte con luppoli statunitensi, hanno note agrumate, resinose, di pino e di frutta tropicale; quelle inglesi sono più erbacee, terrose e floreali, con un malto più presente.'
+  },
+  {
+    id: 'q2',
+    testo: 'Per essere particolarmente dissetanti in estate, le Blanche belghe puntano su amaro e profumi di luppolo molto presenti e rinfrescanti: vero o falso?',
+    corretta: false,
+    etichetta: 'FALSO',
+    spiegazione: 'È falso: la freschezza delle Blanche non arriva da un amaro intenso o da luppoli invadenti, ma da un corpo medio leggero, dalla carbonazione vivace e dalle note agrumate e speziate; il luppolo resta piuttosto discreto.'
+  },
+  {
+    id: 'q3',
+    testo: "Nell'acqua di birrificazione, un maggior tenore di solfati tende a valorizzare l'amaro del luppolo: vero o falso?",
+    corretta: true,
+    etichetta: 'VERO',
+    spiegazione: 'È vero: i solfati accentuano la sensazione di amaro secco e pulito, mentre i cloruri tendono ad arrotondare il sorso e a valorizzare la morbidezza e la pienezza del malto.'
+  }
+];
+
+const $ = id => document.getElementById(id);
+let risposte = {};
+let statoQuiz = { completato: false, puntiAssegnati: 0 };
+
+function leggiPuntiQuiz() {
+  try {
+    const raw = localStorage.getItem('ibs_quiz_punti');
+    const n = Number(raw);
+    if (Number.isFinite(n) && n >= 0) return n;
+  } catch (e) {}
+  try {
+    const prof = JSON.parse(localStorage.getItem('ibs_profilo')) || {};
+    return Number(prof.puntiQuiz) || 0;
+  } catch (e) { return 0; }
+}
+
+function salvaPuntiQuiz(tot) {
+  const sicuro = Math.max(0, Math.round(tot));
+  try { localStorage.setItem('ibs_quiz_punti', String(sicuro)); } catch (e) {}
+  try {
+    const prof = JSON.parse(localStorage.getItem('ibs_profilo')) || {};
+    prof.puntiQuiz = sicuro;
+    localStorage.setItem('ibs_profilo', JSON.stringify(prof));
+  } catch (e) {}
+}
+
+function caricaStato() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('ibs_quiz_' + QUIZ_ID));
+    if (saved && saved.risposte) {
+      risposte = saved.risposte;
+      statoQuiz = {
+        completato: Boolean(saved.completato),
+        puntiAssegnati: Number(saved.puntiAssegnati) || 0
+      };
+    }
+  } catch (e) {}
+}
+
+function salvaStato() {
+  try {
+    localStorage.setItem('ibs_quiz_' + QUIZ_ID, JSON.stringify({
+      risposte,
+      completato: statoQuiz.completato,
+      puntiAssegnati: statoQuiz.puntiAssegnati
+    }));
+  } catch (e) {}
+}
+
+function render() {
+  $('puntiProfilo').textContent = leggiPuntiQuiz();
+
+  $('domande').innerHTML = DOMANDE.map((d, idx) => {
+    const scelta = risposte[d.id];
+    const clsVero = ['tf-btn'];
+    const clsFalso = ['tf-btn'];
+
+    if (!statoQuiz.completato) {
+      if (scelta === true) clsVero.push('picked');
+      if (scelta === false) clsFalso.push('picked');
+    } else {
+      if (d.corretta === true) {
+        clsVero.push('is-right');
+        if (scelta === false) clsFalso.push('is-wrong');
+      } else {
+        clsFalso.push('is-right');
+        if (scelta === true) clsVero.push('is-wrong');
+      }
+    }
+
+    const dis = statoQuiz.completato ? 'disabled' : '';
+
+    return `<article class="q-card">
+      <div class="q-num">Domanda ${idx + 1} di ${DOMANDE.length}</div>
+      <p class="q-text">${d.testo}</p>
+      <div class="tf-row">
+        <button type="button" class="${clsVero.join(' ')}" data-qid="${d.id}" data-val="true" ${dis}>VERO</button>
+        <button type="button" class="${clsFalso.join(' ')}" data-qid="${d.id}" data-val="false" ${dis}>FALSO</button>
+      </div>
+    </article>`;
+  }).join('');
+
+  const tutteRisposte = DOMANDE.every(d => typeof risposte[d.id] === 'boolean');
+  if (tutteRisposte && !statoQuiz.completato) {
+    const corrette = DOMANDE.filter(d => risposte[d.id] === d.corretta).length;
+    const guadagnati = corrette === DOMANDE.length ? PREMIO_QUIZ : 0;
+
+    statoQuiz.completato = true;
+    statoQuiz.puntiAssegnati = guadagnati;
+    if (guadagnati > 0) {
+      salvaPuntiQuiz(leggiPuntiQuiz() + guadagnati);
+    }
+    salvaStato();
+    $('puntiProfilo').textContent = leggiPuntiQuiz();
+  }
+
+  if (statoQuiz.completato) {
+    const corrette = DOMANDE.filter(d => risposte[d.id] === d.corretta).length;
+    const msgExtra = statoQuiz.puntiAssegnati > 0
+      ? `Hai vinto +${statoQuiz.puntiAssegnati} punti nel profilo!`
+      : 'Quiz completato (servivano 3/3 corrette per i +5 punti).';
+    $('riepilogoQuiz').textContent = `${corrette}/${DOMANDE.length} corrette · ${msgExtra}`;
+
+    $('dettaglioRisposte').innerHTML = DOMANDE.map((d, idx) => {
+      const ok = risposte[d.id] === d.corretta;
+      return `<div class="ans-item">
+        <div class="ans-head">
+          <span>${idx + 1} · ${d.etichetta}</span>
+          <span class="${ok ? 'tag-ok' : 'tag-ko'}">${ok ? 'Corretta' : 'Errata'}</span>
+        </div>
+        <div>${d.spiegazione}</div>
+      </div>`;
+    }).join('');
+    $('risposteBox').hidden = false;
+  } else {
+    $('risposteBox').hidden = true;
+  }
+}
+
+$('domande').onclick = e => {
+  const btn = e.target.closest('.tf-btn');
+  if (!btn || statoQuiz.completato) return;
+  const qid = btn.dataset.qid;
+  const val = btn.dataset.val === 'true';
+  risposte[qid] = val;
+  salvaStato();
+  render();
+};
+
+caricaStato();
+render();
+
+(function () {
+  const GA = 'G-1Z1LYHFBGN', banner = $('cookie');
+  function avvia() {
+    window['ga-disable-' + GA] = false;
+    if (window.gtag) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date()); gtag('config', GA);
+    const s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA;
+    document.head.appendChild(s);
+  }
+  let scelta = null;
+  try { scelta = localStorage.getItem('ibs_analytics'); } catch (e) {}
+  if (scelta === 'si') avvia(); else if (scelta !== 'no') banner.hidden = false;
+  banner.querySelectorAll('button').forEach(b => b.onclick = () => {
+    try { localStorage.setItem('ibs_analytics', b.dataset.scelta); } catch (e) {}
+    banner.hidden = true;
+    if (b.dataset.scelta === 'si') avvia(); else window['ga-disable-' + GA] = true;
+  });
+  $('apriCookie').onclick = e => { e.preventDefault(); banner.hidden = false; };
+})();
+</script>
+</body>
+</html>
