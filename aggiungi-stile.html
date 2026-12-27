@@ -58,8 +58,21 @@ input, select, textarea {
   border: 1px solid rgba(224,172,76,.6); background: #1c1712; color: #fff;
   font: 600 .98rem 'Quicksand', sans-serif;
 }
+input::placeholder, textarea::placeholder { color: #b9aa94; opacity: 1; }
 .row-inline { display: flex; gap: 8px; align-items: center; }
 .row-inline > * { flex: 1; }
+
+.file-pill {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  border: 1px solid rgba(224,172,76,.6); background: #1c1712;
+  font-weight: 700; font-size: .95rem; color: #b9aa94; cursor: pointer;
+}
+.file-cta {
+  padding: 5px 12px; border-radius: 8px;
+  background: rgba(224,172,76,.18); border: 1px solid #e0ac4c;
+  color: #f7d27c; font-size: .82rem; white-space: nowrap;
+}
 
 /* VOTO + PREFERITA AFFIANCATI */
 .voto-fav-row {
@@ -159,23 +172,26 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
     <div class="total" id="totale" aria-live="polite" hidden></div>
 
     <form id="modulo">
-      <label class="field">
-        <span>Foto <span class="req">*</span></span>
-        <input type="file" id="foto" accept="image/*" multiple required>
-      </label>
+      <div class="field">
+        <label class="file-pill" for="foto">
+          <span>Foto <span class="req">*</span></span>
+          <span class="file-cta" id="fotoLabel">Carica foto</span>
+        </label>
+        <input type="file" id="foto" accept="image/*" multiple required style="display:none">
+      </div>
 
       <div class="field">
-        <span>Stile <span class="req">*</span></span>
         <div class="row-inline">
-          <input id="stileRicerca" list="stiliSuggeriti" placeholder="Cerca o digita uno stile..." autocomplete="off">
-          <select id="stileSelect" required aria-label="Seleziona stile"></select>
+          <input id="stileRicerca" list="stiliSuggeriti" placeholder="Stile" autocomplete="off">
+          <select id="stileSelect" required aria-label="Stile">
+            <option value="">Stile</option>
+          </select>
         </div>
         <datalist id="stiliSuggeriti"></datalist>
       </div>
 
       <label class="field">
-        <span>Produttore <span class="req">*</span></span>
-        <input id="produttore" maxlength="90" placeholder="Birrificio, abbazia o brewpub" required>
+        <input id="produttore" maxlength="90" placeholder="Produttore" required>
       </label>
 
       <div class="voto-fav-row">
@@ -196,13 +212,10 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
       </label>
 
       <div class="field">
-        <label class="field" style="margin:0">
-          <span>Dove</span>
-          <div class="row-inline">
-            <input id="dove" maxlength="80" placeholder="Pub, locale o città">
-            <button type="button" class="ghost-sm" id="btnCasa">A casa</button>
-          </div>
-        </label>
+        <div class="row-inline">
+          <input id="dove" maxlength="80" placeholder="Dove l'ho bevuta">
+          <button type="button" class="ghost-sm" id="btnCasa">A casa</button>
+        </div>
       </div>
 
       <div class="glass-box">
@@ -353,7 +366,7 @@ function aggiornaSuggerimentiStili() {
   const nomiUnici = [...new Set([...DATI.map(d => d[0]), ...inseriti])];
   $('stiliSuggeriti').innerHTML = nomiUnici.map(n => `<option value="${pulito(n)}"></option>`).join('');
 }
-$('stileSelect').innerHTML = '<option value="">— Seleziona stile —</option>' +
+$('stileSelect').innerHTML = '<option value="">Stile</option>' +
   DATI.map(d => `<option value="${codice(d[0])}">${pulito(d[0])}</option>`).join('');
 $('bicchiere').innerHTML += BICCHIERI.map(([file, nome]) => `<option value="${file}">${pulito(nome)}</option>`).join('');
 aggiornaSuggerimentiStili();
@@ -372,6 +385,11 @@ $('btnPreferita').onclick = () => {
   preferita = !preferita;
   $('btnPreferita').classList.toggle('on', preferita);
   $('btnPreferita').setAttribute('aria-pressed', String(preferita));
+};
+
+$('foto').onchange = () => {
+  const n = $('foto').files ? $('foto').files.length : 0;
+  $('fotoLabel').textContent = n ? `${n} foto selezionate` : 'Carica foto';
 };
 
 function aggiornaAnteprimaBicchiere() {
@@ -578,6 +596,7 @@ $('modulo').onsubmit = async e => {
     await aggiornaBicchiere(glassKey, fotoCompresse[0], fotoDed, usaAlbum);
 
     e.target.reset();
+    $('fotoLabel').textContent = 'Carica foto';
     segnaVoto(0);
     preferita = false;
     $('btnPreferita').classList.remove('on');
