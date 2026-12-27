@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pub e Birrifici - IBS Le Mie Birre</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; color: #fff; }
+body {
+  min-height: 100vh;
+  background: linear-gradient(rgba(0,0,0,.68), rgba(0,0,0,.68)), url('sfondo-birra-scuola.webp') center / cover fixed, #15110d;
+  padding-bottom: calc(86px + env(safe-area-inset-bottom));
+}
+a { color: inherit; text-decoration: none; }
+svg.ui { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* TOP BAR */
+header {
+  position: sticky; top: 0; z-index: 15;
+  display: grid; grid-template-columns: 1fr 1.15fr auto 1.15fr 1fr; align-items: center; gap: 2px;
+  padding: 6px 6px; background: rgba(10,8,6,.95); border-bottom: 1px solid rgba(224,172,76,.35); color: #e0ac4c;
+}
+header a { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-height: 48px; text-align: center; line-height: 1.05; }
+header a span { font-size: .58rem; font-weight: 700; letter-spacing: .2px; text-transform: uppercase; }
+header .logo-center { padding: 0 4px; }
+header .logo-center img { height: 64px; width: auto; display: block; clip-path: ellipse(45.9% 44.3% at 50.7% 50.8%); }
+.quiz-link.is-active svg, .quiz-link.is-active span { color: #f7d27c; animation: pulseQuiz 1.4s infinite; }
+@keyframes pulseQuiz { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
+
+/* MAIN */
+main { max-width: 720px; margin: 0 auto; padding: 10px; }
+.box { background: rgba(15,13,11,.93); border: 1px solid rgba(224,172,76,.45); border-radius: 16px; padding: 14px; text-align: center; }
+h1 { margin: 2px 0 8px; font-size: 1.35rem; color: #e0ac4c; text-transform: uppercase; }
+
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;
+  margin-bottom: 12px;
+}
+.gps-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 13px; border-radius: 999px;
+  border: 1px solid #e0ac4c; background: rgba(224,172,76,.16); color: #f7d27c;
+  font: 700 .82rem 'Quicksand', sans-serif; cursor: pointer;
+}
+.gps-status { font-size: .78rem; color: #e8dcc8; }
+
+/* GRIGLIA CARTE-PAESE */
+.maps-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  margin-bottom: 12px; text-align: left;
+}
+@media (min-width: 600px) { .maps-grid { grid-template-columns: repeat(3, 1fr); } }
+
+.country-card {
+  border: 1.5px solid rgba(255,255,255,.22); border-radius: 14px;
+  background: #17130f; padding: 9px; cursor: pointer;
+  transition: border-color .15s, transform .12s, box-shadow .15s;
+}
+.country-card.has-pubs { border-color: #e0ac4c; background: rgba(224,172,76,.11); }
+.country-card.selected { border-color: #ffd43b; box-shadow: 0 0 0 2px rgba(255,212,59,.35); }
+.country-card:active { transform: scale(.98); }
+
+.country-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
+  margin-bottom: 6px; flex-wrap: wrap;
+}
+.country-name { font-size: .88rem; font-weight: 700; color: #f7d27c; }
+.country-count { font-size: .68rem; color: #e8dcc8; white-space: nowrap; }
+
+.map-frame {
+  position: relative; width: 100%; aspect-ratio: 4 / 3;
+  border-radius: 10px; background: #100d0a; border: 1px solid rgba(224,172,76,.22);
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.map-frame img.sil {
+  width: 82%; height: 82%; object-fit: contain;
+  filter: invert(1) brightness(.52) contrast(1.1);
+  transition: filter .2s;
+}
+.country-card.has-pubs .map-frame img.sil {
+  filter: invert(1) sepia(1) saturate(4.5) hue-rotate(4deg) brightness(1.02);
+}
+.map-fallback { font-size: .72rem; color: #b9aa95; text-align: center; padding: 6px; }
+
+/* CALICI CITTA' SULLA CARTA */
+.city-tags {
+  position: absolute; inset: 6px;
+  display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; gap: 5px;
+  pointer-events: none;
+}
+.city-tag {
+  pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 999px;
+  background: rgba(24,20,16,.94); border: 1px solid #e0ac4c;
+  color: #f7d27c; font: 700 .7rem 'Quicksand', sans-serif; cursor: pointer;
+}
+.city-tag svg { width: 13px; height: 13px; fill: #e0ac4c; stroke: #111; stroke-width: 1.2; }
+
+/* FILTRI */
+.filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+input, select {
+  width: 100%; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid rgba(224,172,76,.6); background: #1c1712; color: #fff;
+  font: 600 .9rem 'Quicksand', sans-serif;
+}
+
+/* FISARMONICA CITTA' E PUB */
+details {
+  text-align: left; border: 1px solid rgba(224,172,76,.65);
+  border-radius: 10px; background: #1c1712; padding: 10px; margin-bottom: 10px;
+}
+summary { cursor: pointer; font-weight: 700; color: #f7d27c; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+.sum-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sum-title { display: inline-flex; align-items: center; gap: 6px; }
+.sum-title svg { width: 16px; height: 16px; fill: #e0ac4c; stroke: #111; }
+.sum-meta { color: #fff; font-size: .78rem; white-space: nowrap; }
+
+.pub-card {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+  background: #fff; color: #3B2314; border-left: 5px solid #e0ac4c;
+}
+.pub-card.closed { opacity: .72; border-left-color: #9e4747; background: #f3ece4; }
+.pub-main { flex: 1; min-width: 210px; }
+.pub-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .92rem; }
+.pub-name svg.cup { width: 16px; height: 16px; fill: #e0ac4c; stroke: #3B2314; stroke-width: 1.4; flex-shrink: 0; }
+.badge-closed {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+  background: #9e4747; color: #fff; font-size: .68rem; font-weight: 700; text-transform: uppercase;
+}
+.pub-meta { font-size: .78rem; color: #5b4633; margin-top: 2px; line-height: 1.35; }
+.pub-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn-gmaps {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 11px; border-radius: 8px;
+  background: #1c1712; color: #f7d27c; font-weight: 700; font-size: .78rem;
+}
+.btn-gmaps.secondary { background: #e0ac4c; color: #111; }
+
+.empty-note { text-align: left; font-size: .84rem; color: #d8ccb8; padding: 6px 2px; }
+
+footer { text-align: center; padding: 14px; font-size: .74rem; background: rgba(0,0,0,.88); margin-top: 10px; }
+footer a, #cookie a { color: #e0ac4c; }
+
+/* BOTTOM BAR */
+nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+  display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
+  background: #080705; border-top: 1px solid rgba(224,172,76,.45); padding: 4px 2px calc(5px + env(safe-area-inset-bottom));
+}
+nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; font-size: .62rem; font-weight: 700; color: #e6dccb; text-align: center; line-height: 1.05; }
+nav a svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+nav a img.nav-school-logo { height: 24px; width: auto; display: block; border-radius: 4px; }
+nav a[aria-current] { color: #e0ac4c; }
+nav a.nav-add { position: relative; margin-top: -22px; color: #f7d27c; padding-top: 0; }
+nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; background: #e0ac4c; color: #111; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,.8), 0 0 0 3px #080705; margin-bottom: 2px; }
+
+#cookie { position: fixed; left: 8px; right: 8px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 20; max-width: 520px; margin: 0 auto; background: #181818; border: 1px solid #e0ac4c; border-radius: 14px; padding: 14px; text-align: center; font-size: .85rem; }
+#cookie button { font: 700 1rem 'Quicksand', sans-serif; min-height: 44px; padding: 8px 22px; margin: 0 4px; border-radius: 10px; border: 1px solid #e0ac4c; background: transparent; color: #f7d27c; cursor: pointer; }
+#cookie button[data-scelta="si"] { background: #e0ac4c; color: #111; }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="profilo.html" aria-label="Profilo"><svg class="ui" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profilo</span></a>
+  <a href="beer-friends.html" aria-label="Beer Friends"><svg class="ui" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.5.4 4.5 2 4.5 4.8"/></svg><span>Beer Friends</span></a>
+  <a href="index.html" class="logo-center" aria-label="Home IBS Le Mie Birre"><img src="LogoMyBeersCollection.webp" alt="Home IBS Le Mie Birre"></a>
+  <a href="quiz.html" class="quiz-link is-active" aria-label="Nuovo Quiz"><svg class="ui" viewBox="0 0 24 24"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7"/><path d="M9.5 9.5a2.5 2.5 0 014.8.8c0 1.7-2.3 2.2-2.3 3.7"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></svg><span>Nuovo quiz</span></a>
+  <a href="classifiche.html" aria-label="Classifiche"><svg class="ui" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 21h8M9 18h6"/></svg><span>Classifiche</span></a>
+</header>
+
+<main>
+  <section class="box">
+    <h1 id="titolo">PUB E BIRRIFICI</h1>
+
+    <div class="toolbar">
+      <button type="button" class="gps-btn" id="btnGps">
+        <svg class="ui" style="width:16px;height:16px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        <span>Dove sono (GPS)</span>
+      </button>
+      <span class="gps-status" id="statoGps">Tocca per verificare la tua posizione mentre cammini</span>
+    </div>
+
+    <!-- 1. CARTE-PAESE CON SAGOME E CALICE CITTA' -->
+    <div class="maps-grid" id="grigliaMappe"></div>
+
+    <!-- 2. FILTRI -->
+    <div class="filter-row">
+      <input id="ricercaPub" type="search" placeholder="Cerca città o pub..." autocomplete="off">
+      <select id="selectPaese" aria-label="Filtra per nazione">
+        <option value="">Tutte le nazioni</option>
+      </select>
+    </div>
+
+    <!-- 3. ELENCO CITTA' (CALICE) E PUB (COPPA) -->
+    <div id="elencoPub"></div>
+  </section>
+</main>
+
+<footer>2026 IBS ITALIAN BEER SCHOOL – P.IVA: IT07436420488 | <a href="privacy.html">Privacy</a> | <a href="#" id="apriCookie">Cookie</a></footer>
+
+<nav aria-label="Menu principale">
+  <a href="https://italianbeerschool.it" target="_blank" rel="noopener">
+    <img class="nav-school-logo" src="logonew.png" alt="IBS Italian Beer School">
+    <span>Home Scuola</span>
+  </a>
+  <a href="le-mie-birre.html"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span>Le mie birre</span></a>
+  <a href="aggiungi-stile.html" class="nav-add" aria-label="Aggiungi birra"><span class="plus-circle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>+ Aggiungi birra</span></a>
+  <a href="stili.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg><span>Stili, Paesi</span></a>
+  <a href="mappa.html" aria-current="page"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Pub</span></a>
+</nav>
+
+<div id="cookie" hidden>
+  <p>Usiamo Google Analytics solo se accetti. <a href="privacy.html">Privacy</a></p>
+  <button type="button" data-scelta="no">Rifiuta</button>
+  <button type="button" data-scelta="si">Accetta</button>
+</div>
+
+<script>
+const CARTELLA_MAPPE = 'Immagini-Paesi/';
+
+const PAESI_PUB = {
+  'Irlanda': {
+    'Dublino': [
+      { nome: 'The Black Sheep', indirizzo: '61 Capel St, Rotunda, Dublin', orari: 'Lun–Gio/Dom 12:00–23:30 · Ven–Sab 12:00–01:00', chiuso: false },
+      { nome: 'Rascals Brewing Company', indirizzo: 'Goldenbridge Estate, Tyrconnell Rd, Inchicore, Dublin, D08 HF68', orari: 'Lun–Mer 16:00–23:00 · Gio 16:00–23:30 · Ven 16:00–00:00 · Sab 13:00–00:00 · Dom 13:00–23:00', chiuso: false },
+      { nome: 'Fidelity Bar & Studio', indirizzo: '79 Queen St, Smithfield, Dublin 7, D07 DW3R', orari: 'Lun–Mer 16:00–00:00 · Gio 13:00–00:00 · Ven–Sab 13:00–01:00 · Dom 13:00–23:30', chiuso: false },
+      { nome: 'Porterhouse Temple Bar', indirizzo: '16-18 Parliament St, Temple Bar, Dublin 2, D02 VR94', orari: 'Lun–Mer 11:30–01:00 · Gio 11:30–01:30 · Ven–Sab 10:30–03:00 · Dom 11:00–01:00', chiuso: false },
+      { nome: 'Priory Market', indirizzo: 'Main Rd, Tallaght, Dublin, D24 YYK4', orari: 'Lun–Dom 08:00–23:00', chiuso: false },
+      { nome: 'Teach Tabhairne Ag Teacht (ex Against the Grain)', indirizzo: 'Wexford St, Dublin', orari: 'Chiuso in modo definitivo', chiuso: true }
+    ]
+  },
+  'Italia': {},
+  'Belgio': {},
+  'Germania': {},
+  'Inghilterra': {},
+  'Scozia': {},
+  'Repubblica Ceca': {},
+  'Francia': {},
+  'Finlandia': {},
+  'Polonia': {},
+  'Stati Uniti': {}
+};
+
+const $ = id => document.getElementById(id);
+const codice = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const CALICE_SVG = '<svg viewBox="0 0 24 24"><path d="M6.5 3.5h11c.5 4.2-.6 8.6-5.5 9.6-4.9-1-6-5.4-5.5-9.6zM12 13.1V19.5M8.2 20h7.6"/></svg>';
+const COPPA_SVG = '<svg class="cup" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 21h8M9 18h6"/></svg>';
+
+const paesiNomi = Object.keys(PAESI_PUB).sort((a, b) => a.localeCompare(b, 'it'));
+$('selectPaese').innerHTML += paesiNomi.map(p => `<option value="${codice(p)}">${p}</option>`).join('');
+
+function mapsSearchUrl(pub) {
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${pub.nome} ${pub.indirizzo}`);
+}
+function mapsDirUrl(pub) {
+  return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(`${pub.nome}, ${pub.indirizzo}`) + '&travelmode=walking';
+}
+
+let cityFilter = '';
+
+$('ricercaPub').oninput = disegna;
+$('selectPaese').onchange = () => { cityFilter = ''; disegna(); };
+
+$('grigliaMappe').onclick = e => {
+  const tag = e.target.closest('.city-tag');
+  if (tag) {
+    e.stopPropagation();
+    $('selectPaese').value = tag.dataset.paese;
+    cityFilter = tag.dataset.citta;
+    disegna();
+    const el = $('citta-' + codice(tag.dataset.citta));
+    if (el) { el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    return;
+  }
+  const card = e.target.closest('.country-card');
+  if (!card) return;
+  const slug = card.dataset.paese;
+  cityFilter = '';
+  $('selectPaese').value = $('selectPaese').value === slug ? '' : slug;
+  disegna();
+};
+
+function disegna() {
+  const q = $('ricercaPub').value.trim().toLowerCase();
+  const sel = $('selectPaese').value;
+
+  // 1. Griglia nazioni con sagoma e calice città
+  $('grigliaMappe').innerHTML = paesiNomi.map(paese => {
+    const slug = codice(paese);
+    const cittaObj = PAESI_PUB[paese] || {};
+    const cittaNomi = Object.keys(cittaObj);
+    const totPub = cittaNomi.reduce((sum, c) => sum + (cittaObj[c] || []).filter(p => !p.chiuso).length, 0);
+    const isSelected = sel === slug;
+
+    const cityTags = cittaNomi.map(c => {
+      const n = (cittaObj[c] || []).filter(p => !p.chiuso).length;
+      return `<button type="button" class="city-tag" data-paese="${slug}" data-citta="${c}">${CALICE_SVG}<span>${c} (${n})</span></button>`;
+    }).join('');
+
+    return `<article class="country-card ${totPub > 0 ? 'has-pubs' : ''} ${isSelected ? 'selected' : ''}" data-paese="${slug}">
+      <div class="country-head">
+        <span class="country-name">${paese}</span>
+        <span class="country-count">${totPub} pub</span>
+      </div>
+      <div class="map-frame">
+        <img class="sil" src="${CARTELLA_MAPPE}${slug}.webp" alt="${paese}" onerror="this.style.display='none';this.nextElementSibling.hidden=false;">
+        <span class="map-fallback" hidden>${paese}</span>
+        <div class="city-tags">${cityTags}</div>
+      </div>
+    </article>`;
+  }).join('');
+
+  // 2. Elenco città (calice) e pub (coppa)
+  const blocks = [];
+  paesiNomi.forEach(paese => {
+    const slug = codice(paese);
+    if (sel && slug !== sel) return;
+    const cittaObj = PAESI_PUB[paese] || {};
+    Object.keys(cittaObj).forEach(citta => {
+      if (cityFilter && citta !== cityFilter) return;
+      const pubs = (cittaObj[citta] || []).filter(p => {
+        if (!q) return true;
+        return citta.toLowerCase().includes(q) || paese.toLowerCase().includes(q) || p.nome.toLowerCase().includes(q) || p.indirizzo.toLowerCase().includes(q);
+      });
+      if (!pubs.length && (q || cityFilter)) return;
+
+      const attivi = pubs.filter(p => !p.chiuso).length;
+      const cards = pubs.map(p => `
+        <div class="pub-card ${p.chiuso ? 'closed' : ''}">
+          <div class="pub-main">
+            <div class="pub-name">${COPPA_SVG}<span>${p.nome}</span>${p.chiuso ? '<span class="badge-closed">Chiuso</span>' : ''}</div>
+            <div class="pub-meta">${p.indirizzo}<br>${p.orari}</div>
+          </div>
+          <div class="pub-actions">
+            <a class="btn-gmaps" href="${mapsSearchUrl(p)}" target="_blank" rel="noopener">Google Maps</a>
+            ${p.chiuso ? '' : `<a class="btn-gmaps secondary" href="${mapsDirUrl(p)}" target="_blank" rel="noopener">A piedi</a>`}
+          </div>
+        </div>
+      `).join('');
+
+      blocks.push(`<details id="citta-${codice(citta)}" open>
+        <summary>
+          <div class="sum-top">
+            <span class="sum-title">${CALICE_SVG}<span>${citta} (${paese})</span></span>
+            <span class="sum-meta">${attivi} pub attivi</span>
+          </div>
+        </summary>
+        ${cards || '<div class="empty-note">Nessun pub ancora inserito per questa città.</div>'}
+      </details>`);
+    });
+  });
+
+  $('elencoPub').innerHTML = blocks.join('') || '<div class="empty-note">Nessun risultato per questo filtro.</div>';
+}
+
+$('btnGps').onclick = () => {
+  if (!navigator.geolocation) {
+    $('statoGps').textContent = 'GPS non supportato su questo dispositivo.';
+    return;
+  }
+  $('statoGps').textContent = 'Rilevamento posizione...';
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const lat = pos.coords.latitude.toFixed(4);
+      const lng = pos.coords.longitude.toFixed(4);
+      $('statoGps').innerHTML = `Sei qui: ${lat}, ${lng} · <a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank" rel="noopener" style="color:#f7d27c;text-decoration:underline">Apri posizione</a>`;
+    },
+    () => {
+      $('statoGps').textContent = 'Posizione non disponibile: controlla i permessi del browser.';
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+};
+
+disegna();
+
+(function () {
+  const GA = 'G-1Z1LYHFBGN', banner = $('cookie');
+  function avvia() {
+    window['ga-disable-' + GA] = false;
+    if (window.gtag) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date()); gtag('config', GA);
+    const s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA;
+    document.head.appendChild(s);
+  }
+  let scelta = null;
+  try { scelta = localStorage.getItem('ibs_analytics'); } catch (e) {}
+  if (scelta === 'si') avvia(); else if (scelta !== 'no') banner.hidden = false;
+  banner.querySelectorAll('button').forEach(b => b.onclick = () => {
+    try { localStorage.setItem('ibs_analytics', b.dataset.scelta); } catch (e) {}
+    banner.hidden = true;
+    if (b.dataset.scelta === 'si') avvia(); else window['ga-disable-' + GA] = true;
+  });
+  $('apriCookie').onclick = e => { e.preventDefault(); banner.hidden = false; };
+})();
+</script>
+</body>
+</html>
