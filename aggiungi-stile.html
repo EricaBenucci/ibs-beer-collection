@@ -34,16 +34,7 @@ header .logo-center img { height: 64px; width: auto; display: block; clip-path: 
 /* MAIN */
 main { max-width: 560px; margin: 0 auto; padding: 10px; }
 .box { background: rgba(15,13,11,.93); border: 1px solid rgba(224,172,76,.45); border-radius: 16px; padding: 14px; text-align: center; }
-.page-kicker {
-  margin: 0 0 2px;
-  font-size: .78rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #f7d27c;
-}
-h1 { margin: 2px 0 4px; font-size: 2rem; line-height: 1.08; letter-spacing: .5px; text-transform: uppercase; color: #e0ac4c; }
-.sub { margin: 0 0 10px; font-size: .82rem; color: #dfd4c2; }
+h1 { margin: 2px 0 10px; font-size: 2rem; line-height: 1.08; letter-spacing: .5px; text-transform: uppercase; color: #e0ac4c; }
 .dati { font-size: .84rem; line-height: 1.65; color: #efe6d6; margin-bottom: 8px; }
 .hop { width: 18px; height: 18px; color: #8d8478; vertical-align: middle; }
 .hop.on { color: #6fb548; fill: #3E7B46; }
@@ -114,7 +105,6 @@ input::placeholder, textarea::placeholder { color: #b9aa94; opacity: 1; }
 }
 .glass-preview img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
 .glass-preview span { font-size: .66rem; font-weight: 700; color: #3B2314; text-align: center; padding: 4px; }
-.glass-photo-hint { font-size: .78rem; color: #dfd4c2; }
 .glass-guide-link {
   display: inline-flex; align-items: center; justify-content: center;
   width: fit-content; min-height: 36px; padding: 6px 12px; border-radius: 9px;
@@ -162,20 +152,14 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
 <main>
   <section class="box">
-    <p class="page-kicker">IBS Le Mie Birre</p>
     <h1 id="nome">+ Aggiungi birra</h1>
-    <p class="sub">Taccuino personale di degustazione</p>
     <div class="dati" id="scheda" hidden></div>
     <div class="total" id="totale" aria-live="polite" hidden></div>
 
     <form id="modulo">
       <div class="field">
-        <div class="row-inline">
-          <input id="stileRicerca" list="stiliSuggeriti" placeholder="Stile" autocomplete="off">
-          <select id="stileSelect" required aria-label="Stile">
-            <option value="">Stile</option>
-          </select>
-        </div>
+        <input id="stileRicerca" list="stiliSuggeriti" placeholder="Stile" autocomplete="off" required>
+        <select id="stileSelect" aria-hidden="true" tabindex="-1" style="display:none"></select>
         <datalist id="stiliSuggeriti"></datalist>
       </div>
 
@@ -197,11 +181,10 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
       <div class="glass-box">
         <label class="file-pill" for="fotoBicchiere">
-          <span>Foto del calice</span>
+          <span>Foto del bicchiere (va nella tua galleria)</span>
           <span class="file-cta" id="fotoBicchiereLabel">Carica foto bicchiere</span>
         </label>
         <input type="file" id="fotoBicchiere" accept="image/*" style="display:none">
-        <div class="glass-photo-hint">La foto va nella tua galleria dei bicchieri</div>
         <a class="glass-guide-link" href="bicchieri.html">Guida alla forma del bicchiere</a>
 
         <div class="glass-row">
@@ -430,19 +413,15 @@ function aggiornaStileUI() {
   disegnaAssaggi();
 }
 
-$('stileSelect').onchange = e => {
-  stileCorrente = DATI.find(d => codice(d[0]) === e.target.value) || null;
-  aggiornaStileUI();
-};
-
 $('stileRicerca').oninput = e => {
-  const q = e.target.value.trim().toLowerCase();
+  const raw = e.target.value.trim();
+  const q = raw.toLowerCase();
   if (!q) {
     stileCorrente = null;
     aggiornaStileUI();
     return;
   }
-  const match = DATI.find(d => d[0].toLowerCase().includes(q));
+  const match = DATI.find(d => d[0].toLowerCase() === q) || DATI.find(d => d[0].toLowerCase().includes(q));
   if (match) {
     stileCorrente = match;
     $('stileSelect').value = codice(match[0]);
@@ -451,6 +430,12 @@ $('stileRicerca').oninput = e => {
     $('scheda').innerHTML = `Alcol: ${match[1]}% • Colore: ${match[2]}<br>Amaro: ` +
       [1,2,3,4,5].map(n => HOP.replace('ON', n <= match[3] ? 'on' : '')).join('') +
       ` (${match[4]} IBU)`;
+    disegnaAssaggi();
+  } else {
+    stileCorrente = [raw, '—', '—', 0, '—'];
+    $('stileSelect').value = codice(raw);
+    $('nome').textContent = raw;
+    $('scheda').hidden = true;
     disegnaAssaggi();
   }
 };
@@ -545,7 +530,9 @@ async function aggiornaBicchiere(fileKey, fotoAssaggio, fotoDedicataFile) {
 
 $('modulo').onsubmit = async e => {
   e.preventDefault();
-  if (!stileCorrente) return alert('Seleziona uno stile.');
+  const stileTesto = $('stileRicerca').value.trim();
+  if (!stileTesto) return alert('Inserisci o seleziona uno stile.');
+  if (!stileCorrente) stileCorrente = [stileTesto, '—', '—', 0, '—'];
   const k = codice(stileCorrente[0]);
   const listaAttuale = tutti[k] || [];
   if (listaAttuale.length >= MAX) return alert('Hai raggiunto il limite iniziale di 20 assaggi per questo stile.');
