@@ -58,14 +58,37 @@ h1 { margin: 2px 0 12px; font-size: 1.38rem; color: #e0ac4c; letter-spacing: .4p
   display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 7px;
   border-radius: 12px; border: 1px solid rgba(224,172,76,.65);
   background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.85)), #1c1712;
+  background-size: cover; background-position: center;
   color: #f7d27c; font-weight: 700; cursor: pointer; text-align: center;
+  text-shadow: 0 2px 6px rgba(0,0,0,.95);
   transition: border-color .15s, transform .15s;
 }
-.tile:hover, .tile.active { border-color: #ffd43b; background: linear-gradient(rgba(224,172,76,.22), rgba(0,0,0,.88)), #241d15; }
+.grid-bottom .tile.tile-stili {
+  background-image: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.86)), url('immagini-sito/immaginestili.webp');
+}
+.grid-bottom .tile.tile-paesi {
+  background-image: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.86)), url('immagini-sito/stilipaesibicchieri.webp');
+}
+.grid-bottom .tile.tile-bicchieri {
+  background-image: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.86)), url('immagini-sito/immaginebicchieri.webp');
+}
+.tile:hover, .tile.active { border-color: #ffd43b; }
+.grid-top .tile:hover, .grid-top .tile.active {
+  background: linear-gradient(rgba(224,172,76,.22), rgba(0,0,0,.88)), #241d15;
+}
+.grid-bottom .tile.tile-stili:hover {
+  background-image: linear-gradient(rgba(224,172,76,.18), rgba(0,0,0,.88)), url('immagini-sito/immaginestili.webp');
+}
+.grid-bottom .tile.tile-paesi:hover {
+  background-image: linear-gradient(rgba(224,172,76,.18), rgba(0,0,0,.88)), url('immagini-sito/stilipaesibicchieri.webp');
+}
+.grid-bottom .tile.tile-bicchieri:hover {
+  background-image: linear-gradient(rgba(224,172,76,.18), rgba(0,0,0,.88)), url('immagini-sito/immaginebicchieri.webp');
+}
 .tile:active { transform: scale(.98); }
 .grid-top .tile { min-height: 104px; padding: 10px; font-size: .92rem; }
-.grid-bottom .tile { min-height: 82px; padding: 8px 6px; font-size: .78rem; }
-.tile svg { width: 26px; height: 26px; color: #f7d27c; }
+.grid-bottom .tile { min-height: 88px; padding: 8px 6px; font-size: .78rem; }
+.tile svg { width: 26px; height: 26px; color: #f7d27c; filter: drop-shadow(0 2px 4px rgba(0,0,0,.95)); }
 .grid-bottom .tile svg { width: 22px; height: 22px; }
 
 /* ELENCO / SEZIONE ATTIVA */
@@ -207,15 +230,15 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
     </div>
 
     <div class="grid-bottom">
-      <a class="tile" href="stili.html">
+      <a class="tile tile-stili" href="stili.html">
         <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
         <span>STILI</span>
       </a>
-      <a class="tile" href="paesi.html">
+      <a class="tile tile-paesi" href="paesi.html">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>
         <span>PAESI</span>
       </a>
-      <a class="tile" href="bicchieri.html">
+      <a class="tile tile-bicchieri" href="bicchieri.html">
         <svg viewBox="0 0 24 24"><path d="M7 3h10c1 5 0 10-5 10S6 8 7 3zM12 13v7M8 21h8"/></svg>
         <span>BICCHIERI</span>
       </a>
