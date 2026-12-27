@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Nuovo Quiz - IBS Le Mie Birre</title>
+<title>Quiz - IBS Le Mie Birre</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -56,61 +56,33 @@ h1 { margin: 2px 0 6px; font-size: 1.35rem; color: #e0ac4c; text-transform: uppe
 }
 .score-pill strong { color: #e0ac4c; }
 
-/* DOMANDE */
-.q-card {
-  text-align: left;
-  border: 1px solid rgba(224,172,76,.45);
-  border-radius: 14px;
+/* SCHEDE QUIZ */
+.quiz-grid { display: grid; gap: 12px; text-align: left; }
+.quiz-card {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 16px; border-radius: 14px;
+  border: 1px solid rgba(224,172,76,.55);
   background: #1c1712;
-  padding: 14px;
-  margin-bottom: 12px;
+  transition: transform .12s, border-color .15s, background .15s;
 }
-.q-num { font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #e0ac4c; margin-bottom: 4px; }
-.q-text { margin: 0 0 12px; font-size: .96rem; font-weight: 700; line-height: 1.45; color: #fff; }
-.tf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.tf-btn {
-  min-height: 44px; border-radius: 10px;
-  border: 1px solid rgba(224,172,76,.65);
-  background: #120f0c; color: #f7d27c;
-  font: 700 .95rem 'Quicksand', sans-serif; cursor: pointer;
-  transition: background .15s, color .15s, border-color .15s;
+.quiz-card:hover { border-color: #f7d27c; background: rgba(224,172,76,.1); transform: translateY(-1px); }
+.quiz-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.quiz-tag {
+  font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+  color: #111; background: #e0ac4c; padding: 3px 9px; border-radius: 999px;
 }
-.tf-btn:disabled { cursor: default; opacity: .98; }
-.tf-btn.picked { background: #e0ac4c; color: #111; border-color: #fff2be; }
-.tf-btn.is-right { background: #266b3c; color: #fff; border-color: #8ef0ac; box-shadow: 0 0 0 2px rgba(142,240,172,.25); }
-.tf-btn.is-wrong { background: #8c2626; color: #fff; border-color: #ff9c9c; box-shadow: 0 0 0 2px rgba(255,156,156,.25); }
-
-/* RISPOSTE RIVELATE */
-.reveal-box {
-  margin-top: 14px;
-  text-align: left;
-  border: 1px solid #e0ac4c;
-  border-radius: 14px;
-  background: rgba(24,20,16,.96);
-  padding: 14px;
-}
-.reveal-summary {
-  margin: 0 0 12px;
-  font-size: 1rem; font-weight: 700; color: #f7d27c; text-align: center;
-}
-.ans-item {
-  border-top: 1px solid rgba(224,172,76,.28);
-  padding: 10px 0;
-  font-size: .88rem; line-height: 1.48; color: #efe6d6;
-}
-.ans-item:first-of-type { border-top: 0; padding-top: 0; }
-.ans-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; margin-bottom: 4px; }
-.tag-ok { color: #8ef0ac; }
-.tag-ko { color: #ff9c9c; }
-
-.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
-a.action-btn {
+.quiz-status { font-size: .78rem; font-weight: 700; color: #dfd4c2; }
+.quiz-status.done { color: #8ef0ac; }
+.quiz-title { margin: 0; font-size: 1.12rem; color: #f7d27c; }
+.quiz-desc { margin: 0; font-size: .88rem; line-height: 1.45; color: #efe6d6; }
+.quiz-cta {
+  margin-top: 4px;
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 42px; padding: 8px 16px; border-radius: 10px;
-  border: 1px solid #e0ac4c; background: transparent; color: #f7d27c;
-  font: 700 .88rem 'Quicksand', sans-serif; cursor: pointer;
+  min-height: 42px; padding: 8px 14px; border-radius: 10px;
+  border: 1px solid #e0ac4c; color: #f7d27c; font-weight: 700; font-size: .9rem;
+  align-self: flex-start;
 }
-a.action-btn.primary { background: #e0ac4c; color: #111; }
+.quiz-card.primary-card .quiz-cta { background: #e0ac4c; color: #111; }
 
 footer { text-align: center; padding: 14px; font-size: .74rem; background: rgba(0,0,0,.88); margin-top: 10px; }
 footer a, #cookie a { color: #e0ac4c; }
@@ -145,24 +117,35 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
 <main>
   <section class="box">
-    <h1>Nuovo Quiz</h1>
+    <h1>Quiz</h1>
     <p class="lead">Partecipa ai quiz per vincere punti e salire nella classifica!</p>
 
     <div class="score-bar">
-      <div class="score-pill">Punti quiz profilo: <strong id="puntiProfilo">0</strong></div>
-      <div class="score-pill">Premio quiz: <strong>+5 punti</strong> (3 su 3 corrette)</div>
+      <div class="score-pill">Punti quiz profilo: <strong id="puntiQuiz">0</strong></div>
+      <div class="score-pill">Scegli una sfida</div>
     </div>
 
-    <div id="domande"></div>
+    <div class="quiz-grid">
+      <a class="quiz-card primary-card" href="quiz-settimanale.html">
+        <div class="quiz-top">
+          <span class="quiz-tag">Settimanale</span>
+          <span class="quiz-status" id="statoSettimanale">Da completare</span>
+        </div>
+        <h2 class="quiz-title">Quiz Settimanale</h2>
+        <p class="quiz-desc">3 domande Vero/Falso su stili e acqua di birrificazione con spiegazioni sbloccate a fine turno.</p>
+        <span class="quiz-cta">Apri Quiz Settimanale</span>
+      </a>
 
-    <section class="reveal-box" id="risposteBox" hidden>
-      <p class="reveal-summary" id="riepilogoQuiz"></p>
-      <div id="dettaglioRisposte"></div>
-      <div class="actions">
-        <a class="action-btn primary" href="profilo.html">Vedi profilo</a>
-        <a class="action-btn" href="classifiche.html">Classifiche</a>
-      </div>
-    </section>
+      <a class="quiz-card" href="quiz-del-mese.html">
+        <div class="quiz-top">
+          <span class="quiz-tag">Del mese</span>
+          <span class="quiz-status" id="statoMese">Da completare</span>
+        </div>
+        <h2 class="quiz-title">Quiz del Mese</h2>
+        <p class="quiz-desc">La sfida mensile dedicata alla cultura brassicola IBS per guadagnare punti extra.</p>
+        <span class="quiz-cta">Apri Quiz del Mese</span>
+      </a>
+    </div>
   </section>
 </main>
 
@@ -186,41 +169,11 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 </div>
 
 <script>
-const QUIZ_ID = 'quiz_set_1';
-const PREMIO_QUIZ = 5;
-
-const DOMANDE = [
-  {
-    id: 'q1',
-    testo: 'Le IPA americane sono come quelle inglesi ma più alcoliche. Vero o falso?',
-    corretta: false,
-    etichetta: 'FALSO',
-    spiegazione: 'È falso: le due versioni hanno gradazioni simili. Cambia il carattere: le IPA americane, fatte con luppoli statunitensi, hanno note agrumate, resinose, di pino e di frutta tropicale; quelle inglesi sono più erbacee, terrose e floreali, con un malto più presente.'
-  },
-  {
-    id: 'q2',
-    testo: 'Per essere particolarmente dissetanti in estate, le Blanche belghe puntano su amaro e profumi di luppolo molto presenti e rinfrescanti: vero o falso?',
-    corretta: false,
-    etichetta: 'FALSO',
-    spiegazione: 'È falso: la freschezza delle Blanche non arriva da un amaro intenso o da luppoli invadenti, ma da un corpo medio leggero, dalla carbonazione vivace e dalle note agrumate e speziate; il luppolo resta piuttosto discreto.'
-  },
-  {
-    id: 'q3',
-    testo: "Nell'acqua di birrificazione, un maggior tenore di solfati tende a valorizzare l'amaro del luppolo: vero o falso?",
-    corretta: true,
-    etichetta: 'VERO',
-    spiegazione: 'È vero: i solfati accentuano la sensazione di amaro secco e pulito, mentre i cloruri tendono ad arrotondare il sorso e a valorizzare la morbidezza e la pienezza del malto.'
-  }
-];
-
 const $ = id => document.getElementById(id);
-let risposte = {};
-let statoQuiz = { completato: false, puntiAssegnati: 0 };
 
 function leggiPuntiQuiz() {
   try {
-    const raw = localStorage.getItem('ibs_quiz_punti');
-    const n = Number(raw);
+    const n = Number(localStorage.getItem('ibs_quiz_punti'));
     if (Number.isFinite(n) && n >= 0) return n;
   } catch (e) {}
   try {
@@ -229,121 +182,30 @@ function leggiPuntiQuiz() {
   } catch (e) { return 0; }
 }
 
-function salvaPuntiQuiz(tot) {
-  const sicuro = Math.max(0, Math.round(tot));
-  try { localStorage.setItem('ibs_quiz_punti', String(sicuro)); } catch (e) {}
+function leggiStatoQuiz(chiave) {
   try {
-    const prof = JSON.parse(localStorage.getItem('ibs_profilo')) || {};
-    prof.puntiQuiz = sicuro;
-    localStorage.setItem('ibs_profilo', JSON.stringify(prof));
-  } catch (e) {}
+    const s = JSON.parse(localStorage.getItem('ibs_quiz_' + chiave));
+    return Boolean(s && s.completato);
+  } catch (e) { return false; }
 }
 
-function caricaStato() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('ibs_quiz_' + QUIZ_ID));
-    if (saved && saved.risposte) {
-      risposte = saved.risposte;
-      statoQuiz = {
-        completato: Boolean(saved.completato),
-        puntiAssegnati: Number(saved.puntiAssegnati) || 0
-      };
-    }
-  } catch (e) {}
+function aggiornaStati() {
+  $('puntiQuiz').textContent = leggiPuntiQuiz();
+
+  const settDone = leggiStatoQuiz('quiz_set_1') || leggiStatoQuiz('settimanale');
+  const meseDone = leggiStatoQuiz('quiz_mese_1') || leggiStatoQuiz('mensile');
+
+  const elSett = $('statoSettimanale');
+  elSett.textContent = settDone ? 'Completato' : 'Da completare';
+  elSett.classList.toggle('done', settDone);
+
+  const elMese = $('statoMese');
+  elMese.textContent = meseDone ? 'Completato' : 'Da completare';
+  elMese.classList.toggle('done', meseDone);
 }
 
-function salvaStato() {
-  try {
-    localStorage.setItem('ibs_quiz_' + QUIZ_ID, JSON.stringify({
-      risposte,
-      completato: statoQuiz.completato,
-      puntiAssegnati: statoQuiz.puntiAssegnati
-    }));
-  } catch (e) {}
-}
-
-function render() {
-  $('puntiProfilo').textContent = leggiPuntiQuiz();
-
-  $('domande').innerHTML = DOMANDE.map((d, idx) => {
-    const scelta = risposte[d.id];
-    const clsVero = ['tf-btn'];
-    const clsFalso = ['tf-btn'];
-
-    if (!statoQuiz.completato) {
-      if (scelta === true) clsVero.push('picked');
-      if (scelta === false) clsFalso.push('picked');
-    } else {
-      if (d.corretta === true) {
-        clsVero.push('is-right');
-        if (scelta === false) clsFalso.push('is-wrong');
-      } else {
-        clsFalso.push('is-right');
-        if (scelta === true) clsVero.push('is-wrong');
-      }
-    }
-
-    const dis = statoQuiz.completato ? 'disabled' : '';
-
-    return `<article class="q-card">
-      <div class="q-num">Domanda ${idx + 1} di ${DOMANDE.length}</div>
-      <p class="q-text">${d.testo}</p>
-      <div class="tf-row">
-        <button type="button" class="${clsVero.join(' ')}" data-qid="${d.id}" data-val="true" ${dis}>VERO</button>
-        <button type="button" class="${clsFalso.join(' ')}" data-qid="${d.id}" data-val="false" ${dis}>FALSO</button>
-      </div>
-    </article>`;
-  }).join('');
-
-  const tutteRisposte = DOMANDE.every(d => typeof risposte[d.id] === 'boolean');
-  if (tutteRisposte && !statoQuiz.completato) {
-    const corrette = DOMANDE.filter(d => risposte[d.id] === d.corretta).length;
-    const guadagnati = corrette === DOMANDE.length ? PREMIO_QUIZ : 0;
-
-    statoQuiz.completato = true;
-    statoQuiz.puntiAssegnati = guadagnati;
-    if (guadagnati > 0) {
-      salvaPuntiQuiz(leggiPuntiQuiz() + guadagnati);
-    }
-    salvaStato();
-    $('puntiProfilo').textContent = leggiPuntiQuiz();
-  }
-
-  if (statoQuiz.completato) {
-    const corrette = DOMANDE.filter(d => risposte[d.id] === d.corretta).length;
-    const msgExtra = statoQuiz.puntiAssegnati > 0
-      ? `Hai vinto +${statoQuiz.puntiAssegnati} punti nel profilo!`
-      : 'Quiz completato (servivano 3/3 corrette per i +5 punti).';
-    $('riepilogoQuiz').textContent = `${corrette}/${DOMANDE.length} corrette · ${msgExtra}`;
-
-    $('dettaglioRisposte').innerHTML = DOMANDE.map((d, idx) => {
-      const ok = risposte[d.id] === d.corretta;
-      return `<div class="ans-item">
-        <div class="ans-head">
-          <span>${idx + 1} · ${d.etichetta}</span>
-          <span class="${ok ? 'tag-ok' : 'tag-ko'}">${ok ? 'Corretta' : 'Errata'}</span>
-        </div>
-        <div>${d.spiegazione}</div>
-      </div>`;
-    }).join('');
-    $('risposteBox').hidden = false;
-  } else {
-    $('risposteBox').hidden = true;
-  }
-}
-
-$('domande').onclick = e => {
-  const btn = e.target.closest('.tf-btn');
-  if (!btn || statoQuiz.completato) return;
-  const qid = btn.dataset.qid;
-  const val = btn.dataset.val === 'true';
-  risposte[qid] = val;
-  salvaStato();
-  render();
-};
-
-caricaStato();
-render();
+addEventListener('pageshow', aggiornaStati);
+aggiornaStati();
 
 (function () {
   const GA = 'G-1Z1LYHFBGN', banner = $('cookie');
