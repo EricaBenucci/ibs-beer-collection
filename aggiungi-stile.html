@@ -36,7 +36,7 @@ main { max-width: 560px; margin: 0 auto; padding: 10px; }
 .box { background: rgba(15,13,11,.93); border: 1px solid rgba(224,172,76,.45); border-radius: 16px; padding: 14px; text-align: center; }
 h1 { margin: 4px 0 2px; font-size: 1.45rem; color: #e0ac4c; }
 .sub { margin: 0 0 10px; font-size: .8rem; color: #dfd4c2; }
-.dati { font-size: .82rem; line-height: 1.6; color: #efe6d6; margin-bottom: 8px; }
+.dati { font-size: .84rem; line-height: 1.65; color: #efe6d6; margin-bottom: 8px; }
 .hop { width: 18px; height: 18px; color: #8d8478; vertical-align: middle; }
 .hop.on { color: #6fb548; fill: #3E7B46; }
 .total { border: 1px solid #e0ac4c; border-radius: 10px; padding: 9px; background: rgba(224,172,76,.14); font-weight: 700; font-size: .88rem; margin: 10px 0 14px; }
@@ -52,46 +52,52 @@ input, select, textarea {
 }
 .row-inline { display: flex; gap: 8px; align-items: center; }
 .row-inline > * { flex: 1; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-.chip {
-  min-height: 32px; padding: 4px 10px; border-radius: 999px;
-  border: 1px solid rgba(224,172,76,.55); background: rgba(224,172,76,.08);
-  color: #f3e6cb; font: 700 .76rem 'Quicksand', sans-serif; cursor: pointer;
-}
-.chip.active, .chip:hover { background: #e0ac4c; color: #111; border-color: #e0ac4c; }
 
-.opt-bar { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
-.fav-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 44px; padding: 8px 14px; border-radius: 10px;
-  border: 1px solid rgba(224,172,76,.65); background: #1c1712; color: #e8dcc8;
-  font: 700 .88rem 'Quicksand', sans-serif; cursor: pointer;
+/* VOTO + PREFERITA AFFIANCATI */
+.voto-fav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
 }
-.fav-btn.on { border-color: #ffd43b; background: rgba(255,212,59,.14); color: #ffd43b; }
+.voto { display: flex; align-items: center; gap: 4px; }
+.voto button { border: 0; padding: 4px; color: #6d665c; min-height: 44px; background: transparent; }
+.voto button.on { color: #f7d27c; }
+.voto button.on svg { fill: #e0ac4c; }
+.voto svg { width: 34px; height: 34px; }
+
+.fav-box { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.fav-label { font-size: .64rem; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; color: #e0ac4c; text-align: center; line-height: 1.1; }
+.fav-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.22); background: #1c1712; color: #8c857b;
+  cursor: pointer;
+}
+.fav-btn svg { width: 28px; height: 28px; fill: #8c857b; stroke: #8c857b; }
+.fav-btn.on { border-color: #ffd43b; background: rgba(255,212,59,.14); }
 .fav-btn.on svg { fill: #ffd43b; stroke: #ffd43b; }
+
+/* ANTEPRIMA BICCHIERE */
+.glass-row { display: grid; grid-template-columns: 1fr 64px; gap: 10px; align-items: end; }
+.glass-preview {
+  width: 64px; height: 64px; border-radius: 10px;
+  border: 1px solid rgba(224,172,76,.6); background: #fff;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.glass-preview img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+.glass-preview span { font-size: .66rem; font-weight: 700; color: #3B2314; text-align: center; padding: 4px; }
 
 button { font: 700 .96rem 'Quicksand', sans-serif; min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid #e0ac4c; background: transparent; color: #f7d27c; cursor: pointer; }
 button.primary, #cookie button[data-scelta="si"] { background: #e0ac4c; color: #111; }
 button.ghost-sm { min-height: 36px; padding: 4px 10px; font-size: .78rem; white-space: nowrap; }
-
-.voto { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
-.voto button { border: 0; padding: 4px; color: #6d665c; }
-.voto button.on { color: #f7d27c; }
-.voto button.on svg { fill: #e0ac4c; }
-.voto svg { width: 36px; height: 36px; }
 
 .card { display: flex; gap: 10px; margin-top: 10px; padding: 10px; border: 1px solid rgba(224,172,76,.55); border-radius: 12px; background: #1c1712; text-align: left; font-size: .82rem; }
 .card img { width: 78px; height: 78px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
 .card div { flex: 1; overflow-wrap: anywhere; }
 .card .fav-tag { color: #ffd43b; font-weight: 700; }
 .card button { min-height: 32px; font-size: .75rem; padding: 4px 10px; margin-top: 6px; }
-
-/* MODAL SELEZIONE STILE */
-.modal { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.82); display: flex; align-items: center; justify-content: center; padding: 12px; }
-.modal-box { width: 100%; max-width: 480px; max-height: 82vh; display: flex; flex-direction: column; gap: 8px; background: #17130f; border: 1px solid #e0ac4c; border-radius: 14px; padding: 14px; }
-.modal-list { overflow: auto; display: grid; gap: 6px; }
-.modal-item { text-align: left; padding: 9px 12px; border-radius: 8px; border: 1px solid rgba(224,172,76,.35); background: #221c16; color: #fff; font: 600 .88rem 'Quicksand', sans-serif; cursor: pointer; }
-.modal-item:hover { border-color: #f7d27c; background: rgba(224,172,76,.18); }
 
 footer { text-align: center; padding: 14px; font-size: .74rem; background: rgba(0,0,0,.88); margin-top: 10px; }
 footer a, #cookie a { color: #e0ac4c; }
@@ -136,14 +142,12 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
       </label>
 
       <div class="field">
+        <span>Stile <span class="req">*</span></span>
         <div class="row-inline">
-          <label class="field" style="margin:0">
-            <span>Stile <span class="req">*</span></span>
-            <select id="stileSelect" required></select>
-          </label>
-          <button type="button" class="ghost-sm" id="apriCatalogoStili" style="align-self:flex-end">Sfoglia stili</button>
+          <input id="stileRicerca" list="stiliSuggeriti" placeholder="Cerca stile..." autocomplete="off">
+          <select id="stileSelect" required aria-label="Seleziona stile"></select>
         </div>
-        <div class="chips" id="chipStili" aria-label="Selezione rapida stili"></div>
+        <datalist id="stiliSuggeriti"></datalist>
       </div>
 
       <label class="field">
@@ -151,9 +155,17 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
         <input id="produttore" maxlength="90" placeholder="Es. Birrificio, abbazia o brewpub" required>
       </label>
 
-      <div>
-        <label class="field"><span>Voto a calici <span class="req">*</span> <strong id="numeroVoto"></strong></span></label>
-        <div class="voto" id="voto"></div>
+      <div class="voto-fav-row">
+        <div>
+          <label class="field"><span>Voto a calici <span class="req">*</span> <strong id="numeroVoto"></strong></span></label>
+          <div class="voto" id="voto"></div>
+        </div>
+        <div class="fav-box">
+          <span class="fav-label">Aggiungi a<br>preferite?</span>
+          <button type="button" class="fav-btn" id="btnPreferita" aria-pressed="false" aria-label="Aggiungi a preferite">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.5-9.6C.9 7.5 3.6 4 7.3 4c2.1 0 3.7 1.1 4.7 2.5C13 5.1 14.6 4 16.7 4c3.7 0 6.4 3.5 4.8 7.4C19.5 16.3 12 21 12 21z"/></svg>
+          </button>
+        </div>
       </div>
 
       <label class="field">
@@ -171,19 +183,16 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
         </label>
       </div>
 
-      <label class="field">
-        <span>Forma bicchiere (facoltativo, alimenta i bicchieri)</span>
-        <select id="bicchiere">
-          <option value="">— Seleziona bicchiere —</option>
-        </select>
-      </label>
-
-      <div class="opt-bar">
-        <button type="button" class="fav-btn" id="btnPreferita" aria-pressed="false">
-          <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.5-9.6C.9 7.5 3.6 4 7.3 4c2.1 0 3.7 1.1 4.7 2.5C13 5.1 14.6 4 16.7 4c3.7 0 6.4 3.5 4.8 7.4C19.5 16.3 12 21 12 21z"/></svg>
-          <span>Preferita</span>
-        </button>
-        <span style="font-size:.78rem;color:#cfc3b0">Cuore giallo per ritrovarla subito</span>
+      <div class="glass-row">
+        <label class="field" style="margin:0">
+          <span>Forma bicchiere (facoltativo, alimenta i bicchieri)</span>
+          <select id="bicchiere">
+            <option value="">— Seleziona bicchiere —</option>
+          </select>
+        </label>
+        <div class="glass-preview" id="anteprimaBicchiere">
+          <span>Calice</span>
+        </div>
       </div>
 
       <label class="field">
@@ -197,19 +206,6 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
     <div id="assaggi"></div>
   </section>
 </main>
-
-<!-- MODALE RICERCA RAPIDA STILI -->
-<div class="modal" id="modalStili" hidden>
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <strong style="color:#e0ac4c">Scegli uno stile</strong>
-      <button type="button" class="ghost-sm" id="chiudiModalStili">Chiudi</button>
-    </div>
-    <input id="cercaStile" placeholder="Scrivi per filtrare (es. Vienna, IPA, Stout)...">
-    <div class="modal-list" id="listaStili"></div>
-    <a href="stili.html" style="font-size:.8rem;color:#e0ac4c;text-align:center;text-decoration:underline;padding-top:4px">Apri pagina completa Stili</a>
-  </div>
-</div>
 
 <footer>2026 IBS ITALIAN BEER SCHOOL – P.IVA: IT07436420488 | <a href="privacy.html">Privacy</a> | <a href="#" id="apriCookie">Cookie</a></footer>
 
@@ -231,54 +227,55 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 </div>
 
 <script>
-const DATI = `German Pils|4.4-5.2|Paglierino - Dorato chiaro|4
-Munich Helles|4.7-5.4|Paglierino - Dorato|2
-Vienna Lager|4.7-5.5|Ramato - Ambrato chiaro|2
-Festbier|5.8-6.3|Dorato chiaro - Dorato carico|2
-Märzen|5.6-6.3|Ambrato - Ramato|2
-Rauchbier|4.8-6.0|Ambrato - Bruno|2
-Doppelbock|7.0-10.0|Dorato carico - Bruno scuro|1
-Eisbock|9.0-14.0|Ramato - Bruno scuro|2
-Munich Dunkel|4.5-5.6|Ramato - Bruno scuro|2
-Schwarzbier|4.4-5.4|Bruno scuro - Nero|2
-Weissbier|4.3-5.6|Paglierino - Dorato carico|1
-Kölsch|4.4-5.2|Paglierino - Dorato|2
-Berliner Weisse|2.8-3.8|Paglierino chiaro - Paglierino|0
-Gose|4.2-4.8|Paglierino - Dorato|1
-Witbier|4.5-5.5|Paglierino chiaro - Dorato chiaro|1
-Lambic|5.0-6.5|Paglierino - Dorato carico|0
-Gueuze|5.0-8.0|Dorato chiaro - Dorato carico|0
-Kriek|5.0-7.0|Rosso chiaro - Rosso scuro|0
-Framboise|5.0-7.0|Rosa carico - Rosso|0
-Flanders Red Ale|4.6-6.5|Rosso - Bruno rossastro|1
-Saison|3.5-9.5|Paglierino - Ambrato|2
-Belgian Golden Strong Ale|7.5-10.5|Paglierino - Dorato|2
-Belgian Single|4.8-6.0|Paglierino - Dorato|3
-Belgian Dubbel|6.0-7.6|Ambrato scuro - Ramato|1
-Belgian Tripel|7.5-9.5|Dorato - Dorato carico|2
-Belgian Dark Strong Ale|8.0-12.0|Ambrato scuro - Bruno scuro|2
-English IPA|5.0-7.5|Dorato - Ambrato|4
-Best Bitter|3.8-4.6|Ambrato - Ramato|3
-English Porter|4.0-5.4|Bruno - Bruno scuro|2
-Sweet Stout|4.0-6.0|Bruno scuro - Nero|2
-English Barley Wine|8.0-12.0|Dorato carico - Bruno|3
-Imperial Stout|8.0-12.0|Bruno scuro - Nero|4
-Wee Heavy|6.5-10.0|Ramato - Bruno scuro|1
-Scottish Export|3.9-6.0|Ambrato - Ramato|1
-Irish Stout|3.8-5.0|Bruno scuro - Nero|3
-Irish Red Ale|3.8-5.0|Ambrato - Ramato|2
-California Common|4.5-5.5|Ambrato chiaro - Ramato|3
-American IPA|5.5-7.5|Dorato - Ambrato chiaro|4
-Hazy IPA|6.0-9.0|Paglierino - Dorato carico|3
-Double IPA|7.5-10.0|Dorato - Ambrato|5
-American Pale Ale|4.5-6.2|Dorato chiaro - Ambrato|3
-Italian Pilsner|4.8-5.6|Paglierino - Dorato chiaro|4
-Italian Grape Ale|4.8-10.0|Paglierino - Bruno|1
-Czech Pilsner|4.2-5.8|Dorato - Dorato carico|4
-Czech Dark Lager|4.4-5.8|Ramato - Bruno scuro|2
-Bière de Garde|6.0-8.5|Dorato - Ramato|2
-Piwo Grodziskie|2.5-3.3|Paglierino - Dorato chiaro|0
-Sahti|7.0-11.0|Dorato - Bruno|1`.split('\n').map(r => r.split('|'));
+// Nome | Alcol (%) | Colore | Amaro (0-5 luppoli) | IBU indicativo
+const DATI = `German Pils|4.4-5.2|Paglierino - Dorato chiaro|4|22-40
+Munich Helles|4.7-5.4|Paglierino - Dorato|2|16-22
+Vienna Lager|4.7-5.5|Ramato - Ambrato chiaro|2|18-30
+Festbier|5.8-6.3|Dorato chiaro - Dorato carico|2|18-25
+Märzen|5.6-6.3|Ambrato - Ramato|2|18-24
+Rauchbier|4.8-6.0|Ambrato - Bruno|2|20-30
+Doppelbock|7.0-10.0|Dorato carico - Bruno scuro|1|16-26
+Eisbock|9.0-14.0|Ramato - Bruno scuro|2|25-35
+Munich Dunkel|4.5-5.6|Ramato - Bruno scuro|2|18-28
+Schwarzbier|4.4-5.4|Bruno scuro - Nero|2|22-30
+Weissbier|4.3-5.6|Paglierino - Dorato carico|1|8-15
+Kölsch|4.4-5.2|Paglierino - Dorato|2|18-30
+Berliner Weisse|2.8-3.8|Paglierino chiaro - Paglierino|0|3-8
+Gose|4.2-4.8|Paglierino - Dorato|1|5-12
+Witbier|4.5-5.5|Paglierino chiaro - Dorato chiaro|1|10-20
+Lambic|5.0-6.5|Paglierino - Dorato carico|0|0-10
+Gueuze|5.0-8.0|Dorato chiaro - Dorato carico|0|0-10
+Kriek|5.0-7.0|Rosso chiaro - Rosso scuro|0|0-10
+Framboise|5.0-7.0|Rosa carico - Rosso|0|0-10
+Flanders Red Ale|4.6-6.5|Rosso - Bruno rossastro|1|10-25
+Saison|3.5-9.5|Paglierino - Ambrato|2|20-35
+Belgian Golden Strong Ale|7.5-10.5|Paglierino - Dorato|2|22-35
+Belgian Single|4.8-6.0|Paglierino - Dorato|3|25-45
+Belgian Dubbel|6.0-7.6|Ambrato scuro - Ramato|1|15-25
+Belgian Tripel|7.5-9.5|Dorato - Dorato carico|2|20-38
+Belgian Dark Strong Ale|8.0-12.0|Ambrato scuro - Bruno scuro|2|20-35
+English IPA|5.0-7.5|Dorato - Ambrato|4|40-60
+Best Bitter|3.8-4.6|Ambrato - Ramato|3|25-40
+English Porter|4.0-5.4|Bruno - Bruno scuro|2|18-35
+Sweet Stout|4.0-6.0|Bruno scuro - Nero|2|20-40
+English Barley Wine|8.0-12.0|Dorato carico - Bruno|3|35-70
+Imperial Stout|8.0-12.0|Bruno scuro - Nero|4|50-90
+Wee Heavy|6.5-10.0|Ramato - Bruno scuro|1|17-35
+Scottish Export|3.9-6.0|Ambrato - Ramato|1|15-30
+Irish Stout|3.8-5.0|Bruno scuro - Nero|3|25-45
+Irish Red Ale|3.8-5.0|Ambrato - Ramato|2|17-28
+California Common|4.5-5.5|Ambrato chiaro - Ramato|3|30-45
+American IPA|5.5-7.5|Dorato - Ambrato chiaro|4|40-70
+Hazy IPA|6.0-9.0|Paglierino - Dorato carico|3|25-65
+Double IPA|7.5-10.0|Dorato - Ambrato|5|60-100
+American Pale Ale|4.5-6.2|Dorato chiaro - Ambrato|3|30-50
+Italian Pilsner|4.8-5.6|Paglierino - Dorato chiaro|4|28-40
+Italian Grape Ale|4.8-10.0|Paglierino - Bruno|1|10-30
+Czech Pilsner|4.2-5.8|Dorato - Dorato carico|4|30-45
+Czech Dark Lager|4.4-5.8|Ramato - Bruno scuro|2|18-34
+Bière de Garde|6.0-8.5|Dorato - Ramato|2|18-28
+Piwo Grodziskie|2.5-3.3|Paglierino - Dorato chiaro|0|10-20
+Sahti|7.0-11.0|Dorato - Bruno|1|10-20`.split('\n').map(r => r.split('|'));
 
 const BICCHIERI = `BelgianTulip|Tulipano belga|Belgio|Belgian Golden Strong Ale
 CanGlass|Can glass|Stati Uniti|Hazy IPA
@@ -302,15 +299,15 @@ WeizenGlass|Weizen|Germania|Weissbier
 WillyBecher|Willibecher|Germania|Munich Helles
 YardGlass|Yard|Isole Britanniche|English IPA`.split('\n').map(r => r.split('|'));
 
-const CHIP_STILI = ['German Pils', 'Vienna Lager', 'Hazy IPA', 'Weissbier', 'Irish Stout', 'Belgian Tripel'];
 const $ = id => document.getElementById(id);
 const codice = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const pulito = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MAX = 20;
 
-let tutti = {}, bicchieriStore = {};
+let tutti = {}, bicchieriStore = {}, preferiteIdx = [];
 try { tutti = JSON.parse(localStorage.getItem('ibs_stili')) || {}; } catch (e) {}
 try { bicchieriStore = JSON.parse(localStorage.getItem('ibs_bicchieri')) || {}; } catch (e) {}
+try { preferiteIdx = JSON.parse(localStorage.getItem('ibs_preferite')) || []; } catch (e) {}
 
 let voto = 0, preferita = false;
 const paramS = new URLSearchParams(location.search).get('s');
@@ -319,21 +316,21 @@ let stileCorrente = DATI.find(d => codice(d[0]) === paramS) || DATI[0];
 const HOP = '<svg class="hop ON" viewBox="0 0 24 24"><path d="M12 3c5 3 7 7 6 12l-6 6-6-6C5 10 7 6 12 3zM7 11l5 4 5-4M12 3v18"/></svg>';
 const CALICE = '<svg viewBox="0 0 24 24"><path d="M8 3h8c2 5 1 10-4 10S6 8 8 3zM12 13v7M8 21h8"/></svg>';
 
-// Popola select stili e bicchieri
+// Popola select, datalist (catalogo + stili già inseriti) e bicchieri
+function aggiornaSuggerimentiStili() {
+  const inseriti = Object.values(tutti).flat().map(a => a.stile).filter(Boolean);
+  const nomiUnici = [...new Set([...DATI.map(d => d[0]), ...inseriti])];
+  $('stiliSuggeriti').innerHTML = nomiUnici.map(n => `<option value="${pulito(n)}"></option>`).join('');
+}
 $('stileSelect').innerHTML = DATI.map(d => `<option value="${codice(d[0])}">${pulito(d[0])}</option>`).join('');
 $('bicchiere').innerHTML += BICCHIERI.map(([file, nome]) => `<option value="${file}">${pulito(nome)}</option>`).join('');
-
-// Chip rapidi
-$('chipStili').innerHTML = CHIP_STILI.map(nome => {
-  const k = codice(nome);
-  return `<button type="button" class="chip" data-stile="${k}">${pulito(nome)}</button>`;
-}).join('');
+aggiornaSuggerimentiStili();
 
 $('voto').innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="Voto ${n}">${CALICE}</button>`).join('');
 
 function segnaVoto(n) {
   voto = n;
-  $('numeroVoto').textContent = n ? n + '/5 calici' : '';
+  $('numeroVoto').textContent = n ? n + '/5' : '';
   $('voto').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.n <= n));
 }
 $('voto').onclick = e => { const b = e.target.closest('button'); if (b) segnaVoto(+b.dataset.n); };
@@ -345,13 +342,28 @@ $('btnPreferita').onclick = () => {
   $('btnPreferita').setAttribute('aria-pressed', String(preferita));
 };
 
+function aggiornaAnteprimaBicchiere() {
+  const key = $('bicchiere').value;
+  const box = $('anteprimaBicchiere');
+  if (!key) { box.innerHTML = '<span>Calice</span>'; return; }
+  const info = BICCHIERI.find(b => b[0] === key);
+  const img = document.createElement('img');
+  img.src = `Immagini.bicchieri/${key}.webp`;
+  img.alt = info ? info[1] : key;
+  img.onerror = () => { box.innerHTML = `<span>${pulito(info ? info[1] : key)}</span>`; };
+  box.innerHTML = '';
+  box.appendChild(img);
+}
+$('bicchiere').onchange = aggiornaAnteprimaBicchiere;
+
 function aggiornaStileUI() {
   const k = codice(stileCorrente[0]);
   $('stileSelect').value = k;
+  $('stileRicerca').value = stileCorrente[0];
   $('nome').textContent = stileCorrente[0];
-  $('scheda').innerHTML = `ABV: ${stileCorrente[1]}% • Colore: ${stileCorrente[2]}<br>Amaro: ` +
-    [1,2,3,4,5].map(n => HOP.replace('ON', n <= stileCorrente[3] ? 'on' : '')).join('');
-  $('chipStili').querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.stile === k));
+  $('scheda').innerHTML = `Alcol: ${stileCorrente[1]}% • Colore: ${stileCorrente[2]}<br>Amaro: ` +
+    [1,2,3,4,5].map(n => HOP.replace('ON', n <= stileCorrente[3] ? 'on' : '')).join('') +
+    ` (${stileCorrente[4]} IBU)`;
   disegnaAssaggi();
 }
 
@@ -359,29 +371,30 @@ $('stileSelect').onchange = e => {
   stileCorrente = DATI.find(d => codice(d[0]) === e.target.value) || DATI[0];
   aggiornaStileUI();
 };
-$('chipStili').onclick = e => {
-  const c = e.target.closest('.chip');
-  if (!c) return;
-  stileCorrente = DATI.find(d => codice(d[0]) === c.dataset.stile) || DATI[0];
-  aggiornaStileUI();
+
+$('stileRicerca').oninput = e => {
+  const q = e.target.value.trim().toLowerCase();
+  if (!q) return;
+  const match = DATI.find(d => d[0].toLowerCase().includes(q));
+  if (match) {
+    stileCorrente = match;
+    $('stileSelect').value = codice(match[0]);
+    $('nome').textContent = match[0];
+    $('scheda').innerHTML = `Alcol: ${match[1]}% • Colore: ${match[2]}<br>Amaro: ` +
+      [1,2,3,4,5].map(n => HOP.replace('ON', n <= match[3] ? 'on' : '')).join('') +
+      ` (${match[4]} IBU)`;
+    disegnaAssaggi();
+  }
 };
 
-// Modale selezione stile
-function disegnaListaModal(filtro = '') {
-  const q = filtro.trim().toLowerCase();
-  const matches = DATI.filter(d => d[0].toLowerCase().includes(q) || d[2].toLowerCase().includes(q));
-  $('listaStili').innerHTML = matches.map(d => `<button type="button" class="modal-item" data-k="${codice(d[0])}"><strong>${pulito(d[0])}</strong> <span style="color:#d6c8b2;font-size:.78rem">(${d[1]}% ABV)</span></button>`).join('') || '<span style="color:#bbb">Nessuno stile trovato</span>';
+function sincronizzaPreferite(k, lista) {
+  const altre = preferiteIdx.filter(item => item.stileKey !== k);
+  const nuove = lista
+    .map((a, idx) => a.preferita ? { id: a.id || `${k}-${idx}`, stileKey: k, idx } : null)
+    .filter(Boolean);
+  preferiteIdx = [...altre, ...nuove];
+  try { localStorage.setItem('ibs_preferite', JSON.stringify(preferiteIdx)); } catch (e) {}
 }
-$('apriCatalogoStili').onclick = () => { $('modalStili').hidden = false; $('cercaStile').value = ''; disegnaListaModal(''); $('cercaStile').focus(); };
-$('chiudiModalStili').onclick = () => { $('modalStili').hidden = true; };
-$('cercaStile').oninput = e => disegnaListaModal(e.target.value);
-$('listaStili').onclick = e => {
-  const item = e.target.closest('.modal-item');
-  if (!item) return;
-  stileCorrente = DATI.find(d => codice(d[0]) === item.dataset.k) || DATI[0];
-  $('modalStili').hidden = true;
-  aggiornaStileUI();
-};
 
 function disegnaAssaggi() {
   const k = codice(stileCorrente[0]);
@@ -450,6 +463,7 @@ $('modulo').onsubmit = async e => {
     const fotoCompresse = await Promise.all(file.map(riduci));
     const glassKey = $('bicchiere').value;
     const assaggio = {
+      id: `${k}-${Date.now()}`,
       foto: fotoCompresse,
       stile: stileCorrente[0],
       produttore: $('produttore').value.trim(),
@@ -461,9 +475,12 @@ $('modulo').onsubmit = async e => {
       commento: $('commento').value.trim(),
       data: new Date().toLocaleDateString('it-IT')
     };
-    const nuovo = { ...tutti, [k]: [...listaAttuale, assaggio] };
+    const nuovaLista = [...listaAttuale, assaggio];
+    const nuovo = { ...tutti, [k]: nuovaLista };
     localStorage.setItem('ibs_stili', JSON.stringify(nuovo));
     tutti = nuovo;
+    sincronizzaPreferite(k, nuovaLista);
+    aggiornaSuggerimentiStili();
     if (glassKey) aggiornaBicchiere(glassKey, fotoCompresse[0]);
 
     e.target.reset();
@@ -471,6 +488,7 @@ $('modulo').onsubmit = async e => {
     preferita = false;
     $('btnPreferita').classList.remove('on');
     $('btnPreferita').setAttribute('aria-pressed', 'false');
+    aggiornaAnteprimaBicchiere();
     aggiornaStileUI();
   } catch (err) {
     alert('Non riesco a leggere la foto: prova con un JPG.');
@@ -482,9 +500,14 @@ $('assaggi').onclick = e => {
   const i = e.target.dataset.i;
   if (i === undefined || !confirm('Eliminare questo assaggio?')) return;
   const k = codice(stileCorrente[0]);
-  const nuovo = { ...tutti, [k]: (tutti[k] || []).filter((_, n) => n !== +i) };
-  try { localStorage.setItem('ibs_stili', JSON.stringify(nuovo)); tutti = nuovo; disegnaAssaggi(); }
-  catch (err) { alert('Errore durante l\'eliminazione.'); }
+  const nuovaLista = (tutti[k] || []).filter((_, n) => n !== +i);
+  const nuovo = { ...tutti, [k]: nuovaLista };
+  try {
+    localStorage.setItem('ibs_stili', JSON.stringify(nuovo));
+    tutti = nuovo;
+    sincronizzaPreferite(k, nuovaLista);
+    disegnaAssaggi();
+  } catch (err) { alert('Errore durante l\'eliminazione.'); }
 };
 
 aggiornaStileUI();
