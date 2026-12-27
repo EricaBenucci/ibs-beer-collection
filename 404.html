@@ -1,215 +1,148 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-1Z1LYHFBGN"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>404 - IBS Le Mie Birre</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; color: #fff; }
+body {
+  min-height: 100vh;
+  background: linear-gradient(rgba(0,0,0,.68), rgba(0,0,0,.68)), url('bicchiere-schiuma-foam.webp') center / cover fixed, #15110d;
+  padding-bottom: calc(86px + env(safe-area-inset-bottom));
+}
+a { color: inherit; text-decoration: none; }
+svg.ui { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-      gtag('config', 'G-1Z1LYHFBGN');
-    </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Schiuma... ops! Pagina non trovata - Italian Beer School</title>
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
-    <style>
-        /* RESET E STILI BASE */
-        html, body {
-            margin: 0; padding: 0; height: 100%;
-            font-family: 'Quicksand', sans-serif;
-            color: #fff; overflow-x: hidden;
-        }
-        
-        /* SFONDO RICHIESTO CON SCHIUMA */
-        body {
-            background: url('bicchiere-schiuma-foam.webp') no-repeat center center fixed;
-            background-size: cover;
-        }
+/* TOP BAR */
+header {
+  position: sticky; top: 0; z-index: 15;
+  display: grid; grid-template-columns: 1fr 1.15fr auto 1.15fr 1fr; align-items: center; gap: 2px;
+  padding: 6px 6px; background: rgba(10,8,6,.95); border-bottom: 1px solid rgba(224,172,76,.35); color: #e0ac4c;
+}
+header a { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-height: 48px; text-align: center; line-height: 1.05; }
+header a span { font-size: .58rem; font-weight: 700; letter-spacing: .2px; text-transform: uppercase; }
+header .logo-center { padding: 0 4px; }
+header .logo-center img { height: 64px; width: auto; display: block; clip-path: ellipse(45.9% 44.3% at 50.7% 50.8%); }
+.quiz-link.is-active svg, .quiz-link.is-active span { color: #f7d27c; animation: pulseQuiz 1.4s infinite; }
+@keyframes pulseQuiz { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
 
-        a { text-decoration: none; color: inherit; transition: opacity 0.3s; }
-        a:hover { opacity: 0.9; }
+/* MAIN */
+main { max-width: 600px; margin: 0 auto; padding: 14px 10px; }
+.box {
+  background: rgba(15,13,11,.93);
+  border: 1px solid rgba(224,172,76,.45);
+  border-radius: 16px;
+  padding: 20px 16px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0,0,0,.5);
+}
+.beer-not-found-img {
+  max-width: 100%; width: 280px; height: auto;
+  border-radius: 12px; display: block; margin: 0 auto 14px;
+  border: 1px solid rgba(224,172,76,.35);
+}
+h1 { margin: 4px 0 6px; font-size: 1.75rem; color: #e0ac4c; text-transform: uppercase; }
+.error-text { margin: 0 auto 18px; max-width: 440px; font-size: .98rem; line-height: 1.55; color: #efe6d6; }
+.home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.home-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 10px 24px; border-radius: 12px;
+  background: #e0ac4c; color: #111; font-weight: 700; font-size: .96rem;
+}
+.home-button.secondary {
+  background: transparent; color: #f7d27c; border: 1px solid #e0ac4c;
+}
 
-        /* OVERLAY SCURO PER LEGGIBILITÀ */
-        .overlay {
-            display: flex; flex-direction: column; min-height: 100vh;
-            background-color: rgba(0, 0, 0, 0.65); /* Overlay leggermente più scuro per i testi */
-            position: relative; z-index: 1;
-        }
+footer { text-align: center; padding: 14px; font-size: .74rem; background: rgba(0,0,0,.88); margin-top: 10px; }
+footer a, #cookie a { color: #e0ac4c; }
 
-        /* HEADER (Uniformato a index.html) */
-        header {
-            display: flex; justify-content: space-between; align-items: center;
-            background-color: rgba(0, 0, 0, 0.8); padding: 25px 20px;
-            position: relative; z-index: 10; min-height: 80px;
-        }
-        
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            z-index: 15;
-        }
+/* BOTTOM BAR */
+nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+  display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
+  background: #080705; border-top: 1px solid rgba(224,172,76,.45); padding: 4px 2px calc(5px + env(safe-area-inset-bottom));
+}
+nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; font-size: .62rem; font-weight: 700; color: #e6dccb; text-align: center; line-height: 1.05; }
+nav a svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+nav a img.nav-school-logo { height: 24px; width: auto; display: block; border-radius: 4px; }
+nav a[aria-current] { color: #e0ac4c; }
+nav a.nav-add { position: relative; margin-top: -22px; color: #f7d27c; padding-top: 0; }
+nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; background: #e0ac4c; color: #111; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,.8), 0 0 0 3px #080705; margin-bottom: 2px; }
 
-        /* Stile per la sezione WSET NOVITÀ nell'header */
-        .wset-news-header {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            color: #2b6cb0;
-            font-weight: bold;
-            font-size: 0.95em;
-            letter-spacing: 0.5px;
-        }
-        .wset-news-header .wset-badge {
-            border: 1px solid #2b6cb0;
-            padding: 1px 4px;
-            font-size: 0.75em;
-            border-radius: 3px;
-            font-weight: 900;
-        }
-
-        .logo-container {
-            position: absolute; left: 50%; top: 50%;
-            transform: translate(-50%, -50%);
-        }
-        .logo-container img { height: 90px; display: block; }
-
-        .nav-right { display: flex; align-items: center; gap: 20px; z-index: 15; }
-        .ig-link { font-size: 1.5em; color: #fff; }
-
-        .hamburger-menu {
-            background: none; border: none; cursor: pointer;
-            display: flex; flex-direction: column; gap: 6px; width: 30px;
-        }
-        .hamburger-menu .line {
-            width: 30px; height: 3px; background-color: #fff; border-radius: 5px; transition: all 0.3s ease;
-        }
-
-        /* MENU LATERALE (Uniformato a index.html) */
-        .menu-pop-up {
-            position: fixed; top: 0; left: -300px; width: 280px; height: 100%;
-            background-color: rgba(0, 0, 0, 0.95); padding-top: 80px;
-            transition: left 0.3s ease-in-out; z-index: 14; display: flex; flex-direction: column;
-        }
-        .menu-pop-up.open { left: 0; }
-        .menu-pop-up a { padding: 12px 25px; font-size: 1.1em; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
-        .menu-pop-up a.sub-menu {
-            padding-left: 45px; font-size: 0.95em; color: #e0ac4c; border-bottom: none; opacity: 0.8;
-            display: flex; align-items: center; gap: 8px;
-        }
-        .close-menu { position: absolute; top: 25px; right: 25px; font-size: 2.5em; cursor: pointer; }
-        
-        .flag-icon {
-            width: 20px; height: auto; vertical-align: middle;
-            margin-left: 5px; border-radius: 2px;
-        }
-
-        /* CONTENUTO CENTRALE 404 */
-        .content {
-            flex: 1; display: flex; justify-content: center; align-items: center;
-            padding: 40px 20px; text-align: center;
-        }
-
-        .error-404-container {
-            max-width: 600px; background-color: rgba(0, 0, 0, 0.5);
-            padding: 40px; border-radius: 20px; display: flex; flex-direction: column;
-            align-items: center; gap: 20px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
-        }
-
-        /* IMMAGINE RICHIESTA PAGE-BEER-NOT-FOUND */
-        .beer-not-found-img {
-            max-width: 100%; height: auto; border-radius: 10px;
-        }
-
-        .error-title { font-size: 2.8em; color: #e0ac4c; font-weight: bold; margin: 10px 0; }
-        .error-text { font-size: 1.3em; line-height: 1.6; margin-bottom: 20px; }
-
-        /* PULSANTE TORNA ALLA HOME */
-        .home-button {
-            background-color: #e0ac4c; color: #000; padding: 15px 30px;
-            font-size: 1.2em; font-weight: bold; border-radius: 50px;
-            transition: background-color 0.3s ease, transform 0.1s;
-        }
-        .home-button:hover { background-color: #c4913e; transform: scale(1.05); opacity: 1; }
-
-        /* FOOTER */
-        .footer { background-color: rgba(0, 0, 0, 0.8); text-align: center; padding: 25px; font-size: 0.9em; margin-top: auto; }
-
-        @media screen and (max-width: 800px) {
-            .logo-container img { height: 65px; }
-            .error-title { font-size: 2.2em; }
-            .error-text { font-size: 1.1em; }
-            .home-button { font-size: 1.1em; padding: 12px 25px; }
-            .wset-news-header { font-size: 0.85em; }
-        }
-    </style>
+#cookie { position: fixed; left: 8px; right: 8px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 20; max-width: 520px; margin: 0 auto; background: #181818; border: 1px solid #e0ac4c; border-radius: 14px; padding: 14px; text-align: center; font-size: .85rem; }
+#cookie button { font: 700 1rem 'Quicksand', sans-serif; min-height: 44px; padding: 8px 22px; margin: 0 4px; border-radius: 10px; border: 1px solid #e0ac4c; background: transparent; color: #f7d27c; cursor: pointer; }
+#cookie button[data-scelta="si"] { background: #e0ac4c; color: #111; }
+</style>
 </head>
 <body>
-    <div class="overlay">
-        <header>
-            <div class="header-left">
-                <button class="hamburger-menu" aria-label="Menu">
-                    <span class="line"></span><span class="line"></span><span class="line"></span>
-                </button>
-                <a href="corso-wset-level-1-firenze.html" class="wset-news-header">
-                    <span class="wset-badge">WSET</span> NOVITÀ &larr;
-                </a>
-            </div>
-            <div class="logo-container">
-                <a href="index.html"><img src="LogoMyBeersCollection.webp" alt="Logo IBS" /></a>
-            </div>
-            <div class="nav-right">
-                <a href="https://www.instagram.com/italianbeerschool/?hl=en" target="_blank" class="ig-link">
-                    <i class="fab fa-instagram"></i>
-                </a>
-            </div>
-        </header>
 
-        <nav class="menu-pop-up">
-            <div class="close-menu">&times;</div>
-            <a href="index.html">HOME</a>
-            <a href="tutti-i-corsidibirra.html">CORSI DI BIRRA</a>
-            <a href="corso-wset-level-1-firenze.html" class="sub-menu">• WSET LEVEL 1 <img src="https://flagcdn.com/gb.svg" class="flag-icon" alt="UK"></a>
-            <a href="corso-wset-level-2-firenze.html" class="sub-menu">• WSET LEVEL 2 <img src="https://flagcdn.com/gb.svg" class="flag-icon" alt="UK"></a>
-            <a href="corso-birra-base-firenze.html" class="sub-menu">• CORSO BASE <img src="https://flagcdn.com/it.svg" class="flag-icon" alt="IT"></a>
-            <a href="corso-secondo-livello-birra-firenze.html" class="sub-menu">• CORSO AVANZATO <img src="https://flagcdn.com/it.svg" class="flag-icon" alt="IT"></a>
-            <a href="curiosita-birra.html">LO SAPEVI CHE?</a>
-            <a href="quiz-di-birra.html">QUIZ</a>
-            <a href="degustazioni-passate.html">DEGUSTAZIONI PASSATE</a>
-            <a href="bio.html">CHI SONO</a>
-            <a href="contatti.html">CONTATTI</a>
-        </nav>
+<header>
+  <a href="profilo.html" aria-label="Profilo"><svg class="ui" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profilo</span></a>
+  <a href="community.html" aria-label="Beer Friends"><svg class="ui" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.5.4 4.5 2 4.5 4.8"/></svg><span>Beer Friends</span></a>
+  <a href="index.html" class="logo-center" aria-label="Home IBS Le Mie Birre"><img src="LogoMyBeersCollection.webp" alt="Home IBS Le Mie Birre"></a>
+  <a href="quiz.html" class="quiz-link is-active" aria-label="Nuovo Quiz"><svg class="ui" viewBox="0 0 24 24"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7"/><path d="M9.5 9.5a2.5 2.5 0 014.8.8c0 1.7-2.3 2.2-2.3 3.7"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></svg><span>Nuovo quiz</span></a>
+  <a href="classifiche.html" aria-label="Classifiche"><svg class="ui" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 21h8M9 18h6"/></svg><span>Classifiche</span></a>
+</header>
 
-        <main class="content">
-            <div class="error-404-container">
-                <img src="page-beer-not-found.webp" alt="Ops! Nessuna birra trovata" class="beer-not-found-img" />
-                
-                <h1 class="error-title">Oops! </h1>
-                <p class="error-text">La pagina che stavi cercando è ancora in fase di fermentazione.</p>
-                
-                <a href="index.html" class="home-button">Torna alla Home</a>
-            </div>
-        </main>
-
-        <footer class="footer">
-            © 2026 IBS ITALIAN BEER SCHOOL – P.IVA: IT07436420488 | <a href="privacy.html" style="color:#e0ac4c">Privacy</a>
-        </footer>
+<main>
+  <section class="box">
+    <img src="page-beer-not-found.webp" alt="Ops! Nessuna birra trovata" class="beer-not-found-img">
+    <h1>Oops! 404</h1>
+    <p class="error-text">La pagina che stavi cercando è ancora in fase di fermentazione.</p>
+    <div class="home-actions">
+      <a href="index.html" class="home-button">Torna alla Home</a>
+      <a href="stili.html" class="home-button secondary">Esplora Stili e Paesi</a>
     </div>
+  </section>
+</main>
 
-    <script>
-        const hb = document.querySelector('.hamburger-menu'), 
-              menu = document.querySelector('.menu-pop-up'), 
-              close = document.querySelector('.close-menu');
-        
-        function toggle() { 
-            menu.classList.toggle('open'); 
-        }
-        
-        hb.onclick = toggle; 
-        close.onclick = toggle;
-    </script>
+<footer>2026 IBS ITALIAN BEER SCHOOL – P.IVA: IT07436420488 | <a href="privacy.html">Privacy</a> | <a href="#" id="apriCookie">Cookie</a></footer>
+
+<nav aria-label="Menu principale">
+  <a href="https://italianbeerschool.it" target="_blank" rel="noopener">
+    <img class="nav-school-logo" src="logonew.png" alt="IBS Italian Beer School">
+    <span>Home Scuola</span>
+  </a>
+  <a href="le-mie-birre.html"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span>Le mie birre</span></a>
+  <a href="aggiungi-stile.html" class="nav-add" aria-label="Aggiungi birra"><span class="plus-circle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>+ Aggiungi birra</span></a>
+  <a href="stili.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg><span>Stili, Paesi</span></a>
+  <a href="mappa.html"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Pub</span></a>
+</nav>
+
+<div id="cookie" hidden>
+  <p>Usiamo Google Analytics solo se accetti. <a href="privacy.html">Privacy</a></p>
+  <button type="button" data-scelta="no">Rifiuta</button>
+  <button type="button" data-scelta="si">Accetta</button>
+</div>
+
+<script>
+(function () {
+  const GA = 'G-1Z1LYHFBGN', banner = document.getElementById('cookie');
+  function avvia() {
+    window['ga-disable-' + GA] = false;
+    if (window.gtag) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date()); gtag('config', GA);
+    const s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA;
+    document.head.appendChild(s);
+  }
+  let scelta = null;
+  try { scelta = localStorage.getItem('ibs_analytics'); } catch (e) {}
+  if (scelta === 'si') avvia(); else if (scelta !== 'no') banner.hidden = false;
+  banner.querySelectorAll('button').forEach(b => b.onclick = () => {
+    try { localStorage.setItem('ibs_analytics', b.dataset.scelta); } catch (e) {}
+    banner.hidden = true;
+    if (b.dataset.scelta === 'si') avvia(); else window['ga-disable-' + GA] = true;
+  });
+  document.getElementById('apriCookie').onclick = e => { e.preventDefault(); banner.hidden = false; };
+})();
+</script>
 </body>
 </html>
