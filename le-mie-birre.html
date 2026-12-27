@@ -83,8 +83,9 @@ h1 { margin: 2px 0 12px; font-size: 1.38rem; color: #e0ac4c; letter-spacing: .4p
   display: flex; align-items: center; gap: 11px;
   padding: 9px 11px; margin-bottom: 8px; border-radius: 12px;
   background: rgba(255, 248, 236, .09); border: 1px solid rgba(224,172,76,.45);
-  text-align: left;
+  text-align: left; cursor: pointer; transition: border-color .15s, background .15s;
 }
+.beer-item:hover { border-color: #f7d27c; background: rgba(255, 248, 236, .14); }
 .beer-thumb {
   width: 64px; height: 64px; border-radius: 9px; object-fit: cover; flex-shrink: 0;
   background: #241d15; border: 1px solid rgba(224,172,76,.4);
@@ -94,6 +95,65 @@ h1 { margin: 2px 0 12px; font-size: 1.38rem; color: #e0ac4c; letter-spacing: .4p
 .beer-meta { color: #dfd4c2; font-size: .77rem; }
 .beer-heart { font-size: 1.15rem; color: #ffd43b; flex-shrink: 0; }
 .empty { padding: 18px 10px; color: #d5c8b4; font-size: .88rem; }
+
+/* MODALE SCHEDA E MODIFICA */
+.modal {
+  position: fixed; inset: 0; z-index: 30;
+  background: rgba(0,0,0,.84); display: flex; align-items: center; justify-content: center;
+  padding: 12px; overflow: auto;
+}
+.modal-box {
+  width: 100%; max-width: 500px; max-height: 90vh; overflow: auto;
+  background: #17130f; border: 1px solid #e0ac4c; border-radius: 16px;
+  padding: 14px; text-align: left;
+}
+.modal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.modal-top h3 { margin: 0; font-size: 1.1rem; color: #e0ac4c; }
+.modal-photos { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.modal-photos img { width: 104px; height: 104px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(224,172,76,.5); }
+.modal-sub { font-size: .82rem; color: #dfd4c2; margin-bottom: 10px; }
+
+.edit-form { display: grid; gap: 10px; }
+label.field { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; font-weight: 700; color: #f5ecdc; }
+input, select, textarea {
+  width: 100%; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid rgba(224,172,76,.6); background: #1c1712; color: #fff;
+  font: 600 .94rem 'Quicksand', sans-serif;
+}
+.row-inline { display: flex; gap: 8px; align-items: center; }
+.row-inline > * { flex: 1; }
+
+.voto-fav-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.voto { display: flex; align-items: center; gap: 4px; }
+.voto button { border: 0; padding: 4px; color: #6d665c; min-height: 40px; background: transparent; cursor: pointer; }
+.voto button.on { color: #f7d27c; }
+.voto button.on svg { fill: #e0ac4c; width: 30px; height: 30px; }
+.voto svg { width: 30px; height: 30px; }
+
+.fav-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 40px; padding: 6px 12px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.22); background: #1c1712; color: #c9c0b2;
+  font: 700 .8rem 'Quicksand', sans-serif; cursor: pointer;
+}
+.fav-btn svg { width: 20px; height: 20px; fill: #8c857b; stroke: #8c857b; }
+.fav-btn.on { border-color: #ffd43b; background: rgba(255,212,59,.14); color: #ffd43b; }
+.fav-btn.on svg { fill: #ffd43b; stroke: #ffd43b; }
+
+.glass-row { display: grid; grid-template-columns: 1fr 56px; gap: 8px; align-items: end; }
+.glass-preview {
+  width: 56px; height: 56px; border-radius: 10px;
+  border: 1px solid rgba(224,172,76,.6); background: #fff;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.glass-preview img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+.glass-preview span { font-size: .62rem; font-weight: 700; color: #3B2314; text-align: center; padding: 2px; }
+
+.modal-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+button.btn { font: 700 .9rem 'Quicksand', sans-serif; min-height: 42px; padding: 8px 14px; border-radius: 10px; border: 1px solid #e0ac4c; background: transparent; color: #f7d27c; cursor: pointer; }
+button.btn.primary { background: #e0ac4c; color: #111; flex: 1; }
+button.btn.danger { border-color: #d96b52; color: #ff9d87; }
+button.ghost-sm { min-height: 36px; padding: 4px 10px; font-size: .78rem; white-space: nowrap; border: 1px solid rgba(224,172,76,.6); border-radius: 8px; background: transparent; color: #f7d27c; cursor: pointer; }
 
 footer { text-align: center; padding: 14px; font-size: .74rem; background: rgba(0,0,0,.88); margin-top: 10px; }
 footer a, #cookie a { color: #e0ac4c; }
@@ -112,6 +172,8 @@ nav a.nav-add { position: relative; margin-top: -22px; color: #f7d27c; padding-t
 nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; background: #e0ac4c; color: #111; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,.8), 0 0 0 3px #080705; margin-bottom: 2px; }
 
 #cookie { position: fixed; left: 8px; right: 8px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 20; max-width: 520px; margin: 0 auto; background: #181818; border: 1px solid #e0ac4c; border-radius: 14px; padding: 14px; text-align: center; font-size: .85rem; }
+#cookie button { font: 700 1rem 'Quicksand', sans-serif; min-height: 44px; padding: 8px 22px; margin: 0 4px; border-radius: 10px; border: 1px solid #e0ac4c; background: transparent; color: #f7d27c; cursor: pointer; }
+#cookie button[data-scelta="si"] { background: #e0ac4c; color: #111; }
 </style>
 </head>
 <body>
@@ -168,6 +230,69 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
   </section>
 </main>
 
+<!-- MODALE SCHEDA E MODIFICA -->
+<div class="modal" id="modalScheda" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitolo">
+    <div class="modal-top">
+      <h3 id="modalTitolo">Scheda degustazione</h3>
+      <button type="button" class="ghost-sm" id="chiudiModal">Chiudi</button>
+    </div>
+    <div class="modal-photos" id="modalFoto"></div>
+    <div class="modal-sub" id="modalMeta"></div>
+
+    <form class="edit-form" id="formModifica">
+      <div class="voto-fav-row">
+        <div>
+          <span class="field" style="margin-bottom:2px">Voto a calici <strong id="editNumeroVoto"></strong></span>
+          <div class="voto" id="editVoto"></div>
+        </div>
+        <button type="button" class="fav-btn" id="editPreferita" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.5-9.6C.9 7.5 3.6 4 7.3 4c2.1 0 3.7 1.1 4.7 2.5C13 5.1 14.6 4 16.7 4c3.7 0 6.4 3.5 4.8 7.4C19.5 16.3 12 21 12 21z"/></svg>
+          <span>Preferita</span>
+        </button>
+      </div>
+
+      <label class="field">
+        <span>Nome birra</span>
+        <input id="editBirra" maxlength="80" placeholder="Nome in etichetta">
+      </label>
+
+      <label class="field">
+        <span>Produttore</span>
+        <input id="editProduttore" maxlength="90" required>
+      </label>
+
+      <label class="field">
+        <span>Dove</span>
+        <div class="row-inline">
+          <input id="editDove" maxlength="80" placeholder="Pub, locale o città">
+          <button type="button" class="ghost-sm" id="editBtnCasa">A casa</button>
+        </div>
+      </label>
+
+      <div class="glass-row">
+        <label class="field" style="margin:0">
+          <span>Forma bicchiere</span>
+          <select id="editBicchiere">
+            <option value="">— Seleziona bicchiere —</option>
+          </select>
+        </label>
+        <div class="glass-preview" id="editAnteprimaBicchiere"><span>Calice</span></div>
+      </div>
+
+      <label class="field">
+        <span>Note / commento</span>
+        <textarea id="editCommento" rows="3" maxlength="500"></textarea>
+      </label>
+
+      <div class="modal-actions">
+        <button type="submit" class="btn primary">Salva modifiche</button>
+        <button type="button" class="btn danger" id="btnEliminaScheda">Elimina</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <footer>2026 IBS ITALIAN BEER SCHOOL – P.IVA: IT07436420488 | <a href="privacy.html">Privacy</a> | <a href="#" id="apriCookie">Cookie</a></footer>
 
 <nav aria-label="Menu principale">
@@ -188,31 +313,84 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 </div>
 
 <script>
+const BICCHIERI = `BelgianTulip|Tulipano belga
+CanGlass|Can glass
+Chalice|Calice
+DimpledMug|Boccale sfaccettato
+Haarikka|Haarikka
+Jelly|Jelly
+Kwak|Kwak
+Mass|Maß
+PilsnerFlute|Flûte da Pils
+PintaNonic|Pinta Nonic
+Pokal|Pokal
+Seidel|Seidel
+Shaker|Shaker pint
+Snifter|Snifter
+Stange|Stange
+Stivale|Stivale
+Teku|Teku
+Thistle|Thistle
+WeizenGlass|Weizen
+WillyBecher|Willibecher
+YardGlass|Yard`.split('\n').map(r => r.split('|'));
+
+const CALICE = '<svg viewBox="0 0 24 24"><path d="M8 3h8c2 5 1 10-4 10S6 8 8 3zM12 13v7M8 21h8"/></svg>';
 const $ = id => document.getElementById(id);
 const pulito = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+$('editBicchiere').innerHTML += BICCHIERI.map(([k, nome]) => `<option value="${k}">${pulito(nome)}</option>`).join('');
+$('editVoto').innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="Voto ${n}">${CALICE}</button>`).join('');
 
 function parseDataIT(d) {
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(d || '').trim());
   return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : 0;
 }
 
+function leggiStore() {
+  try { return JSON.parse(localStorage.getItem('ibs_stili')) || {}; } catch (e) { return {}; }
+}
+
+function salvaStore(raw) {
+  localStorage.setItem('ibs_stili', JSON.stringify(raw));
+  const preferiteIdx = [];
+  Object.entries(raw).forEach(([key, arr]) => {
+    (Array.isArray(arr) ? arr : []).forEach((a, idx) => {
+      if (a.preferita) preferiteIdx.push({ id: a.id || `${key}-${idx}`, stileKey: key, idx });
+    });
+  });
+  try { localStorage.setItem('ibs_preferite', JSON.stringify(preferiteIdx)); } catch (e) {}
+}
+
+function aggiornaBicchiereStore(fileKey, fotoMini) {
+  if (!fileKey) return;
+  let bStore = {};
+  try { bStore = JSON.parse(localStorage.getItem('ibs_bicchieri')) || {}; } catch (e) {}
+  const att = bStore[fileKey] || { n: 0, foto: fotoMini };
+  bStore[fileKey] = { n: Math.max(1, att.n || 0), foto: att.foto || fotoMini };
+  try { localStorage.setItem('ibs_bicchieri', JSON.stringify(bStore)); } catch (e) {}
+}
+
 function caricaAssaggi() {
-  let raw = {};
-  try { raw = JSON.parse(localStorage.getItem('ibs_stili')) || {}; } catch (e) {}
+  const raw = leggiStore();
   const out = [];
   Object.entries(raw).forEach(([key, arr]) => {
     (Array.isArray(arr) ? arr : []).forEach((a, idx) => {
       out.push({
         id: a.id || `${key}-${idx}`,
+        key,
+        idx,
         stile: a.stile || key.replace(/-/g, ' '),
         birra: a.birra || '',
         produttore: a.produttore || '',
         voto: Number(a.voto) || 0,
         dove: a.dove || '',
+        bicchiere: a.bicchiere || '',
+        commento: a.commento || '',
         data: a.data || '',
         ts: parseDataIT(a.data) || (Number(String(a.id || '').split('-')[1]) || 0),
         preferita: Boolean(a.preferita),
-        foto: Array.isArray(a.foto) && a.foto.length ? a.foto[0] : ''
+        foto: Array.isArray(a.foto) ? a.foto : []
       });
     });
   });
@@ -222,6 +400,9 @@ function caricaAssaggi() {
 const params = new URLSearchParams(location.search);
 let vista = params.get('vista') === 'preferite' ? 'preferite' : 'cronologia';
 let ordinaPer = vista === 'preferite' ? 'voto' : 'data';
+let schedaAperta = null;
+let editVotoVal = 0;
+let editPrefVal = false;
 
 function setVista(nuova) {
   vista = nuova;
@@ -233,43 +414,28 @@ function setVista(nuova) {
 
 $('btnCronologia').onclick = () => setVista('cronologia');
 $('btnPreferite').onclick = () => setVista('preferite');
-
-$('btnOrdina').onclick = () => {
-  ordinaPer = ordinaPer === 'data' ? 'voto' : 'data';
-  disegna();
-};
-
-$('ricerca').oninput = () => {
-  $('pulisciRicerca').hidden = !$('ricerca').value.trim();
-  disegna();
-};
-$('pulisciRicerca').onclick = () => {
-  $('ricerca').value = '';
-  $('pulisciRicerca').hidden = true;
-  disegna();
-};
+$('btnOrdina').onclick = () => { ordinaPer = ordinaPer === 'data' ? 'voto' : 'data'; disegna(); };
+$('ricerca').oninput = () => { $('pulisciRicerca').hidden = !$('ricerca').value.trim(); disegna(); };
+$('pulisciRicerca').onclick = () => { $('ricerca').value = ''; $('pulisciRicerca').hidden = true; disegna(); };
 
 function disegna() {
   const q = $('ricerca').value.trim().toLowerCase();
   let items = caricaAssaggi();
-
   if (vista === 'preferite') items = items.filter(x => x.preferita);
   if (q) {
     items = items.filter(x =>
       [x.birra, x.produttore, x.stile, x.dove].some(v => String(v).toLowerCase().includes(q))
     );
   }
-
   items.sort((a, b) => ordinaPer === 'voto'
     ? (b.voto - a.voto) || (b.ts - a.ts)
     : (b.ts - a.ts) || (b.voto - a.voto)
   );
 
   $('btnOrdina').textContent = ordinaPer === 'voto' ? 'Ordina: Voto' : 'Ordina: Data';
-  if (q) $('titoloElenco').textContent = `Risultati ricerca (${items.length})`;
-  else $('titoloElenco').textContent = vista === 'preferite'
-    ? `Le mie preferite (${items.length})`
-    : `Cronologia (${items.length})`;
+  $('titoloElenco').textContent = q
+    ? `Risultati ricerca (${items.length})`
+    : (vista === 'preferite' ? `Le mie preferite (${items.length})` : `Cronologia (${items.length})`);
 
   if (!items.length) {
     $('lista').innerHTML = `<div class="empty">${
@@ -281,9 +447,9 @@ function disegna() {
   }
 
   $('lista').innerHTML = items.map(x => `
-    <article class="beer-item">
-      ${x.foto
-        ? `<img class="beer-thumb" src="${x.foto}" alt="">`
+    <article class="beer-item" data-id="${pulito(x.id)}">
+      ${x.foto[0]
+        ? `<img class="beer-thumb" src="${x.foto[0]}" alt="">`
         : `<div class="beer-thumb" style="display:flex;align-items:center;justify-content:center;color:#e0ac4c">🍺</div>`}
       <div class="beer-body">
         <strong>${pulito(x.birra || x.stile)}</strong><br>
@@ -294,6 +460,101 @@ function disegna() {
     </article>
   `).join('');
 }
+
+function segnaEditVoto(n) {
+  editVotoVal = n;
+  $('editNumeroVoto').textContent = n ? n + '/5' : '';
+  $('editVoto').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.n <= n));
+}
+
+function aggiornaAnteprimaEditBicchiere() {
+  const key = $('editBicchiere').value;
+  const box = $('editAnteprimaBicchiere');
+  if (!key) { box.innerHTML = '<span>Calice</span>'; return; }
+  const info = BICCHIERI.find(b => b[0] === key);
+  const img = document.createElement('img');
+  img.src = `Immagini.bicchieri/${key}.webp`;
+  img.alt = info ? info[1] : key;
+  img.onerror = () => { box.innerHTML = `<span>${pulito(info ? info[1] : key)}</span>`; };
+  box.innerHTML = '';
+  box.appendChild(img);
+}
+
+function apriScheda(id) {
+  const item = caricaAssaggi().find(x => x.id === id);
+  if (!item) return;
+  schedaAperta = item;
+
+  $('modalTitolo').textContent = item.birra || item.stile;
+  $('modalMeta').textContent = `${item.stile} · ${item.data || 'Data n/d'}`;
+  $('modalFoto').innerHTML = item.foto.length
+    ? item.foto.map(f => `<img src="${f}" alt="">`).join('')
+    : '<span style="font-size:.8rem;color:#c7b9a5">Nessuna foto</span>';
+
+  segnaEditVoto(item.voto || 1);
+  editPrefVal = Boolean(item.preferita);
+  $('editPreferita').classList.toggle('on', editPrefVal);
+  $('editPreferita').setAttribute('aria-pressed', String(editPrefVal));
+
+  $('editBirra').value = item.birra;
+  $('editProduttore').value = item.produttore;
+  $('editDove').value = item.dove;
+  $('editBicchiere').value = item.bicchiere;
+  $('editCommento').value = item.commento;
+  aggiornaAnteprimaEditBicchiere();
+  $('modalScheda').hidden = false;
+}
+
+$('lista').onclick = e => {
+  const art = e.target.closest('.beer-item');
+  if (art) apriScheda(art.dataset.id);
+};
+$('chiudiModal').onclick = () => { $('modalScheda').hidden = true; schedaAperta = null; };
+$('editVoto').onclick = e => { const b = e.target.closest('button'); if (b) segnaEditVoto(+b.dataset.n); };
+$('editPreferita').onclick = () => {
+  editPrefVal = !editPrefVal;
+  $('editPreferita').classList.toggle('on', editPrefVal);
+  $('editPreferita').setAttribute('aria-pressed', String(editPrefVal));
+};
+$('editBtnCasa').onclick = () => { $('editDove').value = 'A casa'; };
+$('editBicchiere').onchange = aggiornaAnteprimaEditBicchiere;
+
+$('formModifica').onsubmit = e => {
+  e.preventDefault();
+  if (!schedaAperta) return;
+  const raw = leggiStore();
+  const arr = raw[schedaAperta.key];
+  if (!Array.isArray(arr) || !arr[schedaAperta.idx]) return;
+
+  const glassKey = $('editBicchiere').value;
+  arr[schedaAperta.idx] = {
+    ...arr[schedaAperta.idx],
+    voto: editVotoVal || 1,
+    preferita: editPrefVal,
+    birra: $('editBirra').value.trim(),
+    produttore: $('editProduttore').value.trim(),
+    dove: $('editDove').value.trim(),
+    bicchiere: glassKey,
+    commento: $('editCommento').value.trim()
+  };
+  salvaStore(raw);
+  if (glassKey) aggiornaBicchiereStore(glassKey, arr[schedaAperta.idx].foto?.[0] || '');
+  $('modalScheda').hidden = true;
+  schedaAperta = null;
+  disegna();
+};
+
+$('btnEliminaScheda').onclick = () => {
+  if (!schedaAperta || !confirm('Eliminare definitivamente questa degustazione?')) return;
+  const raw = leggiStore();
+  const arr = raw[schedaAperta.key];
+  if (!Array.isArray(arr)) return;
+  raw[schedaAperta.key] = arr.filter((_, i) => i !== schedaAperta.idx);
+  salvaStore(raw);
+  $('modalScheda').hidden = true;
+  schedaAperta = null;
+  disegna();
+};
 
 setVista(vista);
 
