@@ -79,7 +79,12 @@ input, select, textarea {
 .fav-btn.on { border-color: #ffd43b; background: rgba(255,212,59,.14); }
 .fav-btn.on svg { fill: #ffd43b; stroke: #ffd43b; }
 
-/* ANTEPRIMA BICCHIERE */
+/* ANTEPRIMA BICCHIERE + OPZIONI FOTO ALBUM */
+.glass-box {
+  display: grid; gap: 10px;
+  padding: 10px; border-radius: 12px;
+  border: 1px solid rgba(224,172,76,.35); background: rgba(28,23,18,.72);
+}
 .glass-row { display: grid; grid-template-columns: 1fr 64px; gap: 10px; align-items: end; }
 .glass-preview {
   width: 64px; height: 64px; border-radius: 10px;
@@ -88,6 +93,15 @@ input, select, textarea {
 }
 .glass-preview img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
 .glass-preview span { font-size: .66rem; font-weight: 700; color: #3B2314; text-align: center; padding: 4px; }
+.glass-album-opts { display: grid; gap: 8px; padding-top: 2px; }
+.check-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: .82rem; font-weight: 700; color: #f5ecdc; cursor: pointer;
+}
+.check-row input[type="checkbox"] {
+  width: 18px; height: 18px; margin: 0; accent-color: #e0ac4c; flex-shrink: 0; cursor: pointer;
+}
+.glass-photo-hint { font-size: .74rem; color: #dfd4c2; margin-top: -2px; }
 
 button { font: 700 .96rem 'Quicksand', sans-serif; min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid #e0ac4c; background: transparent; color: #f7d27c; cursor: pointer; }
 button.primary, #cookie button[data-scelta="si"] { background: #e0ac4c; color: #111; }
@@ -183,15 +197,29 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
         </label>
       </div>
 
-      <div class="glass-row">
-        <label class="field" style="margin:0">
-          <span>Forma bicchiere (facoltativo, alimenta i bicchieri)</span>
-          <select id="bicchiere">
-            <option value="">— Seleziona bicchiere —</option>
-          </select>
-        </label>
-        <div class="glass-preview" id="anteprimaBicchiere">
-          <span>Calice</span>
+      <div class="glass-box">
+        <div class="glass-row">
+          <label class="field" style="margin:0">
+            <span>Forma bicchiere (facoltativo)</span>
+            <select id="bicchiere">
+              <option value="">— Seleziona bicchiere —</option>
+            </select>
+          </label>
+          <div class="glass-preview" id="anteprimaBicchiere">
+            <span>Calice</span>
+          </div>
+        </div>
+
+        <div class="glass-album-opts" id="opzioniAlbumBicchiere" hidden>
+          <label class="check-row">
+            <input type="checkbox" id="usaFotoAlbum" checked>
+            <span>Usa foto per album bicchieri</span>
+          </label>
+          <label class="field" style="margin:0">
+            <span>Oppure carica foto dedicata del bicchiere (facoltativo)</span>
+            <input type="file" id="fotoBicchiere" accept="image/*">
+          </label>
+          <div class="glass-photo-hint">Utile se hai caricato solo una lattina o etichetta e vuoi salvare il calice separato.</div>
         </div>
       </div>
 
@@ -316,7 +344,6 @@ let stileCorrente = DATI.find(d => codice(d[0]) === paramS) || DATI[0];
 const HOP = '<svg class="hop ON" viewBox="0 0 24 24"><path d="M12 3c5 3 7 7 6 12l-6 6-6-6C5 10 7 6 12 3zM7 11l5 4 5-4M12 3v18"/></svg>';
 const CALICE = '<svg viewBox="0 0 24 24"><path d="M8 3h8c2 5 1 10-4 10S6 8 8 3zM12 13v7M8 21h8"/></svg>';
 
-// Popola select, datalist (catalogo + stili già inseriti) e bicchieri
 function aggiornaSuggerimentiStili() {
   const inseriti = Object.values(tutti).flat().map(a => a.stile).filter(Boolean);
   const nomiUnici = [...new Set([...DATI.map(d => d[0]), ...inseriti])];
@@ -345,7 +372,14 @@ $('btnPreferita').onclick = () => {
 function aggiornaAnteprimaBicchiere() {
   const key = $('bicchiere').value;
   const box = $('anteprimaBicchiere');
-  if (!key) { box.innerHTML = '<span>Calice</span>'; return; }
+  $('opzioniAlbumBicchiere').hidden = !key;
+  if (!key) {
+    box.innerHTML = '<span>Calice</span>';
+    $('fotoBicchiere').value = '';
+    $('usaFotoAlbum').checked = true;
+    $('usaFotoAlbum').disabled = false;
+    return;
+  }
   const info = BICCHIERI.find(b => b[0] === key);
   const img = document.createElement('img');
   img.src = `Immagini.bicchieri/${key}.webp`;
@@ -355,6 +389,17 @@ function aggiornaAnteprimaBicchiere() {
   box.appendChild(img);
 }
 $('bicchiere').onchange = aggiornaAnteprimaBicchiere;
+
+$('fotoBicchiere').onchange = () => {
+  const haFotoDed = Boolean($('fotoBicchiere').files && $('fotoBicchiere').files[0]);
+  if (haFotoDed) {
+    $('usaFotoAlbum').checked = false;
+    $('usaFotoAlbum').disabled = true;
+  } else {
+    $('usaFotoAlbum').disabled = false;
+    $('usaFotoAlbum').checked = true;
+  }
+};
 
 function aggiornaStileUI() {
   const k = codice(stileCorrente[0]);
@@ -419,30 +464,54 @@ function disegnaAssaggi() {
   }).join('');
 }
 
-function riduci(file) {
+function riduci(file, maxSide = 1200, quality = .78) {
   return new Promise((ok, errore) => {
     const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => {
-      const maxSide = 1200;
       const k = Math.min(1, maxSide / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
       c.width = Math.round(img.width * k);
       c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      ok(c.toDataURL('image/jpeg', .78));
+      ok(c.toDataURL('image/jpeg', quality));
     };
     img.onerror = errore;
     img.src = url;
   });
 }
 
-function aggiornaBicchiere(fileKey, fotoMini) {
+function riduciDataUrl(dataUrl, maxSide = 360, quality = .7) {
+  return new Promise((ok, errore) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      ok(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = errore;
+    img.src = dataUrl;
+  });
+}
+
+async function aggiornaBicchiere(fileKey, fotoAssaggio, fotoDedicataFile, usaFotoAlbum) {
   if (!fileKey) return;
-  const attuale = bicchieriStore[fileKey] || { n: 0, foto: fotoMini };
+  let fotoAlbum = '';
+  if (fotoDedicataFile) {
+    fotoAlbum = await riduci(fotoDedicataFile, 360, .7);
+  } else if (usaFotoAlbum && fotoAssaggio) {
+    fotoAlbum = await riduciDataUrl(fotoAssaggio, 360, .7);
+  }
+  const attuale = bicchieriStore[fileKey] || { n: 0, foto: fotoAlbum };
   bicchieriStore = {
     ...bicchieriStore,
-    [fileKey]: { n: Math.min(5, (attuale.n || 0) + 1), foto: fotoMini || attuale.foto }
+    [fileKey]: {
+      n: Math.min(5, (attuale.n || 0) + 1),
+      foto: fotoAlbum || attuale.foto || ''
+    }
   };
   try { localStorage.setItem('ibs_bicchieri', JSON.stringify(bicchieriStore)); } catch (e) {}
 }
@@ -460,8 +529,11 @@ $('modulo').onsubmit = async e => {
   const tasto = e.target.querySelector('.primary');
   tasto.disabled = true;
   try {
-    const fotoCompresse = await Promise.all(file.map(riduci));
+    const fotoCompresse = await Promise.all(file.map(f => riduci(f, 1200, .78)));
     const glassKey = $('bicchiere').value;
+    const fotoDed = $('fotoBicchiere').files && $('fotoBicchiere').files[0] ? $('fotoBicchiere').files[0] : null;
+    const usaAlbum = $('usaFotoAlbum').checked;
+
     const assaggio = {
       id: `${k}-${Date.now()}`,
       foto: fotoCompresse,
@@ -481,7 +553,7 @@ $('modulo').onsubmit = async e => {
     tutti = nuovo;
     sincronizzaPreferite(k, nuovaLista);
     aggiornaSuggerimentiStili();
-    if (glassKey) aggiornaBicchiere(glassKey, fotoCompresse[0]);
+    if (glassKey) await aggiornaBicchiere(glassKey, fotoCompresse[0], fotoDed, usaAlbum);
 
     e.target.reset();
     segnaVoto(0);
