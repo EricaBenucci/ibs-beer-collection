@@ -81,6 +81,12 @@ input, textarea {
   border: 1px solid rgba(224,172,76,.65); background: #1c1712; color: #fff;
   font: 600 .92rem 'Quicksand', sans-serif;
 }
+.tappa-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.tappa-chip {
+  min-height: 30px; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid rgba(224,172,76,.55); background: #14110e;
+  color: #f7d27c; font-size: .76rem; font-weight: 700; cursor: pointer;
+}
 
 h2 { font-size: .95rem; color: #e0ac4c; text-transform: uppercase; margin: 14px 0 8px; }
 .griglia { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -97,8 +103,6 @@ h2 { font-size: .95rem; color: #e0ac4c; text-transform: uppercase; margin: 14px 
   background: #1c1712; padding: 8px; margin-bottom: 6px; font-size: .84rem;
 }
 .attivita img { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
-.rules-link { margin: 10px 0 0; font-size: .82rem; }
-.rules-link a { color: #f7d27c; text-decoration: underline; }
 
 footer { text-align: center; padding: 14px; font-size: .74rem; background: rgba(0,0,0,.88); margin-top: 10px; }
 footer a, #cookie a { color: #e0ac4c; }
@@ -162,7 +166,21 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
         <label class="check-opt"><input type="checkbox" id="chkF"> Femmina</label>
       </div>
       <label>Bio<textarea id="fBio" maxlength="160" rows="2" placeholder="Racconta la tua passione birraria..."></textarea></label>
-      <label>Prossima tappa?<input id="fTappa" maxlength="80" placeholder="Es. Pub, città o stile da provare"></label>
+      <label>La tua prossima tappa?
+        <input id="fTappa" list="opzioniTappa" maxlength="80" placeholder="Scrivi liberamente o scegli...">
+        <datalist id="opzioniTappa">
+          <option value="In viaggio!"></option>
+          <option value="Ci vediamo al pub!"></option>
+          <option value="Una bella degustazione!"></option>
+          <option value="Frigorifero...me lo merito!"></option>
+        </datalist>
+        <div class="tappa-chips" id="chipTappa">
+          <button type="button" class="tappa-chip" data-val="In viaggio!">In viaggio!</button>
+          <button type="button" class="tappa-chip" data-val="Ci vediamo al pub!">Ci vediamo al pub!</button>
+          <button type="button" class="tappa-chip" data-val="Una bella degustazione!">Una bella degustazione!</button>
+          <button type="button" class="tappa-chip" data-val="Frigorifero...me lo merito!">Frigorifero...me lo merito!</button>
+        </div>
+      </label>
       <div class="btn-row">
         <button type="submit">Salva</button>
         <button type="button" class="ghost" id="annulla">Annulla</button>
@@ -174,7 +192,6 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
     <h2>Ultime attività</h2>
     <div id="attivita"></div>
-    <p class="rules-link"><a href="classifiche.html#regole">Regole del gioco ›</a></p>
   </section>
 </main>
 
@@ -255,7 +272,7 @@ function disegna() {
   $('punti').innerHTML = `<strong>${punti}</strong> punti` + (puntiQuiz ? ` <span style="font-size:.78rem;color:#dfd4c2">(di cui ${puntiQuiz} quiz)</span>` : '');
   $('bio').textContent = profilo.bio || '';
   $('bio').hidden = !profilo.bio;
-  $('tappa').textContent = profilo.tappa ? 'Prossima tappa? ' + profilo.tappa : '';
+  $('tappa').textContent = profilo.tappa ? 'La tua prossima tappa? ' + profilo.tappa : '';
   $('tappa').hidden = !profilo.tappa;
   $('barra').value = Math.min(100, (punti / prossimo[0]) * 100);
 
@@ -306,6 +323,13 @@ function chiudiModifica() {
 
 $('modifica').onclick = apriModifica;
 $('annulla').onclick = chiudiModifica;
+
+$('chipTappa').onclick = e => {
+  const chip = e.target.closest('.tappa-chip');
+  if (!chip) return;
+  $('fTappa').value = chip.dataset.val;
+  $('fTappa').focus();
+};
 
 $('chkM').onchange = () => { if ($('chkM').checked) $('chkF').checked = false; };
 $('chkF').onchange = () => { if ($('chkF').checked) $('chkM').checked = false; };
