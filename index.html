@@ -49,7 +49,14 @@ header a span {
   text-transform: uppercase;
 }
 header .logo-center { padding: 0 4px; }
-header .logo-center img { height: 54px; width: auto; display: block; }
+header .logo-center img {
+  height: 64px;
+  width: 64px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #e0ac4c;
+  display: block;
+}
 
 /* QUIZ LAMPEGGIANTE QUANDO ATTIVO */
 .quiz-link { position: relative; }
@@ -104,36 +111,23 @@ h1 { margin: 2px 0; font-size: 1.32rem; color: #e0ac4c; letter-spacing: .4px; }
 .card-btn svg { width: 38px; height: 38px; color: #f7d27c; filter: drop-shadow(0 2px 5px rgba(0,0,0,.9)); }
 .card-btn b { color: #f7d27c; font-size: .9rem; line-height: 1.2; text-transform: uppercase; }
 
-/* ICONA SPECIALE "+ AGGIUNGI BIRRA" CON CALICE A COLORI + GRANDE PIÙ */
+/* ICONA "+ AGGIUNGI BIRRA" PULITA (SENZA CERCHIO/FETTA SUL CALICE) */
 .add-beer-icon {
-  position: relative;
-  width: 48px;
-  height: 48px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 4px;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,.9));
 }
-.add-beer-icon svg.chalice { width: 44px; height: 44px; }
-.add-beer-icon .plus-badge {
-  position: absolute;
-  top: -3px;
-  right: -5px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #e0ac4c;
-  color: #111;
-  font-size: 1.15rem;
+.add-beer-icon .plus-glyph {
+  font-size: 2rem;
   font-weight: 700;
   line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 6px rgba(0,0,0,.85);
+  color: #f7d27c;
   text-shadow: none;
 }
+.add-beer-icon svg.chalice { width: 40px; height: 40px; }
 
-/* ULTIMA BIRRA ASSAGGIATA */
+/* ULTIME BIRRE ASSAGGIATE */
 .last-wrap { margin-top: 14px; text-align: left; }
 .section-label { display: block; font-size: .82rem; font-weight: 700; color: #e0ac4c; margin-bottom: 6px; }
 .last-card {
@@ -194,7 +188,7 @@ nav a {
   line-height: 1.05;
 }
 nav a svg { width: 21px; height: 21px; }
-nav a img.nav-school-logo { width: 22px; height: 22px; object-fit: contain; border-radius: 4px; }
+nav a img.nav-school-logo { width: 24px; height: 24px; object-fit: cover; border-radius: 5px; }
 nav a[aria-current] { color: #e0ac4c; }
 
 /* GROSSO TASTO CENTRALE "+ AGGIUNGI BIRRA" */
@@ -300,12 +294,12 @@ nav a.nav-add .plus-circle svg { width: 28px; height: 28px; stroke-width: 2.5; }
 
       <a class="card-btn" href="stile.html" style="background-image:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.86)),url('img/home/bicchieri.webp')">
         <span class="add-beer-icon" aria-hidden="true">
+          <span class="plus-glyph">+</span>
           <svg class="chalice" viewBox="0 0 48 48">
             <path d="M15 8h18c1.5 9 0 17-9 17S13.5 17 15 8z" fill="#e0ac4c" stroke="#fff6df" stroke-width="2"/>
             <path d="M15.3 11.5h17.4" stroke="#fffdf7" stroke-width="3.2"/>
             <path d="M24 25v13M16 40h16" stroke="#f7d27c" stroke-width="2.4"/>
           </svg>
-          <span class="plus-badge">+</span>
         </span>
         <b>+ AGGIUNGI BIRRA</b>
       </a>
@@ -322,7 +316,7 @@ nav a.nav-add .plus-circle svg { width: 28px; height: 28px; stroke-width: 2.5; }
     </div>
 
     <div class="last-wrap">
-      <span class="section-label">Ultima birra assaggiata</span>
+      <span class="section-label">Ultime birre assaggiate</span>
       <a class="last-card" href="stile.html" id="ultimaBirraBox">
         <div class="last-thumb" id="ultimaBirraImg">
           <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
@@ -340,7 +334,7 @@ nav a.nav-add .plus-circle svg { width: 28px; height: 28px; stroke-width: 2.5; }
 
 <nav aria-label="Menu principale">
   <a href="https://italianbeerschool.it" target="_blank" rel="noopener">
-    <img class="nav-school-logo" src="favicon.png" alt="">
+    <img class="nav-school-logo" src="logonew.jpg" alt="IBS Italian Beer School">
     <span>Home Scuola</span>
   </a>
 
