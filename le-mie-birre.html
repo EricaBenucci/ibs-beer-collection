@@ -72,9 +72,18 @@ h1 { margin: 2px 0 12px; font-size: 1.38rem; color: #e0ac4c; letter-spacing: .4p
 .grid-top .tile.tile-bicchieri {
   background-image: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.86)), url('immagini-sito/immaginebicchieri.webp');
 }
+.grid-bottom .tile.tile-preferite {
+  background-image: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.86)), url('immagini-sito/birre-preferite.webp');
+}
+.grid-bottom .tile.tile-pub {
+  background-image: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.86)), url('immagini-sito/pub-birrifici-visitati.webp');
+}
 .tile:hover, .tile.active { border-color: #ffd43b; }
-.grid-bottom .tile:hover, .grid-bottom .tile.active {
-  background: linear-gradient(rgba(224,172,76,.22), rgba(0,0,0,.88)), #241d15;
+.grid-bottom .tile.tile-preferite:hover, .grid-bottom .tile.tile-preferite.active {
+  background-image: linear-gradient(rgba(224,172,76,.18), rgba(0,0,0,.88)), url('immagini-sito/birre-preferite.webp');
+}
+.grid-bottom .tile.tile-pub:hover, .grid-bottom .tile.tile-pub.active {
+  background-image: linear-gradient(rgba(224,172,76,.18), rgba(0,0,0,.88)), url('immagini-sito/pub-birrifici-visitati.webp');
 }
 .grid-top .tile.tile-stili:hover {
   background-image: linear-gradient(rgba(224,172,76,.18), rgba(0,0,0,.88)), url('immagini-sito/immaginestili.webp');
@@ -219,7 +228,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
     <h1>LE MIE BIRRE ASSAGGIATE</h1>
 
     <div class="search-wrap">
-      <input id="ricerca" type="search" placeholder="Cerca nome, produttore, stile, luogo o note..." autocomplete="off">
+      <input id="ricerca" type="search" placeholder="Cerca nome, produttore, stile, luogo..." autocomplete="off">
       <button type="button" class="search-clear" id="pulisciRicerca" aria-label="Pulisci ricerca" hidden>✕</button>
     </div>
 
@@ -239,11 +248,11 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
     </div>
 
     <div class="grid-bottom">
-      <button type="button" class="tile" id="btnPreferite" data-vista="preferite">
+      <button type="button" class="tile tile-preferite" id="btnPreferite" data-vista="preferite">
         <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.5-9.6C.9 7.5 3.6 4 7.3 4c2.1 0 3.7 1.1 4.7 2.5C13 5.1 14.6 4 16.7 4c3.7 0 6.4 3.5 4.8 7.4C19.5 16.3 12 21 12 21z"/></svg>
         <span>BIRRE PREFERITE</span>
       </button>
-      <button type="button" class="tile" id="btnPubVisitati" data-vista="pub">
+      <button type="button" class="tile tile-pub" id="btnPubVisitati" data-vista="pub">
         <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
         <span>I MIEI PUB E BIRRIFICI VISITATI</span>
       </button>
