@@ -52,6 +52,18 @@ main { max-width: 620px; margin: 0 auto; padding: 10px; }
 }
 #fFoto { display: none; }
 
+.preset-box {
+  width: 100%; max-width: 440px; margin-top: 6px; padding: 10px;
+  border-radius: 12px; background: #1c1712; border: 1px solid rgba(224,172,76,.35);
+}
+.preset-grid { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.preset-btn {
+  padding: 4px; border-radius: 50%; width: 52px; height: 52px; min-height: 52px;
+  background: #120f0c; border: 2px solid rgba(224,172,76,.5); overflow: hidden;
+}
+.preset-btn.is-selected { border-color: #f7d27c; box-shadow: 0 0 0 2px rgba(247,210,124,.35); }
+.preset-btn img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+
 h1 { margin: 2px 0; font-size: 1.45rem; color: #fff; }
 .nick-input {
   max-width: 280px; text-align: center; font-size: 1.15rem; font-weight: 700;
@@ -61,6 +73,7 @@ h1 { margin: 2px 0; font-size: 1.45rem; color: #fff; }
 .grado { display: inline-block; background: #e0ac4c; color: #111; border-radius: 20px; padding: 4px 12px; font-weight: 700; font-size: .84rem; }
 .meta-line { margin: 2px 0; font-size: .88rem; color: #efe6d6; }
 .meta-line strong { color: #e0ac4c; }
+.readonly-note { margin: 4px 0; padding: 6px 10px; border-radius: 10px; background: rgba(224,172,76,.14); border: 1px solid rgba(224,172,76,.4); font-size: .82rem; color: #f7d27c; }
 progress { width: 100%; height: 8px; accent-color: #e0ac4c; margin: 4px 0 2px; }
 .manca { margin: 0 0 8px; font-size: .78rem; color: #dfd4c2; }
 
@@ -154,11 +167,13 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 <main>
   <section class="box">
     <div class="hero-compact">
-      <label class="avatar-picker" for="fFoto" title="Cambia foto profilo">
+      <label class="avatar-picker" id="avatarLabel" for="fFoto" title="Cambia foto profilo">
         <img class="foto" id="avatar" alt="Foto profilo">
-        <span class="avatar-badge">Foto</span>
+        <span class="avatar-badge" id="avatarBadge">Foto</span>
       </label>
       <input id="fFoto" type="file" accept="image/*">
+
+      <p class="readonly-note" id="avvisoAltroUtente" hidden>Stai visualizzando il profilo di un altro utente (sola lettura).</p>
 
       <h1 id="nome"></h1>
       <input id="fNome" class="nick-input" maxlength="30" placeholder="Scrivi il tuo nickname..." hidden>
@@ -170,7 +185,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
       <progress id="barra" max="100"></progress>
       <p class="manca" id="manca"></p>
 
-      <div class="auth-box">
+      <div class="auth-box" id="authBox">
         <p class="auth-status" id="statoAuth">Account non collegato (salvataggio solo locale)</p>
         <div class="btn-row">
           <button type="button" class="btn-google" id="loginGoogle">Accedi / Registrati con Google</button>
@@ -178,8 +193,17 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
         </div>
       </div>
 
-      <div class="btn-row">
+      <div class="btn-row" id="azioniProprie">
         <button type="button" id="modifica">Modifica profilo</button>
+        <button type="button" class="ghost" id="btnCambiaFoto">Cambia foto</button>
+      </div>
+
+      <div class="preset-box" id="presetBox" hidden>
+        <div style="font-size:.8rem;color:#f7d27c;font-weight:700">Scegli un avatar condiviso (PC e cell) o carica una foto locale:</div>
+        <div class="preset-grid" id="presetGrid"></div>
+        <div class="btn-row" style="margin-top:8px">
+          <button type="button" class="ghost" id="btnFileLocale">Carica da dispositivo</button>
+        </div>
       </div>
     </div>
 
@@ -238,7 +262,6 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
-// Promemoria futuro (PC): se vuoi riattivare il calcolo da degustazioni remote, collega qui un riepilogo da Supabase.
 const PAESI = [
   'Witbier,Lambic,Gueuze,Kriek,Framboise,Flanders Red Ale,Saison,Belgian Golden Strong Ale,Belgian Single,Belgian Dubbel,Belgian Tripel,Belgian Dark Strong Ale',
   'Sahti','Bière de Garde',
@@ -255,6 +278,15 @@ const TITOLI = {
   f: ['Studentella di birra','Assetata in carriera','Appassionata','Viaggiatrice','Guru della Birra']
 };
 
+const AVATAR_PRESET = [
+  'LogoMyBeersCollection.webp',
+  'immagini-sito/livello-1-studentello.webp',
+  'immagini-sito/livello-2-assetato.webp',
+  'immagini-sito/livello-3-appassionato.webp',
+  'immagini-sito/livello-4-viaggiatore.webp',
+  'immagini-sito/livello-5-guru.webp'
+];
+
 const sb = (window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_KEY !== 'undefined')
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
   : null;
@@ -265,9 +297,21 @@ const pulito = s => String(s || '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(
 const leggi = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
 const VUOTA = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#8d7866"><circle cx="12" cy="9" r="4"/><path d="M4 22c0-10 16-10 16 0z"/></svg>');
 
+const requestedId = new URLSearchParams(location.search).get('id');
 let utenteCorrente = null;
+let isAltroUtente = false;
 let profilo = leggi('ibs_profilo');
+let profiloAltro = null;
+let statsAltro = null;
 let bozzaFoto = '';
+
+function renderPresetGrid() {
+  const corrente = bozzaFoto || profilo.foto || '';
+  $('presetGrid').innerHTML = AVATAR_PRESET.map(src => {
+    const sel = corrente === src ? 'is-selected' : '';
+    return `<button type="button" class="preset-btn ${sel}" data-src="${pulito(src)}" title="${pulito(src)}"><img src="${pulito(src)}" alt=""></button>`;
+  }).join('');
+}
 
 function leggiPuntiQuiz() {
   try {
@@ -277,7 +321,7 @@ function leggiPuntiQuiz() {
   return Number(profilo.puntiQuiz) || 0;
 }
 
-function calcolaPuntiELivello(stili, bicchieri) {
+function calcolaPuntiELivello(stili, bicchieri, puntiQuizOverride) {
   const assaggi = Object.values(stili).flat();
   const nStili = Object.values(stili).filter(l => Array.isArray(l) && l.length).length;
   const nBic = Object.keys(bicchieri).length;
@@ -285,7 +329,7 @@ function calcolaPuntiELivello(stili, bicchieri) {
   const diversi = k => new Set(assaggi.map(a => (a[k] || '').trim().toLowerCase()).filter(Boolean)).size;
   const pub = diversi('dove') || diversi('pub');
   const birrifici = diversi('produttore') || diversi('birrificio');
-  const puntiQuiz = leggiPuntiQuiz();
+  const puntiQuiz = typeof puntiQuizOverride === 'number' ? puntiQuizOverride : leggiPuntiQuiz();
   const punti = assaggi.length + nStili * 2 + Object.values(bicchieri).reduce((t, b) => t + 2 + (b.n || 0), 0) + (pub + birrifici) * 3 + puntiQuiz;
 
   const ho = [punti, nStili, nBic, nPaesi, pub];
@@ -295,24 +339,34 @@ function calcolaPuntiELivello(stili, bicchieri) {
 }
 
 function disegna() {
-  const stili = leggi('ibs_stili');
-  const bicchieri = leggi('ibs_bicchieri');
-  const usaRemoti = Boolean(utenteCorrente);
+  const attivo = isAltroUtente && profiloAltro ? profiloAltro : profilo;
+  const stili = isAltroUtente ? (statsAltro?.stili || {}) : leggi('ibs_stili');
+  const bicchieri = isAltroUtente ? (statsAltro?.bicchieri || {}) : leggi('ibs_bicchieri');
+  const usaRemoti = isAltroUtente || Boolean(utenteCorrente);
 
-  const { punti, liv, nStili, nBic, nPaesi, pub, ho, puntiQuiz } = calcolaPuntiELivello(stili, bicchieri);
-  const puntiMostrati = usaRemoti && typeof profilo.points === 'number' && profilo.points > 0 ? profilo.points : punti;
-  const livMostrato = usaRemoti && typeof profilo.level === 'number' && profilo.level > 0 ? profilo.level - 1 : liv;
+  const { punti, liv, nStili, nBic, nPaesi, pub, ho, puntiQuiz } = calcolaPuntiELivello(stili, bicchieri, isAltroUtente ? 0 : undefined);
+  const puntiMostrati = usaRemoti && typeof attivo.points === 'number' && (isAltroUtente || attivo.points > 0) ? attivo.points : punti;
+  const livMostrato = usaRemoti && typeof attivo.level === 'number' && attivo.level > 0 ? attivo.level - 1 : liv;
   const prossimo = LIVELLI[Math.min(livMostrato + 1, 4)];
-  const titoli = TITOLI[profilo.genere || ''] || TITOLI[''];
+  const titoli = TITOLI[attivo.genere || ''] || TITOLI[''];
 
-  $('avatar').src = bozzaFoto || profilo.foto || VUOTA;
-  $('nome').textContent = profilo.nome || 'Nickname';
+  $('avvisoAltroUtente').hidden = !isAltroUtente;
+  $('authBox').hidden = isAltroUtente;
+  $('azioniProprie').hidden = isAltroUtente;
+  $('avatarBadge').hidden = isAltroUtente;
+  if (isAltroUtente) {
+    $('presetBox').hidden = true;
+    $('modulo').hidden = true;
+  }
+
+  $('avatar').src = (!isAltroUtente && bozzaFoto) ? bozzaFoto : (attivo.foto || VUOTA);
+  $('nome').textContent = attivo.nome || 'Nickname';
   $('grado').textContent = `${titoli[livMostrato]} • Livello ${livMostrato + 1}`;
-  $('punti').innerHTML = `<strong>${puntiMostrati}</strong> punti` + (puntiQuiz ? ` <span style="font-size:.78rem;color:#dfd4c2">(di cui ${puntiQuiz} quiz)</span>` : '');
-  $('bio').textContent = profilo.bio || '';
-  $('bio').hidden = !profilo.bio;
-  $('tappa').textContent = profilo.tappa ? 'La tua prossima tappa? ' + profilo.tappa : '';
-  $('tappa').hidden = !profilo.tappa;
+  $('punti').innerHTML = `<strong>${puntiMostrati}</strong> punti` + (!isAltroUtente && puntiQuiz ? ` <span style="font-size:.78rem;color:#dfd4c2">(di cui ${puntiQuiz} quiz)</span>` : '');
+  $('bio').textContent = attivo.bio || '';
+  $('bio').hidden = !attivo.bio;
+  $('tappa').textContent = attivo.tappa ? 'La tua prossima tappa? ' + attivo.tappa : '';
+  $('tappa').hidden = !attivo.tappa;
   $('barra').value = Math.min(100, (puntiMostrati / prossimo[0]) * 100);
 
   const nomi = ['punti','stili','bicchieri','Paesi','pub'];
@@ -325,6 +379,48 @@ function disegna() {
     ['pub-birrifici.html', pub, 'Pub'],
     ['paesi.html', nPaesi, 'Paesi']
   ].map(([u, n, t]) => `<a class="medaglia" href="${u}"><b>${n}</b>${t}</a>`).join('');
+
+  renderPresetGrid();
+}
+
+async function caricaProfiloAltro(uid) {
+  isAltroUtente = true;
+  if (!sb) {
+    profiloAltro = { nome: 'Utente', points: 0, level: 1 };
+    disegna();
+    return;
+  }
+  const { data: row } = await sb
+    .from('profiles')
+    .select('id, nickname, avatar_url, gender, bio, next_stop, points, level')
+    .eq('id', uid)
+    .maybeSingle();
+
+  if (row) {
+    profiloAltro = {
+      nome: row.nickname || 'Utente',
+      foto: row.avatar_url || '',
+      genere: row.gender || '',
+      bio: row.bio || '',
+      tappa: row.next_stop || '',
+      points: row.points ?? 0,
+      level: row.level ?? 1
+    };
+    const { data: tastings } = await sb
+      .from('tastings')
+      .select('style_slug, brewery, pub_name')
+      .eq('user_id', uid);
+    const stiliMap = {};
+    (tastings || []).forEach(t => {
+      const k = t.style_slug || 'altro';
+      if (!stiliMap[k]) stiliMap[k] = [];
+      stiliMap[k].push({ produttore: t.brewery || '', dove: t.pub_name || '' });
+    });
+    statsAltro = { stili: stiliMap, bicchieri: {} };
+  } else {
+    profiloAltro = { nome: 'Profilo non trovato', points: 0, level: 1 };
+  }
+  disegna();
 }
 
 async function sincronizzaDaSupabase(user) {
@@ -351,8 +447,8 @@ async function sincronizzaDaSupabase(user) {
       genere: rows.gender || profilo.genere || '',
       bio: rows.bio || profilo.bio || '',
       tappa: rows.next_stop || profilo.tappa || '',
-      points: rows.points ?? 0,
-      level: rows.level ?? 1
+      points: rows.points ?? profilo.points ?? 0,
+      level: rows.level ?? profilo.level ?? 1
     };
   } else {
     profilo = {
@@ -367,8 +463,6 @@ async function sincronizzaDaSupabase(user) {
       gender: profilo.genere || null,
       bio: profilo.bio || null,
       next_stop: profilo.tappa || null,
-      points: 0,
-      level: 1,
       updated_at: new Date().toISOString()
     }, { onConflict: 'id' });
   }
@@ -379,6 +473,7 @@ async function sincronizzaDaSupabase(user) {
 
 async function aggiornaStatoAuth(user) {
   utenteCorrente = user || null;
+  if (isAltroUtente) return;
   if (user) {
     $('statoAuth').innerHTML = `Collegato con Google: <strong>${pulito(user.email || '')}</strong>`;
     $('loginGoogle').hidden = true;
@@ -407,7 +502,35 @@ $('logoutGoogle').onclick = async () => {
   if (error) alert('Errore uscita: ' + error.message);
 };
 
+$('btnCambiaFoto').onclick = () => {
+  if (isAltroUtente) return;
+  $('presetBox').hidden = !$('presetBox').hidden;
+  renderPresetGrid();
+};
+
+$('btnFileLocale').onclick = () => {
+  if (!isAltroUtente) $('fFoto').click();
+};
+
+$('presetGrid').onclick = async e => {
+  const btn = e.target.closest('.preset-btn');
+  if (!btn || isAltroUtente) return;
+  const src = btn.dataset.src;
+  bozzaFoto = src;
+  profilo = { ...profilo, foto: src };
+  try { localStorage.setItem('ibs_profilo', JSON.stringify(profilo)); } catch (err) {}
+  if (sb && utenteCorrente) {
+    const { error } = await sb.from('profiles').update({
+      avatar_url: src,
+      updated_at: new Date().toISOString()
+    }).eq('id', utenteCorrente.id);
+    if (error) alert('Avatar salvato in locale, errore Supabase: ' + error.message);
+  }
+  disegna();
+};
+
 function apriModifica() {
+  if (isAltroUtente) return;
   bozzaFoto = '';
   $('modulo').hidden = false;
   $('fNome').hidden = false;
@@ -458,6 +581,7 @@ function riduci(file) {
 }
 
 $('fFoto').onchange = async () => {
+  if (isAltroUtente) return;
   const f = $('fFoto').files && $('fFoto').files[0];
   if (!f) return;
   try {
@@ -471,30 +595,34 @@ $('fFoto').onchange = async () => {
 
 $('modulo').onsubmit = async e => {
   e.preventDefault();
+  if (isAltroUtente) return;
   try {
     const genere = $('chkM').checked ? 'm' : ($('chkF').checked ? 'f' : '');
+    const fotoFinale = bozzaFoto || profilo.foto || '';
     const nuovo = {
       ...profilo,
       nome: $('fNome').value.trim(),
       genere,
       bio: $('fBio').value.trim(),
       tappa: $('fTappa').value.trim(),
-      foto: bozzaFoto || profilo.foto || ''
+      foto: fotoFinale
     };
     localStorage.setItem('ibs_profilo', JSON.stringify(nuovo));
     profilo = nuovo;
 
     if (sb && utenteCorrente) {
-      const fotoRemota = (nuovo.foto && !nuovo.foto.startsWith('data:')) ? nuovo.foto : null;
-      const { error } = await sb.from('profiles').upsert({
+      const payload = {
         id: utenteCorrente.id,
         nickname: nuovo.nome || 'Beer Lover',
-        avatar_url: fotoRemota,
         gender: genere || null,
         bio: nuovo.bio || null,
         next_stop: nuovo.tappa || null,
         updated_at: new Date().toISOString()
-      }, { onConflict: 'id' });
+      };
+      if (fotoFinale && !fotoFinale.startsWith('data:')) {
+        payload.avatar_url = fotoFinale;
+      }
+      const { error } = await sb.from('profiles').upsert(payload, { onConflict: 'id' });
       if (error) alert('Salvato in locale, ma errore su Supabase: ' + error.message);
     }
 
@@ -507,7 +635,9 @@ $('modulo').onsubmit = async e => {
 addEventListener('pageshow', disegna);
 disegna();
 
-if (sb) {
+if (requestedId) {
+  caricaProfiloAltro(requestedId);
+} else if (sb) {
   sb.auth.getSession().then(({ data }) => aggiornaStatoAuth(data?.session?.user || null));
   sb.auth.onAuthStateChange((_event, session) => aggiornaStatoAuth(session?.user || null));
 } else {
