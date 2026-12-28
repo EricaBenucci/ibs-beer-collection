@@ -157,7 +157,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
 <script>
 // Promemoria futuro (PC): collegare #lista ai primi 5 profili da Supabase (vista/tabella classifica) con RLS in lettura.
-const CARTELLA_LIVELLI = 'Immagini-Livelli/';
+const CARTELLA_LIVELLI = 'immagini-sito/';
 const $ = id => document.getElementById(id);
 const leggi = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
 const pulito = s => String(s || '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
