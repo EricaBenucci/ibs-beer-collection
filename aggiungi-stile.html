@@ -515,19 +515,23 @@ $('modulo').onsubmit = async e => {
         erroreUpload = upErr.message || String(upErr);
       }
 
+      const tags = [
+        doveNome ? `dove:${doveNome}` : null,
+        `data:${dataIT}`,
+        preferita ? 'preferita' : null
+      ].filter(Boolean);
+
       const payload = {
         user_id: utenteCorrente.id,
-        style_slug: k,
-        style_name: stileCorrente[0],
+        style_id: k,
         beer_name: birraNome || stileCorrente[0],
-        brewery: produttoreNome,
-        glass_key: glassKey,
+        brewery_name: produttoreNome,
+        glass_id: glassKey,
         rating: voto,
-        location: doveNome,
-        is_favorite: preferita,
-        photo_url: urlFoto[0],
-        tasted_at: dataIT,
-        notes: commentoTesto
+        photo_url_1: urlFoto[0],
+        photo_url_2: urlFoto[1],
+        comment: commentoTesto,
+        tags
       };
 
       const { data: inserted, error } = await sb
