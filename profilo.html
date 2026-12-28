@@ -321,13 +321,13 @@ function leggiPuntiQuiz() {
   return Number(profilo.puntiQuiz) || 0;
 }
 
-function calcolaPuntiELivello(stili, bicchieri, puntiQuizOverride) {
+function calcolaPuntiELivello(stili, bicchieri, puntiQuizOverride, pubCountOverride) {
   const assaggi = Object.values(stili).flat();
   const nStili = Object.values(stili).filter(l => Array.isArray(l) && l.length).length;
   const nBic = Object.keys(bicchieri).length;
   const nPaesi = PAESI.filter(p => p.some(s => (stili[codice(s)] || []).length)).length;
   const diversi = k => new Set(assaggi.map(a => (a[k] || '').trim().toLowerCase()).filter(Boolean)).size;
-  const pub = diversi('dove') || diversi('pub');
+  const pub = typeof pubCountOverride === 'number' ? pubCountOverride : (diversi('dove') || diversi('pub'));
   const birrifici = diversi('produttore') || diversi('birrificio');
   const puntiQuiz = typeof puntiQuizOverride === 'number' ? puntiQuizOverride : leggiPuntiQuiz();
   const punti = assaggi.length + nStili * 2 + Object.values(bicchieri).reduce((t, b) => t + 2 + (b.n || 0), 0) + (pub + birrifici) * 3 + puntiQuiz;
@@ -344,7 +344,16 @@ function disegna() {
   const bicchieri = isAltroUtente ? (statsAltro?.bicchieri || {}) : leggi('ibs_bicchieri');
   const usaRemoti = isAltroUtente || Boolean(utenteCorrente);
 
-  const { punti, liv, nStili, nBic, nPaesi, pub, ho, puntiQuiz } = calcolaPuntiELivello(stili, bicchieri, isAltroUtente ? 0 : undefined);
+  const pubOverride = isAltroUtente && typeof statsAltro?.pubCountOverride === 'number'
+    ? statsAltro.pubCountOverride
+    : undefined;
+
+  const { punti, liv, nStili, nBic, nPaesi, pub, ho, puntiQuiz } = calcolaPuntiELivello(
+    stili,
+    bicchieri,
+    isAltroUtente ? 0 : undefined,
+    pubOverride
+  );
   const puntiMostrati = usaRemoti && typeof attivo.points === 'number' && (isAltroUtente || attivo.points > 0) ? attivo.points : punti;
   const livMostrato = usaRemoti && typeof attivo.level === 'number' && attivo.level > 0 ? attivo.level - 1 : liv;
   const prossimo = LIVELLI[Math.min(livMostrato + 1, 4)];
@@ -408,15 +417,19 @@ async function caricaProfiloAltro(uid) {
     };
     const { data: tastings } = await sb
       .from('tastings')
-      .select('style_slug, brewery, pub_name')
+      .select('style_id, brewery_name, pub_id, glass_id')
       .eq('user_id', uid);
     const stiliMap = {};
+    const pubSet = new Set();
+    const bicMap = {};
     (tastings || []).forEach(t => {
-      const k = t.style_slug || 'altro';
+      const k = t.style_id || 'altro';
       if (!stiliMap[k]) stiliMap[k] = [];
-      stiliMap[k].push({ produttore: t.brewery || '', dove: t.pub_name || '' });
+      stiliMap[k].push({ produttore: t.brewery_name || '', dove: t.pub_id || '' });
+      if (t.pub_id) pubSet.add(String(t.pub_id));
+      if (t.glass_id) bicMap[String(t.glass_id)] = { n: 1 };
     });
-    statsAltro = { stili: stiliMap, bicchieri: {} };
+    statsAltro = { stili: stiliMap, bicchieri: bicMap, pubCountOverride: pubSet.size };
   } else {
     profiloAltro = { nome: 'Profilo non trovato', points: 0, level: 1 };
   }
