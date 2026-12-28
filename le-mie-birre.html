@@ -291,7 +291,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
       <label class="field">
         <span>Nome birra</span>
-        <input id="editBirra" maxlength="80" placeholder="Nome  in etichetta">
+        <input id="editBirra" maxlength="80" placeholder="Nome in etichetta">
       </label>
 
       <label class="field">
@@ -413,6 +413,8 @@ function aggiornaBicchiereStore(fileKey, fotoMini) {
 
 let cloudAssaggi = null;
 let cloudPubs = null;
+let cloudCaricato = false;
+let cloudPubsCaricato = false;
 
 function caricaAssaggiLocali() {
   const raw = leggiStore();
@@ -443,7 +445,8 @@ function caricaAssaggiLocali() {
 }
 
 function caricaAssaggi() {
-  return Array.isArray(cloudAssaggi) && cloudAssaggi.length ? cloudAssaggi : caricaAssaggiLocali();
+  if (cloudCaricato && Array.isArray(cloudAssaggi)) return cloudAssaggi;
+  return caricaAssaggiLocali();
 }
 
 function caricaPubVisitatiLocali() {
@@ -471,7 +474,8 @@ function caricaPubVisitatiLocali() {
 }
 
 function caricaPubVisitati() {
-  return Array.isArray(cloudPubs) && cloudPubs.length ? cloudPubs : caricaPubVisitatiLocali();
+  if (cloudPubsCaricato && Array.isArray(cloudPubs)) return cloudPubs;
+  return caricaPubVisitatiLocali();
 }
 
 const params = new URLSearchParams(location.search);
@@ -653,12 +657,14 @@ $('formModifica').onsubmit = async e => {
   if (typeof window.__ibsSyncUpdateTasting === 'function' && schedaAperta.cloudId) {
     try {
       await window.__ibsSyncUpdateTasting(schedaAperta.cloudId, aggiornato, schedaAperta);
+      if (Array.isArray(cloudAssaggi)) {
+        cloudAssaggi = cloudAssaggi.map(x => x.cloudId === schedaAperta.cloudId ? { ...x, ...aggiornato } : x);
+      }
     } catch (err) {
       console.warn('Sync modifica su Supabase non riuscita (salvata in locale):', err?.message || err);
     }
   }
 
-  cloudAssaggi = null;
   $('modalScheda').hidden = true;
   schedaAperta = null;
   disegna();
@@ -677,12 +683,14 @@ $('btnEliminaScheda').onclick = async () => {
   if (typeof window.__ibsSyncDeleteTasting === 'function' && schedaAperta.cloudId) {
     try {
       await window.__ibsSyncDeleteTasting(schedaAperta.cloudId);
+      if (Array.isArray(cloudAssaggi)) {
+        cloudAssaggi = cloudAssaggi.filter(x => x.cloudId !== schedaAperta.cloudId);
+      }
     } catch (err) {
       console.warn('Sync eliminazione su Supabase non riuscita (rimossa in locale):', err?.message || err);
     }
   }
 
-  cloudAssaggi = null;
   $('modalScheda').hidden = true;
   schedaAperta = null;
   disegna();
@@ -700,8 +708,9 @@ function estraiTagMeta(tags) {
   return { dove, data, preferita };
 }
 
-window.__ibsApplyCloudData = function ({ tastings, pubVisits } = {}) {
-  if (Array.isArray(tastings) && tastings.length) {
+window.__ibsApplyCloudData = function ({ tastings, pubVisits, fromCloud = true } = {}) {
+  if (fromCloud && Array.isArray(tastings)) {
+    cloudCaricato = true;
     cloudAssaggi = tastings.map((t, i) => {
       const meta = estraiTagMeta(t.tags);
       const fotos = [t.photo_url_1, t.photo_url_2].filter(Boolean);
@@ -726,7 +735,8 @@ window.__ibsApplyCloudData = function ({ tastings, pubVisits } = {}) {
       };
     });
   }
-  if (Array.isArray(pubVisits) && pubVisits.length) {
+  if (fromCloud && Array.isArray(pubVisits)) {
+    cloudPubsCaricato = true;
     cloudPubs = pubVisits.map((p, i) => ({
       key: String(p.id || `pub-${i}`),
       nome: p.pub_name || p.name || 'Pub',
@@ -773,7 +783,11 @@ disegna();
 <script type="module">
   import { getCurrentUser } from './js/supabase-sync.js';
 
-  const client = window.supabaseClient;
+  const client = window.supabaseClient
+    || ((window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_KEY !== 'undefined')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null);
+  if (client && !window.supabaseClient) window.supabaseClient = client;
 
   window.__ibsSyncUpdateTasting = async (id, patch, currentItem = {}) => {
     if (!client || !id) return;
@@ -804,9 +818,11 @@ disegna();
     if (error) throw error;
   };
 
-  try {
-    const user = await getCurrentUser();
-    if (!user || !client) return;
+  async function caricaDaCloud() {
+    if (!client) return;
+    const sessionUser = (await client.auth.getSession()).data?.session?.user || null;
+    const user = sessionUser || await getCurrentUser().catch(() => null);
+    if (!user) return;
 
     const [tastingsRes, pubsRes] = await Promise.allSettled([
       client.from('tastings').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
@@ -817,11 +833,14 @@ disegna();
     const pubVisits = pubsRes.status === 'fulfilled' && !pubsRes.value.error ? pubsRes.value.data : null;
 
     if (typeof window.__ibsApplyCloudData === 'function') {
-      window.__ibsApplyCloudData({ tastings, pubVisits });
+      window.__ibsApplyCloudData({ tastings, pubVisits, fromCloud: true });
     }
-  } catch (err) {
-    console.warn('Sync le-mie-birre su Supabase non attivo/offline, uso cache locale:', err?.message || err);
   }
+
+  caricaDaCloud();
+  client?.auth?.onAuthStateChange((_ev, session) => {
+    if (session?.user) caricaDaCloud();
+  });
 </script>
 </body>
 </html>
