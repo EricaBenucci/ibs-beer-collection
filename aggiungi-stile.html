@@ -290,9 +290,11 @@ const codice = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCa
 const pulito = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MAX = 20;
 
-const sb = (window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_KEY !== 'undefined')
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-  : null;
+const sb = window.supabaseClient
+  || ((window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_KEY !== 'undefined')
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null);
+if (sb && !window.supabaseClient) window.supabaseClient = sb;
 
 let utenteCorrente = null;
 let tutti = {}, bicchieriStore = {}, preferiteIdx = [];
@@ -310,6 +312,24 @@ const CALICE = '<svg viewBox="0 0 24 24"><path d="M8 3h8c2 5 1 10-4 10S6 8 8 3zM
 $('stileSelect').innerHTML = '<option value="">Stile</option>' + DATI.map(d => `<option value="${codice(d[0])}">${pulito(d[0])}</option>`).join('');
 $('bicchiere').innerHTML += BICCHIERI.map(([file, nome]) => `<option value="${file}">${pulito(nome)}</option>`).join('');
 $('voto').innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="Voto ${n}">${CALICE}</button>`).join('');
+
+function aggiornaIndiciLocali(raw) {
+  const pref = [];
+  Object.entries(raw).forEach(([key, arr]) => {
+    (Array.isArray(arr) ? arr : []).forEach((a, idx) => {
+      if (a.preferita) pref.push({ id: a.id || `${key}-${idx}`, stileKey: key, idx });
+    });
+  });
+  preferiteIdx = pref;
+  try { localStorage.setItem('ibs_preferite', JSON.stringify(pref)); } catch (e) {}
+}
+
+function aggiornaBicchiereLocale(fileKey, fotoMini) {
+  if (!fileKey) return;
+  const att = bicchieriStore[fileKey] || { n: 0, foto: fotoMini };
+  bicchieriStore[fileKey] = { n: (att.n || 0) + 1, foto: att.foto || fotoMini };
+  try { localStorage.setItem('ibs_bicchieri', JSON.stringify(bicchieriStore)); } catch (e) {}
+}
 
 function segnaVoto(n) {
   voto = n;
@@ -461,9 +481,11 @@ $('modulo').onsubmit = async e => {
     const produttoreNome = $('produttore').value.trim();
     const doveNome = $('dove').value.trim();
     const commentoTesto = $('commento').value.trim();
+    const dataIT = new Date().toLocaleDateString('it-IT');
 
     const assaggio = {
       id: `${k}-${Date.now()}`,
+      cloud_id: null,
       foto: fotoCompresse,
       stile: stileCorrente[0],
       produttore: produttoreNome,
@@ -473,13 +495,15 @@ $('modulo').onsubmit = async e => {
       bicchiere: glassKey || '',
       preferita,
       commento: commentoTesto,
-      data: new Date().toLocaleDateString('it-IT')
+      data: dataIT
     };
 
     const nuovaLista = [...listaAttuale, assaggio];
     const nuovo = { ...tutti, [k]: nuovaLista };
     localStorage.setItem('ibs_stili', JSON.stringify(nuovo));
     tutti = nuovo;
+    aggiornaIndiciLocali(nuovo);
+    if (glassKey) aggiornaBicchiereLocale(glassKey, fotoCompresse[0] || '');
 
     if (sb && utenteCorrente) {
       let urlFoto = [null, null];
@@ -491,25 +515,39 @@ $('modulo').onsubmit = async e => {
         erroreUpload = upErr.message || String(upErr);
       }
 
-      const tags = [doveNome, preferita ? 'preferita' : null].filter(Boolean);
-      const { error } = await sb.from('tastings').insert({
+      const payload = {
         user_id: utenteCorrente.id,
-        style_id: k,
+        style_slug: k,
+        style_name: stileCorrente[0],
         beer_name: birraNome || stileCorrente[0],
-        brewery_name: produttoreNome,
-        glass_id: glassKey,
+        brewery: produttoreNome,
+        glass_key: glassKey,
         rating: voto,
-        photo_url_1: urlFoto[0],
-        photo_url_2: urlFoto[1],
-        comment: commentoTesto,
-        tags
-      });
+        location: doveNome,
+        is_favorite: preferita,
+        photo_url: urlFoto[0],
+        tasted_at: dataIT,
+        notes: commentoTesto
+      };
+
+      const { data: inserted, error } = await sb
+        .from('tastings')
+        .insert(payload)
+        .select('id')
+        .single();
+
       if (error) {
         alert('Salvato in locale, ma Supabase ha dato errore: ' + error.message);
-      } else if (erroreUpload) {
-        alert('Assaggio salvato su Supabase, ma upload foto fallito: ' + erroreUpload);
       } else {
-        alert('Assaggio e foto salvati su Supabase!');
+        if (inserted?.id) {
+          assaggio.cloud_id = inserted.id;
+          localStorage.setItem('ibs_stili', JSON.stringify(tutti));
+        }
+        if (erroreUpload) {
+          alert('Assaggio salvato su Supabase, ma upload foto fallito: ' + erroreUpload);
+        } else {
+          alert('Assaggio e foto salvati su Supabase!');
+        }
       }
     }
 
@@ -528,14 +566,24 @@ $('modulo').onsubmit = async e => {
   tasto.disabled = false;
 };
 
-$('assaggi').onclick = e => {
+$('assaggi').onclick = async e => {
   const i = e.target.dataset.i;
   if (i === undefined || !stileCorrente || !confirm('Eliminare questo assaggio?')) return;
   const k = codice(stileCorrente[0]);
+  const corrente = (tutti[k] || [])[+i];
   const nuovaLista = (tutti[k] || []).filter((_, n) => n !== +i);
   const nuovo = { ...tutti, [k]: nuovaLista };
   localStorage.setItem('ibs_stili', JSON.stringify(nuovo));
   tutti = nuovo;
+  aggiornaIndiciLocali(nuovo);
+
+  if (sb && utenteCorrente && corrente?.cloud_id) {
+    try {
+      await sb.from('tastings').delete().eq('id', corrente.cloud_id);
+    } catch (err) {
+      console.warn('Eliminazione su Supabase non riuscita:', err?.message || err);
+    }
+  }
   disegnaAssaggi();
 };
 
