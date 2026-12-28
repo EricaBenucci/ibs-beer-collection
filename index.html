@@ -156,6 +156,7 @@ h1 { margin: 2px 0; font-size: 1.32rem; color: #e0ac4c; letter-spacing: .4px; }
 /* ULTIME BIRRE ASSAGGIATE */
 .last-wrap { margin-top: 14px; text-align: left; }
 .section-label { display: block; font-size: .82rem; font-weight: 700; color: #e0ac4c; margin-bottom: 6px; }
+.last-list { display: flex; flex-direction: column; gap: 8px; }
 .last-card {
   display: flex;
   align-items: center;
@@ -164,7 +165,9 @@ h1 { margin: 2px 0; font-size: 1.32rem; color: #e0ac4c; letter-spacing: .4px; }
   border-radius: 12px;
   background: rgba(255, 248, 236, .08);
   border: 1px solid rgba(224,172,76,.45);
+  transition: border-color .15s, background .15s;
 }
+.last-card:hover { border-color: #f7d27c; background: rgba(255, 248, 236, .13); }
 .last-thumb {
   width: 52px;
   height: 52px;
@@ -177,6 +180,7 @@ h1 { margin: 2px 0; font-size: 1.32rem; color: #e0ac4c; letter-spacing: .4px; }
   color: #e0ac4c;
   flex-shrink: 0;
   overflow: hidden;
+  font-weight: 700;
 }
 .last-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .last-info { flex: 1; min-width: 0; }
@@ -348,15 +352,17 @@ nav a.nav-add .plus-circle svg { width: 28px; height: 28px; stroke-width: 2.5; }
 
     <div class="last-wrap">
       <span class="section-label">Ultime birre assaggiate</span>
-      <a class="last-card" href="aggiungi-stile.html" id="ultimaBirraBox">
-        <div class="last-thumb" id="ultimaBirraImg">
-          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-        </div>
-        <div class="last-info">
-          <strong id="ultimaBirraTitolo">Nessun assaggio ancora salvato</strong>
-          <span id="ultimaBirraMeta">Tocca "+ Aggiungi birra" per iniziare</span>
-        </div>
-      </a>
+      <div class="last-list" id="ultimeBirreLista">
+        <a class="last-card" href="aggiungi-stile.html">
+          <div class="last-thumb">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </div>
+          <div class="last-info">
+            <strong>Nessun assaggio ancora salvato</strong>
+            <span>Tocca "+ Aggiungi birra" per iniziare</span>
+          </div>
+        </a>
+      </div>
     </div>
   </section>
 </main>
@@ -386,7 +392,7 @@ nav a.nav-add .plus-circle svg { width: 28px; height: 28px; stroke-width: 2.5; }
     <span>Stili, Paesi</span>
   </a>
 
-  <a href="mappa.html">
+  <a href="pub-birrifici.html">
     <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
     <span>Pub</span>
   </a>
@@ -399,19 +405,18 @@ nav a.nav-add .plus-circle svg { width: 28px; height: 28px; stroke-width: 2.5; }
 </div>
 
 <script>
-// Promemoria futuro (PC): integrare lettura cronologia da Supabase quando l'utente è autenticato.
+// Promemoria futuro (PC): integrare lettura ultime degustazioni da Supabase quando l'utente è autenticato.
 (function () {
+  const pulito = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
   function parseDataIT(d) {
     const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(d || '').trim());
     return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : 0;
   }
 
-  function mostraUltimaBirra() {
-    const box = document.getElementById('ultimaBirraBox');
-    const thumb = document.getElementById('ultimaBirraImg');
-    const titolo = document.getElementById('ultimaBirraTitolo');
-    const meta = document.getElementById('ultimaBirraMeta');
-    if (!box || !thumb || !titolo || !meta) return;
+  function mostraUltimeBirre() {
+    const lista = document.getElementById('ultimeBirreLista');
+    if (!lista) return;
 
     let raw = {};
     try { raw = JSON.parse(localStorage.getItem('ibs_stili')) || {}; } catch (e) { raw = {}; }
@@ -436,29 +441,32 @@ nav a.nav-add .plus-circle svg { width: 28px; height: 28px; stroke-width: 2.5; }
     if (!items.length) return;
 
     items.sort((a, b) => b.ts - a.ts);
-    const ultima = items[0];
+    const ultime = items.slice(0, 3);
 
-    box.href = 'le-mie-birre.html';
-    titolo.textContent = ultima.birra || ultima.stile;
-    const parti = [ultima.stile];
-    if (ultima.voto) parti.push(`${ultima.voto}/5`);
-    if (ultima.data) parti.push(ultima.data);
-    if (ultima.dove) parti.push(ultima.dove);
-    meta.textContent = parti.join(' · ');
+    lista.innerHTML = ultime.map(b => {
+      const titolo = pulito(b.birra || b.stile);
+      const parti = [b.stile];
+      if (b.voto) parti.push(`${b.voto}/5`);
+      if (b.data) parti.push(b.data);
+      if (b.dove) parti.push(b.dove);
+      const thumb = b.foto[0]
+        ? `<img src="${b.foto[0]}" alt="${titolo}">`
+        : '🍺';
 
-    if (ultima.foto[0]) {
-      const img = document.createElement('img');
-      img.src = ultima.foto[0];
-      img.alt = ultima.birra || ultima.stile;
-      thumb.innerHTML = '';
-      thumb.appendChild(img);
-    } else {
-      thumb.textContent = '🍺';
-    }
+      return `
+        <a class="last-card" href="le-mie-birre.html">
+          <div class="last-thumb">${thumb}</div>
+          <div class="last-info">
+            <strong>${titolo}</strong>
+            <span>${pulito(parti.join(' · '))}</span>
+          </div>
+        </a>
+      `;
+    }).join('');
   }
 
-  mostraUltimaBirra();
-  window.addEventListener('pageshow', mostraUltimaBirra);
+  mostraUltimeBirre();
+  window.addEventListener('pageshow', mostraUltimeBirre);
 })();
 
 (function () {
