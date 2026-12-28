@@ -1,9 +1,10 @@
-const CACHE = 'ibs-beers-v1';
+const CACHE = 'ibs-beers-v2';
 const ASSETS = [
   './',
   './index.html',
   './aggiungi-stile.html',
   './manifest.json',
+  './Icona-app.webp',
   './favicon.png',
   './LogoMyBeersCollection.webp',
   './sfondo-birra-scuola.webp'
