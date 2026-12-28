@@ -120,13 +120,6 @@ h2 { font-size: .95rem; color: #e0ac4c; text-transform: uppercase; margin: 14px 
   background: linear-gradient(#f7d27c, #b97f22); color: #2a1607; font-size: 1.25rem;
 }
 
-.attivita {
-  display: flex; gap: 10px; align-items: center; text-align: left;
-  border: 1px solid rgba(224,172,76,.55); border-radius: 10px;
-  background: #1c1712; padding: 8px; margin-bottom: 6px; font-size: .84rem;
-}
-.attivita img { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
-
 footer { text-align: center; padding: 14px; font-size: .74rem; background: rgba(0,0,0,.88); margin-top: 10px; }
 footer a, #cookie a { color: #e0ac4c; }
 
@@ -220,9 +213,6 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
     <h2>Badge e traguardi</h2>
     <div class="griglia" id="medaglie"></div>
-
-    <h2>Ultime attività</h2>
-    <div id="attivita"></div>
   </section>
 </main>
 
@@ -236,7 +226,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
   <a href="le-mie-birre.html"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span>Le mie birre</span></a>
   <a href="aggiungi-stile.html" class="nav-add" aria-label="Aggiungi birra"><span class="plus-circle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>+ Aggiungi birra</span></a>
   <a href="stili.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg><span>Stili, Paesi</span></a>
-  <a href="mappa.html"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Pub</span></a>
+  <a href="pub-birrifici.html"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Pub</span></a>
 </nav>
 
 <div id="cookie" hidden>
@@ -248,6 +238,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
+// Promemoria futuro (PC): se vuoi riattivare il calcolo da degustazioni remote, collega qui un riepilogo da Supabase.
 const PAESI = [
   'Witbier,Lambic,Gueuze,Kriek,Framboise,Flanders Red Ale,Saison,Belgian Golden Strong Ale,Belgian Single,Belgian Dubbel,Belgian Tripel,Belgian Dark Strong Ale',
   'Sahti','Bière de Garde',
@@ -277,7 +268,6 @@ const VUOTA = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www
 let utenteCorrente = null;
 let profilo = leggi('ibs_profilo');
 let bozzaFoto = '';
-let assaggiRemoti = null;
 
 function leggiPuntiQuiz() {
   try {
@@ -305,42 +295,9 @@ function calcolaPuntiELivello(stili, bicchieri) {
 }
 
 function disegna() {
-  const stiliLocale = leggi('ibs_stili');
+  const stili = leggi('ibs_stili');
   const bicchieri = leggi('ibs_bicchieri');
-  const usaRemoti = Boolean(utenteCorrente && Array.isArray(assaggiRemoti));
-
-  let stili = stiliLocale;
-  let ultime = [];
-
-  if (usaRemoti) {
-    stili = {};
-    assaggiRemoti.forEach(r => {
-      const k = r.style_id || 'altro';
-      if (!stili[k]) stili[k] = [];
-      stili[k].push({
-        birra: r.beer_name || '',
-        produttore: r.brewery_name || '',
-        voto: r.rating || 0,
-        data: r.created_at ? new Date(r.created_at).toLocaleDateString('it-IT') : '',
-        dove: Array.isArray(r.tags) ? (r.tags[0] || '') : '',
-        foto: [r.photo_url_1, r.photo_url_2].filter(Boolean)
-      });
-    });
-    ultime = assaggiRemoti.slice(0, 4).map(r => ({
-      c: r.style_id || 'altro',
-      a: {
-        birra: r.beer_name || '',
-        voto: r.rating || 0,
-        data: r.created_at ? new Date(r.created_at).toLocaleDateString('it-IT') : '',
-        dove: Array.isArray(r.tags) ? (r.tags[0] || '') : '',
-        foto: [r.photo_url_1, r.photo_url_2].filter(Boolean)
-      }
-    }));
-  } else {
-    const giorno = d => (d || '').split('/').reverse().map(x => x.padStart(2, '0')).join('');
-    ultime = Object.entries(stili).flatMap(([c, l]) => (l || []).map(a => ({ c, a })))
-      .sort((x, y) => giorno(y.a.data).localeCompare(giorno(x.a.data))).slice(0, 4);
-  }
+  const usaRemoti = Boolean(utenteCorrente);
 
   const { punti, liv, nStili, nBic, nPaesi, pub, ho, puntiQuiz } = calcolaPuntiELivello(stili, bicchieri);
   const puntiMostrati = usaRemoti && typeof profilo.points === 'number' && profilo.points > 0 ? profilo.points : punti;
@@ -365,20 +322,13 @@ function disegna() {
   $('medaglie').innerHTML = [
     ['stili.html', nStili, 'Stili'],
     ['bicchieri.html', nBic, 'Bicchieri'],
-    ['mappa.html', pub, 'Pub'],
+    ['pub-birrifici.html', pub, 'Pub'],
     ['paesi.html', nPaesi, 'Paesi']
   ].map(([u, n, t]) => `<a class="medaglia" href="${u}"><b>${n}</b>${t}</a>`).join('');
-
-  $('attivita').innerHTML = ultime.map(({ c, a }) => {
-    const nome = PAESI.flat().find(s => codice(s) === c) || c;
-    const imgSrc = (a.foto && a.foto[0]) || VUOTA;
-    return `<a class="attivita" href="aggiungi-stile.html?s=${c}"><img src="${imgSrc}" alt=""><span><b>${pulito(nome)}</b><br>${a.voto || 0}/5 • ${pulito(a.data || '')}<br>${pulito([a.birra, a.dove || a.pub].filter(Boolean).join(' • '))}</span></a>`;
-  }).join('') || '<p style="font-size:.86rem;color:#dfd4c2">Ancora niente: <a href="aggiungi-stile.html" style="color:#f7d27c;text-decoration:underline">registra il primo assaggio</a>.</p>';
 }
 
 async function sincronizzaDaSupabase(user) {
   if (!sb || !user) {
-    assaggiRemoti = null;
     disegna();
     return;
   }
@@ -423,17 +373,6 @@ async function sincronizzaDaSupabase(user) {
     }, { onConflict: 'id' });
   }
 
-  const { data: tastings, error: errTastings } = await sb
-    .from('tastings')
-    .select('id, style_id, beer_name, brewery_name, glass_id, rating, photo_url_1, photo_url_2, comment, tags, created_at')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-    .limit(50);
-
-  if (!errTastings && Array.isArray(tastings)) {
-    assaggiRemoti = tastings;
-  }
-
   try { localStorage.setItem('ibs_profilo', JSON.stringify(profilo)); } catch (e) {}
   disegna();
 }
@@ -446,7 +385,6 @@ async function aggiornaStatoAuth(user) {
     $('logoutGoogle').hidden = false;
     await sincronizzaDaSupabase(user);
   } else {
-    assaggiRemoti = null;
     $('statoAuth').textContent = sb
       ? 'Account non collegato (salvataggio solo locale)'
       : 'Configura config.js per attivare Google';
