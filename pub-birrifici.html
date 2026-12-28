@@ -38,7 +38,7 @@ h1 { margin: 2px 0 8px; font-size: 1.35rem; color: #e0ac4c; text-transform: uppe
 
 .toolbar {
   display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .gps-btn {
   display: inline-flex; align-items: center; gap: 7px;
@@ -47,6 +47,13 @@ h1 { margin: 2px 0 8px; font-size: 1.35rem; color: #e0ac4c; text-transform: uppe
   font: 700 .82rem 'Quicksand', sans-serif; cursor: pointer;
 }
 .gps-status { font-size: .78rem; color: #e8dcc8; }
+
+.type-tabs { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+.type-btn {
+  padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(224,172,76,.5);
+  background: #1c1712; color: #e8dcc8; font: 700 .78rem 'Quicksand', sans-serif; cursor: pointer;
+}
+.type-btn.active { background: #e0ac4c; color: #111; border-color: #e0ac4c; }
 
 /* GRIGLIA CARTE-PAESE */
 .maps-grid {
@@ -103,7 +110,7 @@ h1 { margin: 2px 0 8px; font-size: 1.35rem; color: #e0ac4c; text-transform: uppe
 
 /* FILTRI */
 .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-input, select {
+input, select, textarea {
   width: 100%; padding: 9px 11px; border-radius: 10px;
   border: 1px solid rgba(224,172,76,.6); background: #1c1712; color: #fff;
   font: 600 .9rem 'Quicksand', sans-serif;
@@ -127,14 +134,48 @@ summary::-webkit-details-marker { display: none; }
   background: #fff; color: #3B2314; border-left: 5px solid #e0ac4c;
 }
 .pub-main { flex: 1; min-width: 210px; }
-.pub-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .92rem; }
+.pub-name { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 700; font-size: .92rem; }
 .pub-name svg.cup { width: 16px; height: 16px; fill: #e0ac4c; stroke: #3B2314; stroke-width: 1.4; flex-shrink: 0; }
-.pub-meta { font-size: .78rem; color: #5b4633; margin-top: 2px; line-height: 1.35; }
-.btn-gmaps {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 7px 12px; border-radius: 8px;
-  background: #1c1712; color: #f7d27c; font-weight: 700; font-size: .78rem;
+.badge-tipo {
+  padding: 1px 7px; border-radius: 999px; font-size: .68rem; font-weight: 700;
+  background: rgba(59,35,20,.12); color: #3B2314;
 }
+.badge-visitato {
+  padding: 1px 7px; border-radius: 999px; font-size: .68rem; font-weight: 700;
+  background: #e0ac4c; color: #111;
+}
+.pub-meta { font-size: .78rem; color: #5b4633; margin-top: 3px; line-height: 1.35; }
+.pub-note-preview { font-size: .76rem; color: #1c1712; background: #f7efe2; border-radius: 6px; padding: 5px 8px; margin-top: 5px; }
+.pub-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn-gmaps, .btn-scheda {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 11px; border-radius: 8px; border: 0;
+  font: 700 .78rem 'Quicksand', sans-serif; cursor: pointer;
+}
+.btn-gmaps { background: #1c1712; color: #f7d27c; }
+.btn-scheda { background: #e0ac4c; color: #111; }
+
+/* MODALE SCHEDA PERSONALE */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 30;
+  background: rgba(0,0,0,.78); display: flex; align-items: center; justify-content: center; padding: 12px;
+}
+.modal-card {
+  width: 100%; max-width: 500px; max-height: 88vh; overflow: auto;
+  background: #17130f; border: 1px solid #e0ac4c; border-radius: 16px; padding: 14px; text-align: left;
+}
+.modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.modal-head h2 { margin: 0; font-size: 1.12rem; color: #f7d27c; }
+.modal-close { background: transparent; border: 1px solid rgba(224,172,76,.6); color: #f7d27c; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-weight: 700; }
+.rating-row { display: flex; gap: 6px; margin: 6px 0 10px; }
+.rating-btn { padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(224,172,76,.5); background: #1c1712; color: #f7d27c; cursor: pointer; font-weight: 700; }
+.rating-btn.on { background: #e0ac4c; color: #111; }
+.tags-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.tag-chip { padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(224,172,76,.45); background: #1c1712; color: #e8dcc8; font-size: .75rem; cursor: pointer; }
+.tag-chip.on { background: rgba(224,172,76,.24); border-color: #ffd43b; color: #ffd43b; font-weight: 700; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+.btn-save { background: #e0ac4c; color: #111; border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 700; cursor: pointer; }
+.btn-clear { background: transparent; color: #e8dcc8; border: 1px solid rgba(255,255,255,.3); border-radius: 10px; padding: 9px 12px; font-weight: 700; cursor: pointer; }
 
 .empty-note { text-align: left; font-size: .84rem; color: #d8ccb8; padding: 6px 2px; }
 
@@ -181,21 +222,54 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
       <span class="gps-status" id="statoGps">Tocca per verificare la tua posizione mentre cammini</span>
     </div>
 
+    <div class="type-tabs" id="filtriTipo">
+      <button type="button" class="type-btn active" data-tipo="tutti">Tutti</button>
+      <button type="button" class="type-btn" data-tipo="pub">Pub</button>
+      <button type="button" class="type-btn" data-tipo="birrificio">Birrifici</button>
+    </div>
+
     <!-- 1. CARTE-PAESE CON SAGOME E CALICE CITTA' -->
     <div class="maps-grid" id="grigliaMappe"></div>
 
     <!-- 2. FILTRI -->
     <div class="filter-row">
-      <input id="ricercaPub" type="search" placeholder="Cerca città o pub..." autocomplete="off">
+      <input id="ricercaPub" type="search" placeholder="Cerca città, pub o birrificio..." autocomplete="off">
       <select id="selectPaese" aria-label="Filtra per nazione">
         <option value="">Tutte le nazioni</option>
       </select>
     </div>
 
-    <!-- 3. ELENCO CITTA' (CALICE) E PUB (COPPA) -->
+    <!-- 3. ELENCO CITTA' (CALICE) E PUB/BIRRIFICI (COPPA) -->
     <div id="elencoPub"></div>
   </section>
 </main>
+
+<!-- MODALE SCHEDA PERSONALE -->
+<div class="modal-backdrop" id="modalScheda" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitolo">
+    <div class="modal-head">
+      <div>
+        <h2 id="modalTitolo">Scheda locale</h2>
+        <div class="gps-status" id="modalSottotitolo"></div>
+      </div>
+      <button type="button" class="modal-close" id="chiudiModal">Chiudi</button>
+    </div>
+
+    <label style="display:block;font-size:.82rem;font-weight:700;color:#f7d27c">Voto a calici</label>
+    <div class="rating-row" id="modalVoti"></div>
+
+    <label style="display:block;font-size:.82rem;font-weight:700;color:#f7d27c">Tag rapidi</label>
+    <div class="tags-grid" id="modalTag"></div>
+
+    <label for="modalNota" style="display:block;font-size:.82rem;font-weight:700;color:#f7d27c;margin-bottom:4px">Note personali (gentilezza, servizio, spine...)</label>
+    <textarea id="modalNota" rows="4" maxlength="500" placeholder="Scrivi qui i tuoi commenti per ricordarteli..."></textarea>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-clear" id="cancellaScheda">Cancella</button>
+      <button type="button" class="btn-save" id="salvaScheda">Salva scheda</button>
+    </div>
+  </div>
+</div>
 
 <footer>2026 IBS ITALIAN BEER SCHOOL – P.IVA: IT07436420488 | <a href="privacy.html">Privacy</a> | <a href="#" id="apriCookie">Cookie</a></footer>
 
@@ -218,6 +292,8 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
 <script>
 const CARTELLA_MAPPE = 'Immagini-Paesi/';
+const STORAGE_KEY = 'ibs_schede_pub_birrifici';
+const TAG_RAPIDI = ['Gentilezza', 'Servizio Top', 'Spillatura Top', 'Snack', 'Piatti cucinati', 'Atmosfera Top', 'Cask Ale', 'Musica dal vivo'];
 
 const SAGOMA_PAESE = {
   'Italia': 'italia',
@@ -229,46 +305,56 @@ const SAGOMA_PAESE = {
 const PAESI_PUB = {
   'Italia': {
     'Firenze': [
-      { nome: 'Chianti Brew Fighters PUB Firenze', citta: 'Firenze', nota: 'cucina e snack' },
-      { nome: 'Archea Brewery', citta: 'Firenze', nota: 'no cucina, si snack, cibo da fuori consentito' },
-      { nome: 'Alibi Craft Beer & Kitchen', citta: 'Firenze', nota: 'piatti da pub, no cucina strutturata' },
-      { nome: 'Art.17 Birreria', citta: 'Firenze', nota: '' },
-      { nome: 'Beerstro7', citta: 'Firenze', nota: 'ottima cucina, piatti ricercati' },
-      { nome: 'Birreria Arnolfo', citta: 'Firenze', nota: '' },
-      { nome: 'Rione Brewpub Firenze', citta: 'Firenze', nota: '' }
+      { nome: 'Chianti Brew Fighters PUB Firenze', citta: 'Firenze', tipo: 'pub', nota: 'cucina e snack' },
+      { nome: 'Archea Brewery', citta: 'Firenze', tipo: 'birrificio', nota: 'no cucina, si snack, cibo da fuori consentito' },
+      { nome: 'Alibi Craft Beer & Kitchen', citta: 'Firenze', tipo: 'pub', nota: 'piatti da pub, no cucina strutturata' },
+      { nome: 'Art.17 Birreria', citta: 'Firenze', tipo: 'pub', nota: '' },
+      { nome: 'Beerstro7', citta: 'Firenze', tipo: 'pub', nota: 'ottima cucina, piatti ricercati' },
+      { nome: 'Birreria Arnolfo', citta: 'Firenze', tipo: 'pub', nota: '' },
+      { nome: 'Rione Brewpub Firenze', citta: 'Firenze', tipo: 'birrificio', nota: '' }
     ],
     'Roma': [
-      { nome: "Ma Che Siete Venuti A Fa'", citta: 'Roma', nota: '' },
-      { nome: 'Luppolo Station', citta: 'Roma', nota: '' },
-      { nome: 'Sam', citta: 'Roma', nota: 'esclusi Baladin e altri locali non craft' }
+      { nome: "Ma Che Siete Venuti A Fa'", citta: 'Roma', tipo: 'pub', nota: '' },
+      { nome: 'Luppolo Station', citta: 'Roma', tipo: 'pub', nota: '' },
+      { nome: 'Sam', citta: 'Roma', tipo: 'pub', nota: 'esclusi Baladin e altri locali non craft' }
     ]
   },
   'Irlanda': {
     'Dublino': [
-      { nome: 'The Black Sheep', citta: 'Dublino', nota: '' },
-      { nome: 'Rascals Brewing Co.', citta: 'Dublino', nota: '' },
-      { nome: 'Against the Grain', citta: 'Dublino', nota: '' },
-      { nome: 'Fidelity by Whiplash', citta: 'Dublino', nota: '' },
-      { nome: 'The Porterhouse', citta: 'Dublino', nota: '' },
-      { nome: 'Priory Market', citta: 'Dublino', nota: '' }
+      { nome: 'The Black Sheep', citta: 'Dublino', tipo: 'pub', nota: '' },
+      { nome: 'Rascals Brewing Co.', citta: 'Dublino', tipo: 'birrificio', nota: '' },
+      { nome: 'Fidelity by Whiplash', citta: 'Dublino', tipo: 'pub', nota: '' },
+      { nome: 'The Porterhouse', citta: 'Dublino', tipo: 'birrificio', nota: '' },
+      { nome: 'Priory Market', citta: 'Dublino', tipo: 'pub', nota: '' },
+      { nome: 'Underdog', citta: 'Dublino', tipo: 'pub', nota: 'North King Street · craft indipendenti' },
+      { nome: 'The Brew Dock', citta: 'Dublino', tipo: 'pub', nota: 'Amiens Street · Galway Bay Brewery' },
+      { nome: 'Urban Brewing', citta: 'Dublino', tipo: 'birrificio', nota: 'CHQ Building · brewpub e cucina' },
+      { nome: 'Guinness Open Gate Brewery', citta: 'Dublino', tipo: 'birrificio', nota: 'taproom sperimentale' },
+      { nome: 'The Christchurch', citta: 'Dublino', tipo: 'pub', nota: 'Third Barrel Brewing' },
+      { nome: 'L. Mulligan Grocer', citta: 'Dublino', tipo: 'pub', nota: 'Stoneybatter · gastropub craft' },
+      { nome: 'Bonobo', citta: 'Dublino', tipo: 'pub', nota: 'Smithfield · spine craft' },
+      { nome: 'Tapped', citta: 'Dublino', tipo: 'pub', nota: 'Nassau Street · spine craft' },
+      { nome: 'The Big Romance', citta: 'Dublino', tipo: 'pub', nota: 'Parnell Street · craft e vinili' },
+      { nome: "Thomas Read's", citta: 'Dublino', tipo: 'pub', nota: 'zona Temple Bar · Galway Bay Brewery' },
+      { nome: 'The Temple Bar Pub', citta: 'Dublino', tipo: 'pub', nota: 'storico/turistico · non craft' }
     ]
   },
   'Inghilterra': {
     'Londra': [
-      { nome: 'The Old Cheshire Cheese', citta: 'Londra', nota: '' },
-      { nome: 'The Barrowboy and Banker', citta: 'Londra', nota: '' },
-      { nome: 'The Royal Oak', citta: 'Londra', nota: '' }
+      { nome: 'The Old Cheshire Cheese', citta: 'Londra', tipo: 'pub', nota: '' },
+      { nome: 'The Barrowboy and Banker', citta: 'Londra', tipo: 'pub', nota: '' },
+      { nome: 'The Royal Oak', citta: 'Londra', tipo: 'pub', nota: '' }
     ]
   },
   'Repubblica Ceca': {
     'Praga': [
-      { nome: 'U Fleku', citta: 'Praga', nota: '' },
-      { nome: 'U Tri Ruzi', citta: 'Praga', nota: '' },
-      { nome: 'Vinohradsky pivovar', citta: 'Praga', nota: '' },
-      { nome: 'U Medvidku', citta: 'Praga', nota: '' },
-      { nome: 'Cobolis', citta: 'Praga', nota: '' },
-      { nome: 'Narodni', citta: 'Praga', nota: '' },
-      { nome: 'Strahov Monastery Brewery', citta: 'Praga', nota: '' }
+      { nome: 'U Fleku', citta: 'Praga', tipo: 'birrificio', nota: '' },
+      { nome: 'U Tri Ruzi', citta: 'Praga', tipo: 'birrificio', nota: '' },
+      { nome: 'Vinohradsky pivovar', citta: 'Praga', tipo: 'birrificio', nota: '' },
+      { nome: 'U Medvidku', citta: 'Praga', tipo: 'birrificio', nota: '' },
+      { nome: 'Cobolis', citta: 'Praga', tipo: 'birrificio', nota: '' },
+      { nome: 'Narodni', citta: 'Praga', tipo: 'pub', nota: '' },
+      { nome: 'Strahov Monastery Brewery', citta: 'Praga', tipo: 'birrificio', nota: '' }
     ]
   },
   'Belgio': {},
@@ -285,6 +371,13 @@ const codice = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCa
 const CALICE_SVG = '<svg viewBox="0 0 24 24"><path d="M6.5 3.5h11c.5 4.2-.6 8.6-5.5 9.6-4.9-1-6-5.4-5.5-9.6zM12 13.1V19.5M8.2 20h7.6"/></svg>';
 const COPPA_SVG = '<svg class="cup" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 21h8M9 18h6"/></svg>';
 
+function leggiSchede() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) { return {}; }
+}
+function salvaSchede(obj) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); } catch (e) {}
+}
+
 const paesiNomi = Object.keys(PAESI_PUB).sort((a, b) => a.localeCompare(b, 'it'));
 $('selectPaese').innerHTML += paesiNomi.map(p => `<option value="${codice(p)}">${p}</option>`).join('');
 
@@ -293,6 +386,16 @@ function mapsSearchUrl(pub) {
 }
 
 let cityFilter = '';
+let tipoFilter = 'tutti';
+let localeAttivoKey = '';
+
+$('filtriTipo').onclick = e => {
+  const btn = e.target.closest('.type-btn');
+  if (!btn) return;
+  tipoFilter = btn.dataset.tipo;
+  $('filtriTipo').querySelectorAll('.type-btn').forEach(b => b.classList.toggle('active', b === btn));
+  disegna();
+};
 
 $('ricercaPub').oninput = disegna;
 $('selectPaese').onchange = () => { cityFilter = ''; disegna(); };
@@ -316,27 +419,39 @@ $('grigliaMappe').onclick = e => {
   disegna();
 };
 
+function filtraLocali(lista, q) {
+  return (lista || []).filter(p => {
+    if (tipoFilter !== 'tutti' && p.tipo !== tipoFilter) return false;
+    if (!q) return true;
+    return p.nome.toLowerCase().includes(q)
+      || p.citta.toLowerCase().includes(q)
+      || p.tipo.toLowerCase().includes(q)
+      || (p.nota && p.nota.toLowerCase().includes(q));
+  });
+}
+
 function disegna() {
   const q = $('ricercaPub').value.trim().toLowerCase();
   const sel = $('selectPaese').value;
+  const schede = leggiSchede();
 
   $('grigliaMappe').innerHTML = paesiNomi.map(paese => {
     const slug = codice(paese);
     const imgSlug = SAGOMA_PAESE[paese] || slug;
     const cittaObj = PAESI_PUB[paese] || {};
     const cittaNomi = Object.keys(cittaObj);
-    const totPub = cittaNomi.reduce((sum, c) => sum + (cittaObj[c] || []).length, 0);
+    const totPub = cittaNomi.reduce((sum, c) => sum + filtraLocali(cittaObj[c], '').length, 0);
     const isSelected = sel === slug;
 
     const cityTags = cittaNomi.map(c => {
-      const n = (cittaObj[c] || []).length;
+      const n = filtraLocali(cittaObj[c], '').length;
       return `<button type="button" class="city-tag" data-paese="${slug}" data-citta="${c}">${CALICE_SVG}<span>${c} (${n})</span></button>`;
     }).join('');
 
     return `<article class="country-card ${totPub > 0 ? 'has-pubs' : ''} ${isSelected ? 'selected' : ''}" data-paese="${slug}">
       <div class="country-head">
         <span class="country-name">${paese}</span>
-        <span class="country-count">${totPub} pub</span>
+        <span class="country-count">${totPub} locali</span>
       </div>
       <div class="map-frame">
         <img class="sil" src="${CARTELLA_MAPPE}${imgSlug}.webp" alt="${paese}" onerror="this.style.display='none';this.nextElementSibling.hidden=false;">
@@ -353,39 +468,115 @@ function disegna() {
     const cittaObj = PAESI_PUB[paese] || {};
     Object.keys(cittaObj).forEach(citta => {
       if (cityFilter && citta !== cityFilter) return;
-      const pubs = (cittaObj[citta] || []).filter(p => {
-        if (!q) return true;
-        return citta.toLowerCase().includes(q)
-          || paese.toLowerCase().includes(q)
-          || p.nome.toLowerCase().includes(q)
-          || (p.nota && p.nota.toLowerCase().includes(q));
-      });
-      if (!pubs.length && (q || cityFilter)) return;
+      const pubs = filtraLocali(cittaObj[citta], q);
+      if (!pubs.length && (q || cityFilter || tipoFilter !== 'tutti')) return;
 
-      const cards = pubs.map(p => `
-        <div class="pub-card">
-          <div class="pub-main">
-            <div class="pub-name">${COPPA_SVG}<span>${p.nome}</span></div>
-            <div class="pub-meta">${p.citta}${p.nota ? ` · ${p.nota}` : ''}</div>
+      const cards = pubs.map(p => {
+        const key = `${codice(citta)}__${codice(p.nome)}`;
+        const sc = schede[key];
+        const etichettaTipo = p.tipo === 'birrificio' ? 'Birrificio' : 'Pub';
+        const badgeVisita = sc ? `<span class="badge-visitato">Visitato · ${sc.voto || 0}/5</span>` : '';
+        const anteprimaNota = sc && (sc.nota || (sc.tag && sc.tag.length))
+          ? `<div class="pub-note-preview">${(sc.tag || []).join(' · ')}${sc.tag && sc.tag.length && sc.nota ? ' — ' : ''}${sc.nota || ''}</div>`
+          : '';
+
+        return `
+          <div class="pub-card">
+            <div class="pub-main">
+              <div class="pub-name">${COPPA_SVG}<span>${p.nome}</span><span class="badge-tipo">${etichettaTipo}</span>${badgeVisita}</div>
+              <div class="pub-meta">${p.citta}${p.nota ? ` · ${p.nota}` : ''}</div>
+              ${anteprimaNota}
+            </div>
+            <div class="pub-actions">
+              <button type="button" class="btn-scheda" data-open-scheda="${key}" data-nome="${p.nome.replace(/"/g, '&quot;')}" data-sub="${citta} (${paese}) · ${etichettaTipo}">La mia scheda</button>
+              <a class="btn-gmaps" href="${mapsSearchUrl(p)}" target="_blank" rel="noopener">Google Maps</a>
+            </div>
           </div>
-          <a class="btn-gmaps" href="${mapsSearchUrl(p)}" target="_blank" rel="noopener">Google Maps</a>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       blocks.push(`<details id="citta-${codice(citta)}" open>
         <summary>
           <div class="sum-top">
             <span class="sum-title">${CALICE_SVG}<span>${citta} (${paese})</span></span>
-            <span class="sum-meta">${pubs.length} pub</span>
+            <span class="sum-meta">${pubs.length} locali</span>
           </div>
         </summary>
-        ${cards || '<div class="empty-note">Nessun pub ancora inserito per questa città.</div>'}
+        ${cards || '<div class="empty-note">Nessun locale ancora inserito per questa città.</div>'}
       </details>`);
     });
   });
 
   $('elencoPub').innerHTML = blocks.join('') || '<div class="empty-note">Nessun risultato per questo filtro.</div>';
 }
+
+/* GESTIONE MODALE SCHEDA */
+let votoDraft = 0;
+let tagDraft = [];
+
+function renderModalControls() {
+  $('modalVoti').innerHTML = [1,2,3,4,5].map(n =>
+    `<button type="button" class="rating-btn ${votoDraft === n ? 'on' : ''}" data-voto="${n}">${n} calici</button>`
+  ).join('');
+  $('modalTag').innerHTML = TAG_RAPIDI.map(t =>
+    `<button type="button" class="tag-chip ${tagDraft.includes(t) ? 'on' : ''}" data-tag="${t}">${t}</button>`
+  ).join('');
+}
+
+$('elencoPub').addEventListener('click', e => {
+  const btn = e.target.closest('[data-open-scheda]');
+  if (!btn) return;
+  localeAttivoKey = btn.dataset.openScheda;
+  const sc = leggiSchede()[localeAttivoKey] || {};
+  votoDraft = sc.voto || 0;
+  tagDraft = Array.isArray(sc.tag) ? [...sc.tag] : [];
+  $('modalTitolo').textContent = btn.dataset.nome;
+  $('modalSottotitolo').textContent = btn.dataset.sub;
+  $('modalNota').value = sc.nota || '';
+  renderModalControls();
+  $('modalScheda').hidden = false;
+});
+
+$('modalVoti').onclick = e => {
+  const btn = e.target.closest('[data-voto]');
+  if (!btn) return;
+  votoDraft = +btn.dataset.voto;
+  renderModalControls();
+};
+
+$('modalTag').onclick = e => {
+  const btn = e.target.closest('[data-tag]');
+  if (!btn) return;
+  const t = btn.dataset.tag;
+  tagDraft = tagDraft.includes(t) ? tagDraft.filter(x => x !== t) : [...tagDraft, t];
+  renderModalControls();
+};
+
+$('chiudiModal').onclick = () => { $('modalScheda').hidden = true; };
+$('modalScheda').onclick = e => { if (e.target === $('modalScheda')) $('modalScheda').hidden = true; };
+
+$('salvaScheda').onclick = () => {
+  if (!localeAttivoKey) return;
+  const schede = leggiSchede();
+  schede[localeAttivoKey] = {
+    voto: votoDraft,
+    tag: tagDraft,
+    nota: $('modalNota').value.trim(),
+    aggiornato: new Date().toISOString().slice(0, 10)
+  };
+  salvaSchede(schede);
+  $('modalScheda').hidden = true;
+  disegna();
+};
+
+$('cancellaScheda').onclick = () => {
+  if (!localeAttivoKey) return;
+  const schede = leggiSchede();
+  delete schede[localeAttivoKey];
+  salvaSchede(schede);
+  $('modalScheda').hidden = true;
+  disegna();
+};
 
 $('btnGps').onclick = () => {
   if (!navigator.geolocation) {
