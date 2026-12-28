@@ -51,6 +51,22 @@ input, select, textarea {
   border: 1px solid rgba(224,172,76,.6); background: #1c1712; color: #fff;
   font: 600 .98rem 'Quicksand', sans-serif;
 }
+.style-search-wrap { position: relative; }
+.style-dropdown {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 25;
+  max-height: 220px; overflow-y: auto;
+  border-radius: 10px; border: 1px solid #e0ac4c;
+  background: #17130f; box-shadow: 0 10px 24px rgba(0,0,0,.75);
+}
+.style-option {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  border: 0; border-bottom: 1px solid rgba(224,172,76,.18); border-radius: 0;
+  background: transparent; color: #f5ecdc; text-align: left;
+  padding: 10px 12px; min-height: 42px; font-size: .92rem;
+}
+.style-option:last-child { border-bottom: 0; }
+.style-option:hover, .style-option.is-active { background: rgba(224,172,76,.22); color: #f7d27c; }
+.style-option small { color: #c7b9a5; font-size: .76rem; }
 .row-inline { display: flex; gap: 8px; align-items: center; }
 .row-inline > * { flex: 1; }
 .file-pill {
@@ -128,9 +144,10 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
     <div class="total" id="totale" aria-live="polite" hidden></div>
 
     <form id="modulo">
-      <div class="field">
+      <div class="field style-search-wrap">
         <input id="stileRicerca" type="search" placeholder="Stile (es. Hazy IPA)" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" required>
         <select id="stileSelect" aria-hidden="true" tabindex="-1" style="display:none"></select>
+        <div class="style-dropdown" id="stileDropdown" hidden role="listbox" aria-label="Suggerimenti stili"></div>
       </div>
 
       <label class="field">
@@ -305,6 +322,8 @@ try { preferiteIdx = JSON.parse(localStorage.getItem('ibs_preferite')) || []; } 
 let voto = 0, preferita = false;
 const paramS = new URLSearchParams(location.search).get('s');
 let stileCorrente = paramS ? (DATI.find(d => codice(d[0]) === paramS) || null) : null;
+let stileSelezionatoValido = Boolean(stileCorrente);
+let indiceSuggerimento = -1;
 
 const HOP = '<svg class="hop ON" viewBox="0 0 24 24"><path d="M12 3c5 3 7 7 6 12l-6 6-6-6C5 10 7 6 12 3zM7 11l5 4 5-4M12 3v18"/></svg>';
 const CALICE = '<svg viewBox="0 0 24 24"><path d="M8 3h8c2 5 1 10-4 10S6 8 8 3zM12 13v7M8 21h8"/></svg>';
@@ -408,20 +427,106 @@ function aggiornaStileUI() {
   disegnaAssaggi();
 }
 
+function chiudiDropdownStili() {
+  $('stileDropdown').hidden = true;
+  $('stileDropdown').innerHTML = '';
+  indiceSuggerimento = -1;
+}
+
+function scegliStile(d) {
+  stileCorrente = d;
+  stileSelezionatoValido = true;
+  $('stileRicerca').value = d[0];
+  chiudiDropdownStili();
+  aggiornaStileUI();
+}
+
+function mostraDropdownStili(query) {
+  const q = query.trim().toLowerCase();
+  const matches = DATI.filter(d =>
+    !q || d[0].toLowerCase().includes(q) || codice(d[0]).includes(q)
+  ).slice(0, 12);
+
+  const box = $('stileDropdown');
+  if (!matches.length) {
+    box.innerHTML = `<div class="style-option" style="cursor:default;color:#e0ac4c">Nessuno stile ufficiale trovato — clicca uno stile dall'elenco</div>`;
+    box.hidden = false;
+    indiceSuggerimento = -1;
+    return;
+  }
+
+  box.innerHTML = matches.map((d, i) => `
+    <button type="button" class="style-option${i === indiceSuggerimento ? ' is-active' : ''}" data-idx="${i}" role="option">
+      <span>${pulito(d[0])}</span>
+      <small>${pulito(d[1])}%</small>
+    </button>
+  `).join('');
+  box.dataset.matches = JSON.stringify(matches.map(m => m[0]));
+  box.hidden = false;
+}
+
+$('stileRicerca').addEventListener('focus', () => {
+  mostraDropdownStili($('stileRicerca').value);
+});
+
 $('stileRicerca').oninput = e => {
   const raw = e.target.value.trim();
-  if (!raw) { stileCorrente = null; aggiornaStileUI(); return; }
+  if (!raw) {
+    stileCorrente = null;
+    stileSelezionatoValido = false;
+    aggiornaStileUI();
+    mostraDropdownStili('');
+    return;
+  }
   const match = DATI.find(d => d[0].toLowerCase() === raw.toLowerCase());
-  stileCorrente = match || [raw, '—', '—', 0, '—'];
-  const k = codice(stileCorrente[0]);
-  $('stileSelect').value = k;
-  $('nome').textContent = stileCorrente[0];
-  $('scheda').hidden = false;
-  $('scheda').innerHTML = `Alcol: ${stileCorrente[1]}% • Colore: ${stileCorrente[2]}<br>Amaro: ` +
-    [1,2,3,4,5].map(n => HOP.replace('ON', n <= stileCorrente[3] ? 'on' : '')).join('') +
-    ` (${stileCorrente[4]} IBU)`;
-  disegnaAssaggi();
+  if (match) {
+    stileCorrente = match;
+    stileSelezionatoValido = true;
+    aggiornaStileUI();
+  } else {
+    stileCorrente = null;
+    stileSelezionatoValido = false;
+    aggiornaStileUI();
+  }
+  indiceSuggerimento = 0;
+  mostraDropdownStili(raw);
 };
+
+$('stileRicerca').addEventListener('keydown', e => {
+  const box = $('stileDropdown');
+  if (box.hidden) return;
+  const btns = [...box.querySelectorAll('button.style-option')];
+  if (!btns.length) return;
+
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    indiceSuggerimento = (indiceSuggerimento + 1) % btns.length;
+    btns.forEach((b, i) => b.classList.toggle('is-active', i === indiceSuggerimento));
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    indiceSuggerimento = (indiceSuggerimento - 1 + btns.length) % btns.length;
+    btns.forEach((b, i) => b.classList.toggle('is-active', i === indiceSuggerimento));
+  } else if (e.key === 'Enter' && indiceSuggerimento >= 0) {
+    e.preventDefault();
+    btns[indiceSuggerimento].click();
+  } else if (e.key === 'Escape') {
+    chiudiDropdownStili();
+  }
+});
+
+$('stileDropdown').addEventListener('mousedown', e => {
+  const btn = e.target.closest('button.style-option');
+  if (!btn) return;
+  e.preventDefault();
+  const names = JSON.parse($('stileDropdown').dataset.matches || '[]');
+  const nome = names[+btn.dataset.idx];
+  const trovato = DATI.find(d => d[0] === nome);
+  if (trovato) scegliStile(trovato);
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.style-search-wrap')) chiudiDropdownStili();
+});
 
 function riduciBlob(file, maxSide = 1200, quality = .78) {
   return new Promise((ok, errore) => {
@@ -464,7 +569,10 @@ $('modulo').onsubmit = async e => {
   e.preventDefault();
   const stileTesto = $('stileRicerca').value.trim();
   if (!stileTesto) return alert('Inserisci o seleziona uno stile.');
-  if (!stileCorrente) stileCorrente = [stileTesto, '—', '—', 0, '—'];
+  if (!stileCorrente || !stileSelezionatoValido) {
+    mostraDropdownStili(stileTesto);
+    return alert('Seleziona uno stile dall’elenco suggerito così il conteggio punti e gli stili risultano corretti.');
+  }
   const k = codice(stileCorrente[0]);
   const listaAttuale = tutti[k] || [];
   if (!voto) return alert('Seleziona il voto da 1 a 5 calici.');
@@ -563,6 +671,8 @@ $('modulo').onsubmit = async e => {
     $('btnPreferita').classList.remove('on');
     $('btnPreferita').setAttribute('aria-pressed', 'false');
     aggiornaAnteprimaBicchiere();
+    stileCorrente = null;
+    stileSelezionatoValido = false;
     aggiornaStileUI();
   } catch (err) {
     alert('Errore durante il salvataggio.');
