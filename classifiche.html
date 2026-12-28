@@ -160,8 +160,9 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
   <button type="button" data-scelta="si">Accetta</button>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script>
-// Promemoria futuro (PC): collegare #lista ai primi 5 profili da Supabase (vista/tabella classifica) con RLS in lettura.
 const CARTELLA_LIVELLI = 'immagini-sito/';
 const $ = id => document.getElementById(id);
 const leggi = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
@@ -186,10 +187,12 @@ const LIVELLI = [
   ['Guru della Birra', 'livello-5-guru.webp', 520, 38, 19, 9, 15]
 ];
 
-function emblema(i) {
-  const file = LIVELLI[i][1];
+function emblema(i, customAvatar) {
+  const idx = Math.max(0, Math.min(4, Number(i) || 0));
+  const file = LIVELLI[idx][1];
+  const src = customAvatar && /^https?:\/\//i.test(customAvatar) ? customAvatar : `${CARTELLA_LIVELLI}${file}`;
   return `<span class="emblem" aria-hidden="true">
-    <img src="${CARTELLA_LIVELLI}${file}" alt="" draggable="false" onerror="this.remove();this.parentElement.innerHTML='<span class=num>${i + 1}</span>';">
+    <img src="${pulito(src)}" alt="" draggable="false" onerror="this.remove();this.parentElement.innerHTML='<span class=num>${idx + 1}</span>';">
   </span>`;
 }
 
@@ -198,6 +201,7 @@ $('livelli').innerHTML = LIVELLI.map((l, i) =>
 ).join('');
 
 let filtro = 'Generale';
+let cloudClassifica = null;
 
 function leggiPuntiQuiz() {
   try {
@@ -243,7 +247,17 @@ function disegna() {
   const rigaUtente = `${emblema(liv)}<span>${nomeUtente}<br><small style="color:#d4b374">${pulito(LIVELLI[liv][0])}</small></span><b>${p[filtro]} pt</b>`;
 
   $('mieiPunti').innerHTML = `<a class="riga" href="profilo.html">${rigaUtente}</a>`;
-  $('lista').innerHTML = `<a class="riga" href="profilo.html"><span class="rank-pos">1</span>${rigaUtente}</a>`;
+
+  if (Array.isArray(cloudClassifica) && cloudClassifica.length) {
+    $('lista').innerHTML = cloudClassifica.map((u, idx) => {
+      const livCloud = Math.max(0, Math.min(4, (Number(u.level) || 1) - 1));
+      const nome = pulito(u.nickname || 'Utente');
+      const pt = Number(u.points) || 0;
+      return `<div class="riga"><span class="rank-pos">${idx + 1}</span>${emblema(livCloud, u.avatar_url)}<span>${nome}<br><small style="color:#d4b374">Livello ${livCloud + 1} · ${pulito(LIVELLI[livCloud][0])}</small></span><b>${pt} pt</b></div>`;
+    }).join('');
+  } else {
+    $('lista').innerHTML = `<a class="riga" href="profilo.html"><span class="rank-pos">1</span>${rigaUtente}</a>`;
+  }
 }
 
 $('filtri').onclick = e => {
@@ -255,6 +269,25 @@ $('filtri').onclick = e => {
 
 addEventListener('pageshow', disegna);
 disegna();
+
+(async function caricaClassificaCloud() {
+  try {
+    const client = window.supabaseClient
+      || ((window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_KEY !== 'undefined')
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+        : null);
+    if (!client) return;
+    const { data, error } = await client
+      .from('profiles')
+      .select('id, nickname, avatar_url, points, level')
+      .order('points', { ascending: false, nullsFirst: false })
+      .limit(5);
+    if (!error && Array.isArray(data) && data.length) {
+      cloudClassifica = data;
+      disegna();
+    }
+  } catch (e) {}
+})();
 
 (function () {
   const GA = 'G-1Z1LYHFBGN', banner = $('cookie');
