@@ -50,11 +50,13 @@ button {
 button.on { background: #e0ac4c; color: #111; }
 
 .riga, .regola {
-  display: flex; gap: 10px; align-items: center;
+  position: relative;
+  display: flex; gap: 12px; align-items: center;
   padding: 10px 12px; margin-bottom: 7px; border-radius: 12px; text-align: left;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   border: 1px solid rgba(224,172,76,.55); background: #1c1712;
 }
+.riga, #livelli .regola { padding-left: 36px; }
 .riga { color: #efe6d6; font-weight: 700; }
 .riga span, .regola span { flex: 1; min-width: 0; }
 .riga b { color: #f7d27c; font-size: .95rem; white-space: nowrap; }
@@ -62,16 +64,20 @@ button.on { background: #e0ac4c; color: #111; }
 .regola > b { color: #f7d27c; min-width: 44px; font-size: .95rem; }
 
 .rank-pos {
-  flex: none; width: 20px; text-align: left;
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  width: 20px; text-align: center;
   font-size: 1.05rem; font-weight: 800; color: #e0ac4c; line-height: 1;
 }
 
-/* MEDAGLIONI / SCUDI LIVELLI (SENZA RIQUADRO) */
+/* MEDAGLIONI / SCUDI LIVELLI (INGRANDITI DENTRO LO STESSO BOX) */
 .emblem {
   position: relative; flex: none; width: 60px; height: 60px;
   display: inline-flex; align-items: center; justify-content: center;
 }
-.emblem img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.emblem img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+  transform: scale(1.22);
+}
 .emblem .num {
   font-size: 1.05rem; font-weight: 800; color: #f7d27c;
 }
