@@ -349,6 +349,8 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
   <button type="button" data-scelta="si">Accetta</button>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script>
 const BICCHIERI = `BelgianTulip|Tulipano belga
 CanGlass|Can glass
@@ -409,13 +411,17 @@ function aggiornaBicchiereStore(fileKey, fotoMini) {
   try { localStorage.setItem('ibs_bicchieri', JSON.stringify(bStore)); } catch (e) {}
 }
 
-function caricaAssaggi() {
+let cloudAssaggi = null;
+let cloudPubs = null;
+
+function caricaAssaggiLocali() {
   const raw = leggiStore();
   const out = [];
   Object.entries(raw).forEach(([key, arr]) => {
     (Array.isArray(arr) ? arr : []).forEach((a, idx) => {
       out.push({
         id: a.id || `${key}-${idx}`,
+        cloudId: a.cloud_id || null,
         key,
         idx,
         stile: a.stile || key.replace(/-/g, ' '),
@@ -435,7 +441,11 @@ function caricaAssaggi() {
   return out;
 }
 
-function caricaPubVisitati() {
+function caricaAssaggi() {
+  return Array.isArray(cloudAssaggi) && cloudAssaggi.length ? cloudAssaggi : caricaAssaggiLocali();
+}
+
+function caricaPubVisitatiLocali() {
   let raw = {};
   try { raw = JSON.parse(localStorage.getItem(PUB_STORAGE_KEY)) || {}; } catch (e) { raw = {}; }
   return Object.entries(raw).map(([key, sc]) => {
@@ -457,6 +467,10 @@ function caricaPubVisitati() {
       ts
     };
   });
+}
+
+function caricaPubVisitati() {
+  return Array.isArray(cloudPubs) && cloudPubs.length ? cloudPubs : caricaPubVisitatiLocali();
 }
 
 const params = new URLSearchParams(location.search);
@@ -612,16 +626,12 @@ $('editPreferita').onclick = () => {
 $('editBtnCasa').onclick = () => { $('editDove').value = 'A casa'; };
 $('editBicchiere').onchange = aggiornaAnteprimaEditBicchiere;
 
-$('formModifica').onsubmit = e => {
+$('formModifica').onsubmit = async e => {
   e.preventDefault();
   if (!schedaAperta) return;
-  const raw = leggiStore();
-  const arr = raw[schedaAperta.key];
-  if (!Array.isArray(arr) || !arr[schedaAperta.idx]) return;
 
   const glassKey = $('editBicchiere').value;
-  arr[schedaAperta.idx] = {
-    ...arr[schedaAperta.idx],
+  const aggiornato = {
     voto: editVotoVal || 1,
     preferita: editPrefVal,
     birra: $('editBirra').value.trim(),
@@ -630,22 +640,85 @@ $('formModifica').onsubmit = e => {
     bicchiere: glassKey,
     commento: $('editCommento').value.trim()
   };
-  salvaStore(raw);
-  if (glassKey) aggiornaBicchiereStore(glassKey, arr[schedaAperta.idx].foto?.[0] || '');
+
+  const raw = leggiStore();
+  const arr = raw[schedaAperta.key];
+  if (Array.isArray(arr) && arr[schedaAperta.idx]) {
+    arr[schedaAperta.idx] = { ...arr[schedaAperta.idx], ...aggiornato };
+    salvaStore(raw);
+    if (glassKey) aggiornaBicchiereStore(glassKey, arr[schedaAperta.idx].foto?.[0] || '');
+  }
+
+  if (typeof window.__ibsSyncUpdateTasting === 'function' && schedaAperta.cloudId) {
+    try {
+      await window.__ibsSyncUpdateTasting(schedaAperta.cloudId, aggiornato);
+    } catch (err) {
+      console.warn('Sync modifica su Supabase non riuscita (salvata in locale):', err?.message || err);
+    }
+  }
+
+  cloudAssaggi = null;
   $('modalScheda').hidden = true;
   schedaAperta = null;
   disegna();
 };
 
-$('btnEliminaScheda').onclick = () => {
+$('btnEliminaScheda').onclick = async () => {
   if (!schedaAperta || !confirm('Eliminare definitivamente questa degustazione?')) return;
+
   const raw = leggiStore();
   const arr = raw[schedaAperta.key];
-  if (!Array.isArray(arr)) return;
-  raw[schedaAperta.key] = arr.filter((_, i) => i !== schedaAperta.idx);
-  salvaStore(raw);
+  if (Array.isArray(arr)) {
+    raw[schedaAperta.key] = arr.filter((_, i) => i !== schedaAperta.idx);
+    salvaStore(raw);
+  }
+
+  if (typeof window.__ibsSyncDeleteTasting === 'function' && schedaAperta.cloudId) {
+    try {
+      await window.__ibsSyncDeleteTasting(schedaAperta.cloudId);
+    } catch (err) {
+      console.warn('Sync eliminazione su Supabase non riuscita (rimossa in locale):', err?.message || err);
+    }
+  }
+
+  cloudAssaggi = null;
   $('modalScheda').hidden = true;
   schedaAperta = null;
+  disegna();
+};
+
+window.__ibsApplyCloudData = function ({ tastings, pubVisits } = {}) {
+  if (Array.isArray(tastings) && tastings.length) {
+    cloudAssaggi = tastings.map((t, i) => ({
+      id: String(t.id || `cloud-${i}`),
+      cloudId: t.id || null,
+      key: t.style_slug || 'cloud',
+      idx: i,
+      stile: t.style_name || t.style_slug || 'Degustazione',
+      birra: t.beer_name || '',
+      produttore: t.brewery || '',
+      voto: Number(t.rating) || 0,
+      dove: t.location || '',
+      bicchiere: t.glass_key || '',
+      commento: t.notes || '',
+      data: t.tasted_at || '',
+      ts: t.created_at ? new Date(t.created_at).getTime() : 0,
+      preferita: Boolean(t.is_favorite),
+      foto: t.photo_url ? [t.photo_url] : []
+    }));
+  }
+  if (Array.isArray(pubVisits) && pubVisits.length) {
+    cloudPubs = pubVisits.map((p, i) => ({
+      key: String(p.id || `pub-${i}`),
+      nome: p.pub_name || p.name || 'Pub',
+      citta: p.city || '',
+      voto: Number(p.rating) || 0,
+      tag: Array.isArray(p.tags) ? p.tags : [],
+      nota: p.notes || '',
+      data: p.visited_at || '',
+      ts: p.created_at ? new Date(p.created_at).getTime() : 0
+    }));
+  }
   disegna();
 };
 
@@ -676,6 +749,54 @@ disegna();
   });
   $('apriCookie').onclick = e => { e.preventDefault(); banner.hidden = false; };
 })();
+</script>
+
+<script type="module">
+  import { getCurrentUser } from './js/supabase-sync.js';
+
+  const client = window.supabaseClient;
+
+  window.__ibsSyncUpdateTasting = async (id, patch) => {
+    if (!client || !id) return;
+    const { error } = await client
+      .from('tastings')
+      .update({
+        beer_name: patch.birra,
+        brewery: patch.produttore,
+        rating: patch.voto,
+        location: patch.dove,
+        glass_key: patch.bicchiere,
+        notes: patch.commento,
+        is_favorite: patch.preferita
+      })
+      .eq('id', id);
+    if (error) throw error;
+  };
+
+  window.__ibsSyncDeleteTasting = async (id) => {
+    if (!client || !id) return;
+    const { error } = await client.from('tastings').delete().eq('id', id);
+    if (error) throw error;
+  };
+
+  try {
+    const user = await getCurrentUser();
+    if (!user || !client) return;
+
+    const [tastingsRes, pubsRes] = await Promise.allSettled([
+      client.from('tastings').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
+      client.from('pub_visits').select('*').eq('user_id', user.id).order('created_at', { ascending: false })
+    ]);
+
+    const tastings = tastingsRes.status === 'fulfilled' && !tastingsRes.value.error ? tastingsRes.value.data : null;
+    const pubVisits = pubsRes.status === 'fulfilled' && !pubsRes.value.error ? pubsRes.value.data : null;
+
+    if (typeof window.__ibsApplyCloudData === 'function') {
+      window.__ibsApplyCloudData({ tastings, pubVisits });
+    }
+  } catch (err) {
+    console.warn('Sync le-mie-birre su Supabase non attivo/offline, uso cache locale:', err?.message || err);
+  }
 </script>
 </body>
 </html>
