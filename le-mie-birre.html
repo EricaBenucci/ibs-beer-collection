@@ -422,6 +422,7 @@ function caricaAssaggiLocali() {
       out.push({
         id: a.id || `${key}-${idx}`,
         cloudId: a.cloud_id || null,
+        tags: Array.isArray(a.tags) ? a.tags : [],
         key,
         idx,
         stile: a.stile || key.replace(/-/g, ' '),
@@ -651,7 +652,7 @@ $('formModifica').onsubmit = async e => {
 
   if (typeof window.__ibsSyncUpdateTasting === 'function' && schedaAperta.cloudId) {
     try {
-      await window.__ibsSyncUpdateTasting(schedaAperta.cloudId, aggiornato);
+      await window.__ibsSyncUpdateTasting(schedaAperta.cloudId, aggiornato, schedaAperta);
     } catch (err) {
       console.warn('Sync modifica su Supabase non riuscita (salvata in locale):', err?.message || err);
     }
@@ -687,25 +688,43 @@ $('btnEliminaScheda').onclick = async () => {
   disegna();
 };
 
+function estraiTagMeta(tags) {
+  const arr = Array.isArray(tags) ? tags : [];
+  let dove = '', data = '', preferita = false;
+  arr.forEach(t => {
+    const s = String(t || '');
+    if (s.startsWith('dove:')) dove = s.slice(5);
+    else if (s.startsWith('data:')) data = s.slice(5);
+    else if (s === 'preferita') preferita = true;
+  });
+  return { dove, data, preferita };
+}
+
 window.__ibsApplyCloudData = function ({ tastings, pubVisits } = {}) {
   if (Array.isArray(tastings) && tastings.length) {
-    cloudAssaggi = tastings.map((t, i) => ({
-      id: String(t.id || `cloud-${i}`),
-      cloudId: t.id || null,
-      key: t.style_slug || 'cloud',
-      idx: i,
-      stile: t.style_name || t.style_slug || 'Degustazione',
-      birra: t.beer_name || '',
-      produttore: t.brewery || '',
-      voto: Number(t.rating) || 0,
-      dove: t.location || '',
-      bicchiere: t.glass_key || '',
-      commento: t.notes || '',
-      data: t.tasted_at || '',
-      ts: t.created_at ? new Date(t.created_at).getTime() : 0,
-      preferita: Boolean(t.is_favorite),
-      foto: t.photo_url ? [t.photo_url] : []
-    }));
+    cloudAssaggi = tastings.map((t, i) => {
+      const meta = estraiTagMeta(t.tags);
+      const fotos = [t.photo_url_1, t.photo_url_2].filter(Boolean);
+      const styleKey = t.style_id || 'cloud';
+      return {
+        id: String(t.id || `cloud-${i}`),
+        cloudId: t.id || null,
+        tags: Array.isArray(t.tags) ? t.tags : [],
+        key: styleKey,
+        idx: i,
+        stile: styleKey.replace(/-/g, ' '),
+        birra: t.beer_name || '',
+        produttore: t.brewery_name || '',
+        voto: Number(t.rating) || 0,
+        dove: meta.dove,
+        bicchiere: t.glass_id || '',
+        commento: t.comment || '',
+        data: meta.data || (t.created_at ? new Date(t.created_at).toLocaleDateString('it-IT') : ''),
+        ts: t.created_at ? new Date(t.created_at).getTime() : 0,
+        preferita: meta.preferita,
+        foto: fotos
+      };
+    });
   }
   if (Array.isArray(pubVisits) && pubVisits.length) {
     cloudPubs = pubVisits.map((p, i) => ({
@@ -756,18 +775,24 @@ disegna();
 
   const client = window.supabaseClient;
 
-  window.__ibsSyncUpdateTasting = async (id, patch) => {
+  window.__ibsSyncUpdateTasting = async (id, patch, currentItem = {}) => {
     if (!client || !id) return;
+    const dataTag = currentItem.data ? `data:${currentItem.data}` : null;
+    const tags = [
+      patch.dove ? `dove:${patch.dove}` : null,
+      dataTag,
+      patch.preferita ? 'preferita' : null
+    ].filter(Boolean);
+
     const { error } = await client
       .from('tastings')
       .update({
         beer_name: patch.birra,
-        brewery: patch.produttore,
+        brewery_name: patch.produttore,
         rating: patch.voto,
-        location: patch.dove,
-        glass_key: patch.bicchiere,
-        notes: patch.commento,
-        is_favorite: patch.preferita
+        glass_id: patch.bicchiere || null,
+        comment: patch.commento,
+        tags
       })
       .eq('id', id);
     if (error) throw error;
