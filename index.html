@@ -399,6 +399,68 @@ nav a.nav-add .plus-circle svg { width: 28px; height: 28px; stroke-width: 2.5; }
 </div>
 
 <script>
+// Promemoria futuro (PC): integrare lettura cronologia da Supabase quando l'utente è autenticato.
+(function () {
+  function parseDataIT(d) {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(d || '').trim());
+    return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : 0;
+  }
+
+  function mostraUltimaBirra() {
+    const box = document.getElementById('ultimaBirraBox');
+    const thumb = document.getElementById('ultimaBirraImg');
+    const titolo = document.getElementById('ultimaBirraTitolo');
+    const meta = document.getElementById('ultimaBirraMeta');
+    if (!box || !thumb || !titolo || !meta) return;
+
+    let raw = {};
+    try { raw = JSON.parse(localStorage.getItem('ibs_stili')) || {}; } catch (e) { raw = {}; }
+
+    const items = [];
+    Object.entries(raw).forEach(([key, arr]) => {
+      (Array.isArray(arr) ? arr : []).forEach(a => {
+        if (!a || typeof a !== 'object') return;
+        items.push({
+          stile: a.stile || key.replace(/-/g, ' '),
+          birra: a.birra || '',
+          produttore: a.produttore || '',
+          voto: Number(a.voto) || 0,
+          dove: a.dove || '',
+          data: a.data || '',
+          ts: parseDataIT(a.data) || (Number(String(a.id || '').split('-')[1]) || 0),
+          foto: Array.isArray(a.foto) ? a.foto : []
+        });
+      });
+    });
+
+    if (!items.length) return;
+
+    items.sort((a, b) => b.ts - a.ts);
+    const ultima = items[0];
+
+    box.href = 'le-mie-birre.html';
+    titolo.textContent = ultima.birra || ultima.stile;
+    const parti = [ultima.stile];
+    if (ultima.voto) parti.push(`${ultima.voto}/5`);
+    if (ultima.data) parti.push(ultima.data);
+    if (ultima.dove) parti.push(ultima.dove);
+    meta.textContent = parti.join(' · ');
+
+    if (ultima.foto[0]) {
+      const img = document.createElement('img');
+      img.src = ultima.foto[0];
+      img.alt = ultima.birra || ultima.stile;
+      thumb.innerHTML = '';
+      thumb.appendChild(img);
+    } else {
+      thumb.textContent = '🍺';
+    }
+  }
+
+  mostraUltimaBirra();
+  window.addEventListener('pageshow', mostraUltimaBirra);
+})();
+
 (function () {
   const ID = 'G-1Z1LYHFBGN', CHIAVE = 'ibs_analytics';
   const banner = document.getElementById('cookie');
