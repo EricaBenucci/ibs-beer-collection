@@ -4,7 +4,7 @@ const ASSETS = [
   './index.html',
   './aggiungi-stile.html',
   './manifest.json',
-  './Icona-app.webp',
+  './icona-app.webp',
   './favicon.png',
   './LogoMyBeersCollection.webp',
   './sfondo-birra-scuola.webp'
