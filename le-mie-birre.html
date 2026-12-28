@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Le mie birre degustate - IBS Le Mie Birre</title>
+<title>Le mie birre assaggiate - IBS Le Mie Birre</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -50,9 +50,9 @@ h1 { margin: 2px 0 12px; font-size: 1.38rem; color: #e0ac4c; letter-spacing: .4p
   cursor: pointer; padding: 4px 8px;
 }
 
-/* 5 RIQUADRI: 2 GRANDI SOPRA + 3 PICCOLI SOTTO */
-.grid-top { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.grid-bottom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+/* 5 RIQUADRI: 3 SOPRA + 2 SOTTO */
+.grid-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.grid-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
 
 .tile {
   display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 7px;
@@ -63,33 +63,33 @@ h1 { margin: 2px 0 12px; font-size: 1.38rem; color: #e0ac4c; letter-spacing: .4p
   text-shadow: 0 2px 6px rgba(0,0,0,.95);
   transition: border-color .15s, transform .15s;
 }
-.grid-bottom .tile.tile-stili {
+.grid-top .tile.tile-stili {
   background-image: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.86)), url('immagini-sito/immaginestili.webp');
 }
-.grid-bottom .tile.tile-paesi {
+.grid-top .tile.tile-paesi {
   background-image: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.86)), url('immagini-sito/stilipaesibicchieri.webp');
 }
-.grid-bottom .tile.tile-bicchieri {
+.grid-top .tile.tile-bicchieri {
   background-image: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.86)), url('immagini-sito/immaginebicchieri.webp');
 }
 .tile:hover, .tile.active { border-color: #ffd43b; }
-.grid-top .tile:hover, .grid-top .tile.active {
+.grid-bottom .tile:hover, .grid-bottom .tile.active {
   background: linear-gradient(rgba(224,172,76,.22), rgba(0,0,0,.88)), #241d15;
 }
-.grid-bottom .tile.tile-stili:hover {
+.grid-top .tile.tile-stili:hover {
   background-image: linear-gradient(rgba(224,172,76,.18), rgba(0,0,0,.88)), url('immagini-sito/immaginestili.webp');
 }
-.grid-bottom .tile.tile-paesi:hover {
+.grid-top .tile.tile-paesi:hover {
   background-image: linear-gradient(rgba(224,172,76,.18), rgba(0,0,0,.88)), url('immagini-sito/stilipaesibicchieri.webp');
 }
-.grid-bottom .tile.tile-bicchieri:hover {
+.grid-top .tile.tile-bicchieri:hover {
   background-image: linear-gradient(rgba(224,172,76,.18), rgba(0,0,0,.88)), url('immagini-sito/immaginebicchieri.webp');
 }
 .tile:active { transform: scale(.98); }
-.grid-top .tile { min-height: 104px; padding: 10px; font-size: .92rem; }
-.grid-bottom .tile { min-height: 88px; padding: 8px 6px; font-size: .78rem; }
-.tile svg { width: 26px; height: 26px; color: #f7d27c; filter: drop-shadow(0 2px 4px rgba(0,0,0,.95)); }
-.grid-bottom .tile svg { width: 22px; height: 22px; }
+.grid-top .tile { min-height: 90px; padding: 8px 6px; font-size: .78rem; }
+.grid-bottom .tile { min-height: 96px; padding: 10px; font-size: .88rem; }
+.tile svg { width: 22px; height: 22px; color: #f7d27c; filter: drop-shadow(0 2px 4px rgba(0,0,0,.95)); }
+.grid-bottom .tile svg { width: 25px; height: 25px; }
 
 /* ELENCO / SEZIONE ATTIVA */
 .section-head {
@@ -112,11 +112,16 @@ h1 { margin: 2px 0 12px; font-size: 1.38rem; color: #e0ac4c; letter-spacing: .4p
 .beer-thumb {
   width: 64px; height: 64px; border-radius: 9px; object-fit: cover; flex-shrink: 0;
   background: #241d15; border: 1px solid rgba(224,172,76,.4);
+  display: flex; align-items: center; justify-content: center; color: #e0ac4c; font-weight: 700;
 }
 .beer-body { flex: 1; min-width: 0; font-size: .82rem; line-height: 1.35; overflow-wrap: anywhere; }
 .beer-body strong { font-size: .95rem; color: #fff; }
 .beer-meta { color: #dfd4c2; font-size: .77rem; }
 .beer-heart { font-size: 1.15rem; color: #ffd43b; flex-shrink: 0; }
+.pub-link-btn {
+  border: 1px solid rgba(224,172,76,.65); border-radius: 8px; background: #1c1712;
+  color: #f7d27c; font: 700 .74rem 'Quicksand', sans-serif; padding: 6px 9px; white-space: nowrap;
+}
 .empty { padding: 18px 10px; color: #d5c8b4; font-size: .88rem; }
 
 /* MODALE SCHEDA E MODIFICA */
@@ -211,37 +216,37 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
 <main>
   <section class="box">
-    <h1>LE MIE BIRRE DEGUSTATE</h1>
+    <h1>LE MIE BIRRE ASSAGGIATE</h1>
 
     <div class="search-wrap">
-      <input id="ricerca" type="search" placeholder="Cerca nome, produttore, stile o luogo..." autocomplete="off">
+      <input id="ricerca" type="search" placeholder="Cerca nome, produttore, stile, luogo o note..." autocomplete="off">
       <button type="button" class="search-clear" id="pulisciRicerca" aria-label="Pulisci ricerca" hidden>✕</button>
     </div>
 
     <div class="grid-top">
-      <button type="button" class="tile active" id="btnCronologia" data-vista="cronologia">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        <span>CRONOLOGIA</span>
-      </button>
-      <button type="button" class="tile" id="btnPreferite" data-vista="preferite">
-        <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.5-9.6C.9 7.5 3.6 4 7.3 4c2.1 0 3.7 1.1 4.7 2.5C13 5.1 14.6 4 16.7 4c3.7 0 6.4 3.5 4.8 7.4C19.5 16.3 12 21 12 21z"/></svg>
-        <span>PREFERITE</span>
-      </button>
-    </div>
-
-    <div class="grid-bottom">
       <a class="tile tile-stili" href="stili.html">
         <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
-        <span>STILI</span>
+        <span>STILI BEVUTI</span>
       </a>
       <a class="tile tile-paesi" href="paesi.html">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>
-        <span>PAESI</span>
+        <span>PAESI E LORO STILI</span>
       </a>
       <a class="tile tile-bicchieri" href="bicchieri.html">
         <svg viewBox="0 0 24 24"><path d="M7 3h10c1 5 0 10-5 10S6 8 7 3zM12 13v7M8 21h8"/></svg>
         <span>BICCHIERI</span>
       </a>
+    </div>
+
+    <div class="grid-bottom">
+      <button type="button" class="tile" id="btnPreferite" data-vista="preferite">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.5-9.6C.9 7.5 3.6 4 7.3 4c2.1 0 3.7 1.1 4.7 2.5C13 5.1 14.6 4 16.7 4c3.7 0 6.4 3.5 4.8 7.4C19.5 16.3 12 21 12 21z"/></svg>
+        <span>BIRRE PREFERITE</span>
+      </button>
+      <button type="button" class="tile" id="btnPubVisitati" data-vista="pub">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+        <span>I MIEI PUB E BIRRIFICI VISITATI</span>
+      </button>
     </div>
 
     <div class="section-head">
@@ -326,7 +331,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
   <a href="le-mie-birre.html" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span>Le mie birre</span></a>
   <a href="aggiungi-stile.html" class="nav-add" aria-label="Aggiungi birra"><span class="plus-circle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>+ Aggiungi birra</span></a>
   <a href="stili.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg><span>Stili, Paesi</span></a>
-  <a href="mappa.html"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Pub</span></a>
+  <a href="pub-birrifici.html"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Pub</span></a>
 </nav>
 
 <div id="cookie" hidden>
@@ -358,6 +363,7 @@ WeizenGlass|Weizen
 WillyBecher|Willibecher
 YardGlass|Yard`.split('\n').map(r => r.split('|'));
 
+const PUB_STORAGE_KEY = 'ibs_schede_pub_birrifici';
 const CALICE = '<svg viewBox="0 0 24 24"><path d="M8 3h8c2 5 1 10-4 10S6 8 8 3zM12 13v7M8 21h8"/></svg>';
 const $ = id => document.getElementById(id);
 const pulito = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -420,34 +426,89 @@ function caricaAssaggi() {
   return out;
 }
 
+function caricaPubVisitati() {
+  let raw = {};
+  try { raw = JSON.parse(localStorage.getItem(PUB_STORAGE_KEY)) || {}; } catch (e) { raw = {}; }
+  return Object.entries(raw).map(([key, sc]) => {
+    const parti = key.split('__');
+    const cittaSlug = parti[0] || '';
+    const nomeSlug = parti.slice(1).join('__') || key;
+    const nomeLeggibile = nomeSlug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    const cittaLeggibile = cittaSlug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    const dataStr = sc.aggiornato || '';
+    const ts = dataStr ? new Date(dataStr + 'T00:00:00').getTime() : 0;
+    return {
+      key,
+      nome: sc.nome || nomeLeggibile,
+      citta: sc.citta || cittaLeggibile,
+      voto: Number(sc.voto) || 0,
+      tag: Array.isArray(sc.tag) ? sc.tag : [],
+      nota: sc.nota || '',
+      data: dataStr,
+      ts
+    };
+  });
+}
+
 const params = new URLSearchParams(location.search);
-let vista = params.get('vista') === 'preferite' ? 'preferite' : 'cronologia';
+let vista = params.get('vista') === 'preferite' ? 'preferite' : (params.get('vista') === 'pub' ? 'pub' : 'cronologia');
 let ordinaPer = vista === 'preferite' ? 'voto' : 'data';
 let schedaAperta = null;
 let editVotoVal = 0;
 let editPrefVal = false;
 
 function setVista(nuova) {
-  vista = nuova;
+  vista = vista === nuova && nuova !== 'cronologia' ? 'cronologia' : nuova;
   if (vista === 'preferite') ordinaPer = 'voto';
-  $('btnCronologia').classList.toggle('active', vista === 'cronologia');
   $('btnPreferite').classList.toggle('active', vista === 'preferite');
+  $('btnPubVisitati').classList.toggle('active', vista === 'pub');
   disegna();
 }
 
-$('btnCronologia').onclick = () => setVista('cronologia');
 $('btnPreferite').onclick = () => setVista('preferite');
+$('btnPubVisitati').onclick = () => setVista('pub');
 $('btnOrdina').onclick = () => { ordinaPer = ordinaPer === 'data' ? 'voto' : 'data'; disegna(); };
 $('ricerca').oninput = () => { $('pulisciRicerca').hidden = !$('ricerca').value.trim(); disegna(); };
 $('pulisciRicerca').onclick = () => { $('ricerca').value = ''; $('pulisciRicerca').hidden = true; disegna(); };
 
 function disegna() {
   const q = $('ricerca').value.trim().toLowerCase();
+
+  if (vista === 'pub') {
+    let pubs = caricaPubVisitati();
+    if (q) {
+      pubs = pubs.filter(p =>
+        [p.nome, p.citta, p.nota, p.data, p.tag.join(' ')].some(v => String(v).toLowerCase().includes(q))
+      );
+    }
+    pubs.sort((a, b) => ordinaPer === 'voto' ? (b.voto - a.voto) || (b.ts - a.ts) : (b.ts - a.ts) || (b.voto - a.voto));
+    $('btnOrdina').textContent = ordinaPer === 'voto' ? 'Ordina: Voto' : 'Ordina: Data';
+    $('titoloElenco').textContent = q ? `Pub e birrifici trovati (${pubs.length})` : `I miei pub e birrifici visitati (${pubs.length})`;
+
+    if (!pubs.length) {
+      $('lista').innerHTML = `<div class="empty">Nessun pub o birrificio recensito ancora. Apri <a href="pub-birrifici.html" style="color:#f7d27c;text-decoration:underline">Pub e Birrifici</a> e salva "La mia scheda".</div>`;
+      return;
+    }
+
+    $('lista').innerHTML = pubs.map(p => `
+      <article class="beer-item">
+        <div class="beer-thumb">${p.voto || 0}/5</div>
+        <div class="beer-body">
+          <strong>${pulito(p.nome)}</strong><br>
+          <span>${pulito(p.citta)}${p.data ? ` · ${pulito(p.data)}` : ''}</span><br>
+          <span class="beer-meta">${pulito([...p.tag, p.nota].filter(Boolean).join(' · ') || 'Nessuna nota')}</span>
+        </div>
+        <a class="pub-link-btn" href="pub-birrifici.html">Apri</a>
+      </article>
+    `).join('');
+    return;
+  }
+
   let items = caricaAssaggi();
   if (vista === 'preferite') items = items.filter(x => x.preferita);
   if (q) {
     items = items.filter(x =>
-      [x.birra, x.produttore, x.stile, x.dove].some(v => String(v).toLowerCase().includes(q))
+      [x.birra, x.produttore, x.stile, x.dove, x.commento, x.data].some(v => String(v).toLowerCase().includes(q))
     );
   }
   items.sort((a, b) => ordinaPer === 'voto'
@@ -458,7 +519,7 @@ function disegna() {
   $('btnOrdina').textContent = ordinaPer === 'voto' ? 'Ordina: Voto' : 'Ordina: Data';
   $('titoloElenco').textContent = q
     ? `Risultati ricerca (${items.length})`
-    : (vista === 'preferite' ? `Le mie preferite (${items.length})` : `Cronologia (${items.length})`);
+    : (vista === 'preferite' ? `Birre preferite (${items.length})` : `Cronologia (${items.length})`);
 
   if (!items.length) {
     $('lista').innerHTML = `<div class="empty">${
@@ -473,7 +534,7 @@ function disegna() {
     <article class="beer-item" data-id="${pulito(x.id)}">
       ${x.foto[0]
         ? `<img class="beer-thumb" src="${x.foto[0]}" alt="">`
-        : `<div class="beer-thumb" style="display:flex;align-items:center;justify-content:center;color:#e0ac4c">🍺</div>`}
+        : `<div class="beer-thumb">🍺</div>`}
       <div class="beer-body">
         <strong>${pulito(x.birra || x.stile)}</strong><br>
         <span>${pulito(x.stile)} · ${x.voto}/5</span><br>
@@ -529,7 +590,7 @@ function apriScheda(id) {
 }
 
 $('lista').onclick = e => {
-  const art = e.target.closest('.beer-item');
+  const art = e.target.closest('.beer-item[data-id]');
   if (art) apriScheda(art.dataset.id);
 };
 $('chiudiModal').onclick = () => { $('modalScheda').hidden = true; schedaAperta = null; };
@@ -579,7 +640,9 @@ $('btnEliminaScheda').onclick = () => {
   disegna();
 };
 
-setVista(vista);
+$('btnPreferite').classList.toggle('active', vista === 'preferite');
+$('btnPubVisitati').classList.toggle('active', vista === 'pub');
+disegna();
 
 // Google Analytics con consenso
 (function () {
