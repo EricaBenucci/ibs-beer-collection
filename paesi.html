@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Paesi - IBS Le Mie Birre</title>
+<title>Paesi e Stili - IBS Le Mie Birre</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -26,6 +26,7 @@ header {
 }
 header a { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-height: 48px; text-align: center; line-height: 1.05; }
 header a span { font-size: .58rem; font-weight: 700; letter-spacing: .2px; text-transform: uppercase; }
+header a[aria-current] { color: #f7d27c; }
 header .logo-center { padding: 0 4px; }
 header .logo-center img { height: 64px; width: auto; display: block; clip-path: ellipse(45.9% 44.3% at 50.7% 50.8%); }
 .quiz-link.is-active svg, .quiz-link.is-active span { color: #f7d27c; animation: pulseQuiz 1.4s infinite; }
@@ -34,9 +35,17 @@ header .logo-center img { height: 64px; width: auto; display: block; clip-path: 
 /* MAIN */
 main { max-width: 720px; margin: 0 auto; padding: 10px; }
 .box { background: rgba(15,13,11,.93); border: 1px solid rgba(224,172,76,.45); border-radius: 16px; padding: 14px; text-align: center; }
-h1 { margin: 2px 0 12px; font-size: 1.35rem; color: #e0ac4c; text-transform: uppercase; }
+h1 { margin: 2px 0 4px; font-size: 1.35rem; color: #e0ac4c; text-transform: uppercase; }
+.sub-count { margin: 0 0 12px; font-size: .92rem; font-weight: 700; color: #f7d27c; }
 
-/* GRIGLIA CARTE-PAESE SEMPRE VISIBILE IN ALTO */
+.type-tabs { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+.type-btn {
+  padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(224,172,76,.5);
+  background: #1c1712; color: #e8dcc8; font: 700 .8rem 'Quicksand', sans-serif; cursor: pointer;
+}
+.type-btn.active { background: #e0ac4c; color: #111; border-color: #e0ac4c; }
+
+/* GRIGLIA CARTE-PAESE (UNIFORMATA A PUB E BIRRIFICI) */
 .maps-grid {
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
   margin-bottom: 12px; text-align: left;
@@ -44,11 +53,12 @@ h1 { margin: 2px 0 12px; font-size: 1.35rem; color: #e0ac4c; text-transform: upp
 @media (min-width: 600px) { .maps-grid { grid-template-columns: repeat(3, 1fr); } }
 
 .country-card {
+  display: flex; flex-direction: column; justify-content: space-between;
   border: 1.5px solid rgba(255,255,255,.22); border-radius: 14px;
   background: #17130f; padding: 9px; cursor: pointer;
   transition: border-color .15s, transform .12s, box-shadow .15s;
 }
-.country-card.visited { border-color: #e0ac4c; background: rgba(224,172,76,.11); }
+.country-card.has-data { border-color: #e0ac4c; background: rgba(224,172,76,.11); }
 .country-card.selected { border-color: #ffd43b; box-shadow: 0 0 0 2px rgba(255,212,59,.35); }
 .country-card:active { transform: scale(.98); }
 
@@ -57,7 +67,7 @@ h1 { margin: 2px 0 12px; font-size: 1.35rem; color: #e0ac4c; text-transform: upp
   margin-bottom: 6px; flex-wrap: wrap;
 }
 .country-name { font-size: .88rem; font-weight: 700; color: #f7d27c; }
-.country-count { font-size: .68rem; color: #e8dcc8; white-space: nowrap; }
+.country-count { font-size: .7rem; color: #e8dcc8; white-space: nowrap; }
 
 .map-frame {
   position: relative; width: 100%; aspect-ratio: 4 / 3;
@@ -69,31 +79,21 @@ h1 { margin: 2px 0 12px; font-size: 1.35rem; color: #e0ac4c; text-transform: upp
   filter: invert(1) brightness(.52) contrast(1.1);
   transition: filter .2s;
 }
-.country-card.visited .map-frame img.sil {
+.country-card.has-data .map-frame img.sil {
   filter: invert(1) sepia(1) saturate(4.5) hue-rotate(4deg) brightness(1.02);
 }
-.map-fallback { font-size: .72rem; color: #b9aa95; text-align: center; padding: 6px; }
+.map-fallback { font-size: .75rem; color: #b9aa95; text-align: center; padding: 6px; }
 
-/* CALICI TAG SULLA CARTA */
-.glass-tags {
-  position: absolute; inset: 6px;
-  display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; gap: 4px;
-  pointer-events: none;
+.country-foot {
+  margin-top: 7px; text-align: center;
 }
-.g-tag {
-  pointer-events: auto;
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 24px; height: 24px; border-radius: 7px;
-  background: rgba(24,20,16,.9); border: 1px solid rgba(255,255,255,.28);
-  color: #9e968b; cursor: pointer; padding: 0;
+.country-pill {
+  display: inline-block; padding: 3px 9px; border-radius: 999px;
+  background: rgba(24,20,16,.94); border: 1px solid rgba(224,172,76,.7);
+  color: #f7d27c; font-size: .7rem; font-weight: 700;
 }
-.g-tag.ok {
-  background: #e0ac4c; color: #111; border-color: #fff2be;
-}
-.g-tag svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.g-tag.ok svg { fill: currentColor; stroke: #111; stroke-width: 1.1; }
 
-/* FILTRI SOTTO LA PARTE GRAFICA */
+/* FILTRI IN BASSO */
 .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 input, select {
   width: 100%; padding: 9px 11px; border-radius: 10px;
@@ -101,25 +101,28 @@ input, select {
   font: 600 .9rem 'Quicksand', sans-serif;
 }
 
-/* ELENCO / FISARMONICA PAESI */
+/* FISARMONICA PAESE / STILI */
 details {
   text-align: left; border: 1px solid rgba(224,172,76,.65);
-  border-radius: 10px; background: #1c1712; padding: 10px; margin-bottom: 8px;
+  border-radius: 10px; background: #1c1712; padding: 10px; margin-bottom: 10px;
 }
 summary { cursor: pointer; font-weight: 700; color: #f7d27c; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 .sum-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sum-meta { color: #fff; font-size: .78rem; white-space: nowrap; }
-progress { display: block; width: 100%; height: 7px; margin-top: 7px; accent-color: #e0ac4c; }
 
-.stile {
-  display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  margin-top: 6px; padding: 9px 10px; border-radius: 8px;
-  background: #fff; color: #3B2314; font-weight: 700; font-size: .84rem;
+.stile-card {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  margin-top: 8px; padding: 9px 12px; border-radius: 10px;
+  background: #fff; color: #3B2314; border-left: 5px solid #e0ac4c;
 }
-.stile.ok { border: 3px solid #e0ac4c; }
-.stile-badge { font-size: .76rem; color: #6e5a44; }
-.stile.ok .stile-badge { color: #8c5a00; }
+.stile-name { font-weight: 700; font-size: .9rem; }
+.stile-sub { font-size: .76rem; color: #5b4633; margin-top: 2px; }
+.btn-add {
+  padding: 6px 10px; border-radius: 8px; background: #1c1712; color: #f7d27c;
+  font-weight: 700; font-size: .76rem; white-space: nowrap;
+}
+.empty-note { text-align: left; font-size: .84rem; color: #d8ccb8; padding: 6px 2px; }
 
 footer { text-align: center; padding: 14px; font-size: .74rem; background: rgba(0,0,0,.88); margin-top: 10px; }
 footer a, #cookie a { color: #e0ac4c; }
@@ -146,7 +149,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
 <header>
   <a href="profilo.html" aria-label="Profilo"><svg class="ui" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profilo</span></a>
-  <a href="community.html" aria-label="Beer Friends"><svg class="ui" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.5.4 4.5 2 4.5 4.8"/></svg><span>Beer Friends</span></a>
+  <a href="beer-friends.html" aria-label="Beer Friends"><svg class="ui" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.5.4 4.5 2 4.5 4.8"/></svg><span>Beer Friends</span></a>
   <a href="index.html" class="logo-center" aria-label="Home IBS Le Mie Birre"><img src="LogoMyBeersCollection.webp" alt="Home IBS Le Mie Birre"></a>
   <a href="quiz.html" class="quiz-link is-active" aria-label="Nuovo Quiz"><svg class="ui" viewBox="0 0 24 24"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7"/><path d="M9.5 9.5a2.5 2.5 0 014.8.8c0 1.7-2.3 2.2-2.3 3.7"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></svg><span>Nuovo quiz</span></a>
   <a href="classifiche.html" aria-label="Classifiche"><svg class="ui" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 21h8M9 18h6"/></svg><span>Classifiche</span></a>
@@ -154,22 +157,27 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
 <main>
   <section class="box">
-    <h1 id="totale">PAESI</h1>
+    <h1>PAESI</h1>
+    <p class="sub-count" id="contatoreGlobale">Paesi 0/11</p>
 
-    <!-- 1. CARTE-PAESE CON CALICI TAG SEMPRE VISIBILI -->
+    <div class="type-tabs" id="filtriStato">
+      <button type="button" class="type-btn active" data-stato="tutti">Tutti</button>
+      <button type="button" class="type-btn" data-stato="assaggiati">Con assaggi</button>
+    </div>
+
+    <!-- 1. CARTE-PAESE CON SAGOME PULITE -->
     <div class="maps-grid" id="grigliaMappe"></div>
 
-    <!-- 2. FILTRI SOTTO LA PARTE GRAFICA -->
+    <!-- 2. RICERCA E FILTRO PAESE IN BASSO -->
     <div class="filter-row">
-      <input id="ricercaPaese" type="search" list="listaPaesi" placeholder="Cerca paese o stile..." autocomplete="off">
-      <datalist id="listaPaesi"></datalist>
-      <select id="selectPaese" aria-label="Filtra per paese">
-        <option value="">Tutti i paesi</option>
+      <input id="ricercaPaese" type="search" placeholder="Cerca Paese o stile..." autocomplete="off">
+      <select id="selectPaese" aria-label="Filtra per nazione">
+        <option value="">Tutte le nazioni</option>
       </select>
     </div>
 
-    <!-- 3. ELENCO / FISARMONICA DETTAGLIO -->
-    <div id="album"></div>
+    <!-- 3. ELENCO STILI PER PAESE -->
+    <div id="elencoPaesi"></div>
   </section>
 </main>
 
@@ -182,8 +190,8 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
   </a>
   <a href="le-mie-birre.html"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span>Le mie birre</span></a>
   <a href="aggiungi-stile.html" class="nav-add" aria-label="Aggiungi birra"><span class="plus-circle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>+ Aggiungi birra</span></a>
-  <a href="stili.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg><span>Stili, Paesi</span></a>
-  <a href="mappa.html"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Pub</span></a>
+  <a href="stili.html" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg><span>Stili, Paesi</span></a>
+  <a href="pub-birrifici.html"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Pub</span></a>
 </nav>
 
 <div id="cookie" hidden>
@@ -194,141 +202,130 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
 <script>
 const CARTELLA_MAPPE = 'Immagini-Paesi/';
-const MAX_STILE = 20;
-
-const PAESI = {
-  'Belgio': ['Witbier','Lambic','Gueuze','Kriek','Framboise','Flanders Red Ale','Saison','Belgian Golden Strong Ale','Belgian Single','Belgian Dubbel','Belgian Tripel','Belgian Dark Strong Ale'],
-  'Finlandia': ['Sahti'],
-  'Francia': ['Bière de Garde'],
-  'Germania': ['German Pils','Munich Helles','Festbier','Märzen','Rauchbier','Doppelbock','Eisbock','Munich Dunkel','Schwarzbier','Weissbier','Kölsch','Berliner Weisse','Gose'],
-  'Inghilterra': ['English IPA','Best Bitter','English Porter','Sweet Stout','English Barley Wine','Imperial Stout'],
-  'Irlanda': ['Irish Stout','Irish Red Ale'],
-  'Italia': ['Italian Pilsner','Italian Grape Ale'],
-  'Polonia': ['Piwo Grodziskie'],
-  'Repubblica Ceca': ['Czech Pilsner','Czech Dark Lager'],
-  'Scozia': ['Wee Heavy','Scottish Export'],
-  'Stati Uniti': ['California Common','American IPA','Hazy IPA','Double IPA','American Pale Ale']
-};
+const PAESI = [
+  { nome: 'Belgio', slug: 'belgio', stili: ['Witbier','Lambic','Gueuze','Kriek','Framboise','Flanders Red Ale','Saison','Belgian Golden Strong Ale','Belgian Single','Belgian Dubbel','Belgian Tripel','Belgian Dark Strong Ale'] },
+  { nome: 'Finlandia', slug: 'finlandia', stili: ['Sahti'] },
+  { nome: 'Francia', slug: 'francia', stili: ['Bière de Garde'] },
+  { nome: 'Germania', slug: 'germania', stili: ['German Pils','Munich Helles','Festbier','Märzen','Rauchbier','Doppelbock','Eisbock','Munich Dunkel','Schwarzbier','Weissbier','Kölsch','Berliner Weisse','Gose'] },
+  { nome: 'Inghilterra', slug: 'inghilterra', stili: ['English IPA','Best Bitter','English Porter','Sweet Stout','English Barley Wine','Imperial Stout','Wee Heavy','Scottish Export'] },
+  { nome: 'Irlanda', slug: 'irlanda', stili: ['Irish Stout','Irish Red Ale'] },
+  { nome: 'Italia', slug: 'italia', stili: ['Italian Pilsner','Italian Grape Ale'] },
+  { nome: 'Polonia', slug: 'polonia', stili: ['Piwo Grodziskie'] },
+  { nome: 'Repubblica Ceca', slug: 'repubblica-ceca', stili: ['Czech Pilsner','Czech Dark Lager'] },
+  { nome: 'Scozia', slug: 'scozia', stili: ['Wee Heavy','Scottish Export'] },
+  { nome: 'Stati Uniti', slug: 'stati-uniti', stili: ['California Common','American IPA','Hazy IPA','Double IPA','American Pale Ale'] }
+];
 
 const $ = id => document.getElementById(id);
 const codice = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const CALICE_RATING = '<svg viewBox="0 0 24 24"><path d="M6.5 3.5h11c.5 4.2-.6 8.6-5.5 9.6-4.9-1-6-5.4-5.5-9.6zM12 13.1V19.5M8.2 20h7.6"/></svg>';
-
-const paesiNomi = Object.keys(PAESI).sort((a, b) => a.localeCompare(b, 'it'));
-$('selectPaese').innerHTML += paesiNomi.map(p => `<option value="${codice(p)}">${p}</option>`).join('');
-$('listaPaesi').innerHTML = paesiNomi.map(p => `<option value="${p}"></option>`).join('');
+const pulito = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function leggiStili() {
   try { return JSON.parse(localStorage.getItem('ibs_stili')) || {}; } catch (e) { return {}; }
 }
 
-function contaStile(dati, stile) {
-  const arr = dati[codice(stile)] || [];
-  return Math.min(MAX_STILE, Array.isArray(arr) ? arr.length : 0);
-}
+$('selectPaese').innerHTML += PAESI.map(p => `<option value="${p.slug}">${p.nome}</option>`).join('');
 
-$('ricercaPaese').oninput = disegna;
-$('selectPaese').onchange = e => {
-  const val = e.target.value;
-  $('ricercaPaese').value = val ? (paesiNomi.find(p => codice(p) === val) || '') : '';
+let statoFilter = 'tutti';
+
+$('filtriStato').onclick = e => {
+  const btn = e.target.closest('.type-btn');
+  if (!btn) return;
+  statoFilter = btn.dataset.stato;
+  $('filtriStato').querySelectorAll('.type-btn').forEach(b => b.classList.toggle('active', b === btn));
   disegna();
 };
 
+$('ricercaPaese').oninput = disegna;
+$('selectPaese').onchange = disegna;
+
 $('grigliaMappe').onclick = e => {
-  const tag = e.target.closest('.g-tag');
-  if (tag) {
-    e.stopPropagation();
-    location.href = `aggiungi-stile.html?s=${tag.dataset.stile}`;
-    return;
-  }
   const card = e.target.closest('.country-card');
   if (!card) return;
   const slug = card.dataset.paese;
-  const corrente = $('selectPaese').value;
-  const nuovo = corrente === slug ? '' : slug;
-  $('selectPaese').value = nuovo;
-  $('ricercaPaese').value = nuovo ? (paesiNomi.find(p => codice(p) === nuovo) || '') : '';
+  $('selectPaese').value = $('selectPaese').value === slug ? '' : slug;
   disegna();
-  const det = $(slug);
-  if (det && nuovo) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  const el = $('paese-' + slug);
+  if (el && $('selectPaese').value) {
+    el.open = true;
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 };
 
+function statsPaese(paese, store) {
+  let stiliProvati = 0;
+  let birreTotali = 0;
+  const dettaglio = paese.stili.map(stile => {
+    const arr = Array.isArray(store[codice(stile)]) ? store[codice(stile)] : [];
+    if (arr.length) stiliProvati++;
+    birreTotali += arr.length;
+    return { stile, n: arr.length };
+  });
+  return { stiliProvati, stiliTotali: paese.stili.length, birreTotali, dettaglio };
+}
+
 function disegna() {
-  const dati = leggiStili();
+  const store = leggiStili();
   const q = $('ricercaPaese').value.trim().toLowerCase();
   const sel = $('selectPaese').value;
-  const sceltoUrl = new URLSearchParams(location.search).get('p');
 
-  let visitati = 0;
-  paesiNomi.forEach(p => {
-    if (PAESI[p].some(s => contaStile(dati, s) > 0)) visitati++;
-  });
-  $('totale').textContent = `PAESI ${visitati}/${paesiNomi.length}`;
+  const arricchiti = PAESI.map(p => ({ p, st: statsPaese(p, store) }));
+  const paesiProvati = arricchiti.filter(x => x.st.birreTotali > 0).length;
+  $('contatoreGlobale').textContent = `Paesi ${paesiProvati}/${PAESI.length}`;
 
-  // 1. Griglia cartine-Paese sempre visibile in alto
-  $('grigliaMappe').innerHTML = paesiNomi.map(paese => {
-    const slug = codice(paese);
-    const stili = [...PAESI[paese]].sort((a, b) => a.localeCompare(b, 'it'));
-    const fatti = stili.filter(s => contaStile(dati, s) > 0).length;
-    const totBirre = stili.reduce((acc, s) => acc + contaStile(dati, s), 0);
-    const isVisited = fatti > 0;
-    const isSelected = sel === slug;
-
-    const tags = stili.map(s => {
-      const n = contaStile(dati, s);
-      const ok = n > 0;
-      const tip = ok ? `${s} · ${n} ${n === 1 ? 'birra' : 'birre'}` : `${s} · da provare`;
-      return `<button type="button" class="g-tag ${ok ? 'ok' : ''}" data-stile="${codice(s)}" title="${tip}" aria-label="${tip}">${CALICE_RATING}</button>`;
-    }).join('');
-
-    return `<article class="country-card ${isVisited ? 'visited' : ''} ${isSelected ? 'selected' : ''}" data-paese="${slug}">
+  $('grigliaMappe').innerHTML = arricchiti.map(({ p, st }) => {
+    const hasData = st.birreTotali > 0;
+    const isSelected = sel === p.slug;
+    return `<article class="country-card ${hasData ? 'has-data' : ''} ${isSelected ? 'selected' : ''}" data-paese="${p.slug}">
       <div class="country-head">
-        <span class="country-name">${paese}</span>
-        <span class="country-count">Stili ${fatti}/${stili.length} · ${totBirre} birre</span>
+        <span class="country-name">${pulito(p.nome)}</span>
+        <span class="country-count">${st.birreTotali} birre</span>
       </div>
       <div class="map-frame">
-        <img class="sil" src="${CARTELLA_MAPPE}${slug}.webp" alt="${paese}" onerror="this.style.display='none';this.nextElementSibling.hidden=false;">
-        <span class="map-fallback" hidden>${paese}</span>
-        <div class="glass-tags">${tags}</div>
+        <img class="sil" src="${CARTELLA_MAPPE}${p.slug}.webp" alt="${pulito(p.nome)}" onerror="this.style.display='none';this.nextElementSibling.hidden=false;">
+        <span class="map-fallback" hidden>${pulito(p.nome)}</span>
+      </div>
+      <div class="country-foot">
+        <span class="country-pill">Stili ${st.stiliProvati}/${st.stiliTotali}</span>
       </div>
     </article>`;
   }).join('');
 
-  // 2. Elenco filtrato sotto
-  const voci = paesiNomi
-    .map(paese => [paese, [...PAESI[paese]].sort((a, b) => a.localeCompare(b, 'it'))])
-    .filter(([paese, stili]) => {
-      if (sel && codice(paese) !== sel) return false;
+  const blocks = [];
+  arricchiti.forEach(({ p, st }) => {
+    if (sel && p.slug !== sel) return;
+    if (statoFilter === 'assaggiati' && st.birreTotali === 0) return;
+
+    const stiliFiltrati = st.dettaglio.filter(d => {
+      if (statoFilter === 'assaggiati' && d.n === 0) return false;
       if (!q) return true;
-      return paese.toLowerCase().includes(q) || stili.some(s => s.toLowerCase().includes(q));
+      return p.nome.toLowerCase().includes(q) || d.stile.toLowerCase().includes(q);
     });
 
-  $('album').innerHTML = voci.map(([paese, stili]) => {
-    const fatti = stili.filter(s => contaStile(dati, s) > 0).length;
-    const totBirre = stili.reduce((acc, s) => acc + contaStile(dati, s), 0);
-    const perc = stili.length ? Math.round((fatti / stili.length) * 100) : 0;
-    const isOpen = Boolean(q || sel || sceltoUrl === codice(paese));
+    if (!stiliFiltrati.length && (q || statoFilter !== 'tutti')) return;
 
-    const righe = stili.map(s => {
-      const n = contaStile(dati, s);
-      const ok = n > 0;
-      return `<a class="stile ${ok ? 'ok' : ''}" href="aggiungi-stile.html?s=${codice(s)}">
-        <span>${s}</span>
-        <span class="stile-badge">${ok ? `${n} ${n === 1 ? 'birra' : 'birre'}` : 'da provare'}</span>
-      </a>`;
-    }).join('');
+    const cards = stiliFiltrati.map(d => `
+      <div class="stile-card">
+        <div>
+          <div class="stile-name">${pulito(d.stile)}</div>
+          <div class="stile-sub">${d.n ? `${d.n} ${d.n === 1 ? 'assaggio registrato' : 'assaggi registrati'}` : 'Non ancora assaggiato'}</div>
+        </div>
+        <a class="btn-add" href="aggiungi-stile.html?s=${encodeURIComponent(codice(d.stile))}">+ Aggiungi</a>
+      </div>
+    `).join('');
 
-    return `<details id="${codice(paese)}" ${isOpen ? 'open' : ''}>
+    blocks.push(`<details id="paese-${p.slug}" ${sel === p.slug || q ? 'open' : ''}>
       <summary>
         <div class="sum-top">
-          <span>${paese}</span>
-          <span class="sum-meta">Stili ${fatti}/${stili.length} · ${totBirre} birre</span>
+          <span>${pulito(p.nome)}</span>
+          <span class="sum-meta">Stili ${st.stiliProvati}/${st.stiliTotali} · ${st.birreTotali} birre</span>
         </div>
-        <progress max="100" value="${perc}"></progress>
       </summary>
-      ${righe}
-    </details>`;
-  }).join('');
+      ${cards || '<div class="empty-note">Nessuno stile corrisponde al filtro.</div>'}
+    </details>`);
+  });
+
+  $('elencoPaesi').innerHTML = blocks.join('') || '<div class="empty-note">Nessun Paese trovato per questo filtro.</div>';
 }
 
 addEventListener('pageshow', disegna);
