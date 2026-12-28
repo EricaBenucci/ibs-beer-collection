@@ -18,7 +18,7 @@ body {
   background: linear-gradient(rgba(0,0,0,.68), rgba(0,0,0,.68)), url('sfondo-birra-scuola.webp') center / cover fixed, #15110d;
   padding-bottom: calc(86px + env(safe-area-inset-bottom));
 }
-a { color: inherit; text-decoration: none; }
+a { color: inherit; text-decoration: none; -webkit-touch-callout: none; }
 svg.ui { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* TOP BAR */
@@ -45,19 +45,20 @@ h2 { margin: 22px 0 8px; font-size: .98rem; color: #e0ac4c; text-transform: uppe
 button {
   font: 700 .8rem 'Quicksand', sans-serif; min-height: 42px;
   border-radius: 10px; border: 1px solid #e0ac4c; background: transparent; color: #f7d27c;
-  cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
 }
 button.on { background: #e0ac4c; color: #111; }
 
 .riga, .regola {
   display: flex; gap: 12px; align-items: center;
   padding: 10px 12px; margin-bottom: 7px; border-radius: 12px; text-align: left;
-  user-select: none; -webkit-user-select: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  border: 1px solid rgba(224,172,76,.55); background: #1c1712;
 }
-.riga { background: #fff; color: #3B2314; font-weight: 700; }
+.riga { color: #efe6d6; font-weight: 700; }
 .riga span, .regola span { flex: 1; }
-.riga b { color: #1c1712; font-size: .95rem; white-space: nowrap; }
-.regola { border: 1px solid rgba(224,172,76,.55); background: #1c1712; font-size: .86rem; color: #efe6d6; }
+.riga b { color: #f7d27c; font-size: .95rem; white-space: nowrap; }
+.regola { font-size: .86rem; color: #efe6d6; }
 .regola > b { color: #f7d27c; min-width: 44px; font-size: .95rem; }
 
 .rank-pos {
@@ -104,7 +105,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 <header>
   <a href="profilo.html" aria-label="Profilo"><svg class="ui" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profilo</span></a>
   <a href="beer-friends.html" aria-label="Beer Friends"><svg class="ui" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.5.4 4.5 2 4.5 4.8"/></svg><span>Beer Friends</span></a>
-  <a href="index.html" class="logo-center" aria-label="Home IBS Le Mie Birre"><img src="LogoMyBeersCollection.webp" alt="Home IBS Le Mie Birre"></a>
+  <a href="index.html" class="logo-center" aria-label="Home IBS Le Mie Birre"><img src="LogoMyBeersCollection.webp" alt="Home IBS Le Mie Birre" draggable="false"></a>
   <a href="quiz.html" class="quiz-link is-active" aria-label="Nuovo Quiz"><svg class="ui" viewBox="0 0 24 24"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7"/><path d="M9.5 9.5a2.5 2.5 0 014.8.8c0 1.7-2.3 2.2-2.3 3.7"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></svg><span>Nuovo quiz</span></a>
   <a href="classifiche.html" aria-current="page" aria-label="Classifiche"><svg class="ui" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 21h8M9 18h6"/></svg><span>Classifiche</span></a>
 </header>
@@ -118,11 +119,11 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
     <h2>Classifica</h2>
     <div id="lista" aria-live="polite"></div>
-    <p class="nota">Qui compariranno i primi 5 profili della community quando la classifica sarà attiva.</p>
+    <p class="nota">I primi 5 profili della community</p>
 
     <h2>I 5 livelli</h2>
     <div id="livelli"></div>
-    <p class="nota"><b>I punti ti fanno salire in classifica.</b> Per cambiare livello e emblema servono <b>sia i punti sia la collezione</b> richiesta.</p>
+    <p class="nota">Per salire di livello occorrono sia i punti sia la collezione di stili, bicchieri e Paesi.</p>
 
     <div id="regole-classifica">
       <h2>Regole della classifica</h2>
@@ -139,7 +140,7 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
 <nav aria-label="Menu principale">
   <a href="https://italianbeerschool.it" target="_blank" rel="noopener">
-    <img class="nav-school-logo" src="logonew.png" alt="IBS Italian Beer School">
+    <img class="nav-school-logo" src="logonew.png" alt="IBS Italian Beer School" draggable="false">
     <span>Home Scuola</span>
   </a>
   <a href="le-mie-birre.html"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span>Le mie birre</span></a>
@@ -183,7 +184,7 @@ const LIVELLI = [
 function emblema(i) {
   const file = LIVELLI[i][1];
   return `<span class="emblem" aria-hidden="true">
-    <img src="${CARTELLA_LIVELLI}${file}" alt="" onerror="this.remove();this.parentElement.innerHTML='<span class=num>${i + 1}</span>';">
+    <img src="${CARTELLA_LIVELLI}${file}" alt="" draggable="false" onerror="this.remove();this.parentElement.innerHTML='<span class=num>${i + 1}</span>';">
   </span>`;
 }
 
@@ -234,7 +235,7 @@ function disegna() {
 
   const prof = leggi('ibs_profilo');
   const nomeUtente = pulito(prof.nome || 'Tu');
-  const rigaUtente = `${emblema(liv)}<span>${nomeUtente}<br><small style="color:#7a5b3b">${pulito(LIVELLI[liv][0])}</small></span><b>${p[filtro]} pt</b>`;
+  const rigaUtente = `${emblema(liv)}<span>${nomeUtente}<br><small style="color:#d4b374">${pulito(LIVELLI[liv][0])}</small></span><b>${p[filtro]} pt</b>`;
 
   $('mieiPunti').innerHTML = `<a class="riga" href="profilo.html">${rigaUtente}</a>`;
   $('lista').innerHTML = `<a class="riga" href="profilo.html"><span class="rank-pos">1</span>${rigaUtente}</a>`;
