@@ -405,8 +405,9 @@ nav a.nav-add .plus-circle svg { width: 28px; height: 28px; stroke-width: 2.5; }
   <button type="button" data-scelta="si">Accetta</button>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script>
-// Promemoria futuro (PC): integrare lettura ultime degustazioni da Supabase quando l'utente è autenticato.
 (function () {
   const pulito = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -415,10 +416,35 @@ nav a.nav-add .plus-circle svg { width: 28px; height: 28px; stroke-width: 2.5; }
     return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : 0;
   }
 
-  function mostraUltimeBirre() {
+  function renderUltimeBirre(items) {
     const lista = document.getElementById('ultimeBirreLista');
-    if (!lista) return;
+    if (!lista || !items.length) return;
 
+    items.sort((a, b) => b.ts - a.ts);
+    const ultime = items.slice(0, 3);
+
+    lista.innerHTML = ultime.map(b => {
+      const titolo = pulito(b.birra || b.stile);
+      const parti = [b.stile];
+      if (b.voto) parti.push(`${b.voto}/5`);
+      if (b.data) parti.push(b.data);
+      if (b.dove) parti.push(b.dove);
+      const fotoUrl = Array.isArray(b.foto) ? b.foto[0] : (b.foto || '');
+      const thumb = fotoUrl ? `<img src="${pulito(fotoUrl)}" alt="${titolo}">` : '🍺';
+
+      return `
+        <a class="last-card" href="le-mie-birre.html">
+          <div class="last-thumb">${thumb}</div>
+          <div class="last-info">
+            <strong>${titolo}</strong>
+            <span>${pulito(parti.join(' · '))}</span>
+          </div>
+        </a>
+      `;
+    }).join('');
+  }
+
+  function leggiLocalStorage() {
     let raw = {};
     try { raw = JSON.parse(localStorage.getItem('ibs_stili')) || {}; } catch (e) { raw = {}; }
 
@@ -438,34 +464,15 @@ nav a.nav-add .plus-circle svg { width: 28px; height: 28px; stroke-width: 2.5; }
         });
       });
     });
-
-    if (!items.length) return;
-
-    items.sort((a, b) => b.ts - a.ts);
-    const ultime = items.slice(0, 3);
-
-    lista.innerHTML = ultime.map(b => {
-      const titolo = pulito(b.birra || b.stile);
-      const parti = [b.stile];
-      if (b.voto) parti.push(`${b.voto}/5`);
-      if (b.data) parti.push(b.data);
-      if (b.dove) parti.push(b.dove);
-      const thumb = b.foto[0]
-        ? `<img src="${b.foto[0]}" alt="${titolo}">`
-        : '🍺';
-
-      return `
-        <a class="last-card" href="le-mie-birre.html">
-          <div class="last-thumb">${thumb}</div>
-          <div class="last-info">
-            <strong>${titolo}</strong>
-            <span>${pulito(parti.join(' · '))}</span>
-          </div>
-        </a>
-      `;
-    }).join('');
+    return items;
   }
 
+  function mostraUltimeBirre() {
+    const items = leggiLocalStorage();
+    if (items.length) renderUltimeBirre(items);
+  }
+
+  window.__ibsRenderUltimeBirre = renderUltimeBirre;
   mostraUltimeBirre();
   window.addEventListener('pageshow', mostraUltimeBirre);
 })();
@@ -542,6 +549,32 @@ nav a.nav-add .plus-circle svg { width: 28px; height: 28px; stroke-width: 2.5; }
 
   window.addEventListener('appinstalled', () => { btn.hidden = true; });
 })();
+</script>
+
+<script type="module">
+  import { getCurrentUser, fetchBeerFriendsFeed } from './js/supabase-sync.js';
+
+  try {
+    const user = await getCurrentUser();
+    if (user && window.supabaseClient) {
+      const feed = await fetchBeerFriendsFeed();
+      const items = (feed.tastings || []).map(t => ({
+        stile: t.style_name || t.style_slug || 'Degustazione',
+        birra: t.beer_name || '',
+        produttore: t.brewery || '',
+        voto: Number(t.rating) || 0,
+        dove: t.location || '',
+        data: t.tasted_at || '',
+        ts: t.created_at ? new Date(t.created_at).getTime() : 0,
+        foto: t.photo_url ? [t.photo_url] : []
+      }));
+      if (items.length && typeof window.__ibsRenderUltimeBirre === 'function') {
+        window.__ibsRenderUltimeBirre(items);
+      }
+    }
+  } catch (err) {
+    console.warn('Sync home su Supabase non attivo/offline, uso cache locale:', err?.message || err);
+  }
 </script>
 
 </body>
