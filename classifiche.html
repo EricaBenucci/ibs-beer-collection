@@ -94,9 +94,23 @@ a.riga:hover, a.riga:focus-visible { border-color: #f7d27c; background: #261f18;
 }
 
 .metal-tag {
-  display: inline-block; margin-left: 5px; padding: 1px 7px; border-radius: 999px;
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
   font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .3px;
   background: rgba(224,172,76,.16); border: 1px solid rgba(224,172,76,.45); color: #f7d27c;
+  vertical-align: middle;
+}
+.pts-pill {
+  white-space: nowrap;
+  color: #f7d27c;
+  font-weight: 700;
+  margin-left: 4px;
+}
+.lvl-req {
+  display: block;
+  margin-top: 3px;
+  font-size: .8rem;
+  color: #dfd4c2;
+  line-height: 1.35;
 }
 
 .nota { font-size: .84rem; line-height: 1.5; color: #dfd4c2; margin: 8px 0; }
@@ -256,7 +270,11 @@ function scudoHtml(i) {
 $('livelli').innerHTML = LIVELLI.map((l, i) =>
   `<div class="regola">
     <span class="rank-pos">${i + 1}</span>
-    <span class="info"><b>${pulito(l[0])}</b><span class="metal-tag">${pulito(l[7])}</span> • ${l[2]} punti<br>${i ? `${l[3]} stili, ${l[4]} bicchieri, ${l[5]} Paesi, almeno ${l[6]} pub` : 'Ingresso nell\'app'}</span>
+    <span class="info">
+      <b>${pulito(l[0])}</b><span class="metal-tag">${pulito(l[7])}</span>
+      <span class="pts-pill">&bull; ${l[2]}&nbsp;punti</span>
+      <span class="lvl-req">${i ? `${l[3]} stili &middot; ${l[4]} bicchieri &middot; ${l[5]} Paesi &middot; min. ${l[6]}&nbsp;pub` : 'Ingresso nell\'app'}</span>
+    </span>
     ${scudoHtml(i)}
   </div>`
 ).join('');
@@ -319,7 +337,7 @@ function disegna() {
 
   const nomeUtente = pulito(profiloCloudRiferimento?.nickname || prof.nome || 'Tu');
   const avatarUtente = profiloCloudRiferimento?.avatar_url || prof.foto || '';
-  const mioContenuto = `${avatarHtml(avatarUtente)}<span class="info">${nomeUtente}<br><small style="color:#d4b374">${pulito(LIVELLI[liv][0])} · ${pulito(LIVELLI[liv][7])}</small></span><b>${p[filtro]} pt</b>${scudoHtml(liv)}`;
+  const mioContenuto = `${avatarHtml(avatarUtente)}<span class="info">${nomeUtente}<br><small style="color:#d4b374">${pulito(LIVELLI[liv][0])} &middot; ${pulito(LIVELLI[liv][7])}</small></span><b>${p[filtro]} pt</b>${scudoHtml(liv)}`;
 
   $('mieiPunti').innerHTML = `<a class="riga" style="padding-left:12px" href="profilo.html">${mioContenuto}</a>`;
 
@@ -332,7 +350,7 @@ function disegna() {
       return `<a class="riga" href="${href}">
         <span class="rank-pos">${idx + 1}</span>
         ${avatarHtml(u.avatar_url)}
-        <span class="info">${nome}<br><small style="color:#d4b374">Lv.${livCloud + 1} · ${pulito(LIVELLI[livCloud][0])}</small></span>
+        <span class="info">${nome}<br><small style="color:#d4b374">Lv.${livCloud + 1} &middot; ${pulito(LIVELLI[livCloud][0])}</small></span>
         <b>${pt} pt</b>
         ${scudoHtml(livCloud)}
       </a>`;
