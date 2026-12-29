@@ -35,6 +35,11 @@ header .logo-center img { height: 64px; width: auto; display: block; clip-path: 
 main { max-width: 560px; margin: 0 auto; padding: 10px; }
 .box { background: rgba(15,13,11,.93); border: 1px solid rgba(224,172,76,.45); border-radius: 16px; padding: 14px; text-align: center; }
 h1 { margin: 2px 0 12px; font-size: 1.38rem; color: #e0ac4c; letter-spacing: .4px; text-transform: uppercase; }
+.readonly-banner {
+  margin: 0 0 12px; padding: 7px 10px; border-radius: 10px;
+  background: rgba(224,172,76,.14); border: 1px solid rgba(224,172,76,.45);
+  font-size: .82rem; color: #f7d27c; font-weight: 700;
+}
 
 /* BARRA DI RICERCA */
 .search-wrap { position: relative; margin-bottom: 12px; }
@@ -148,6 +153,10 @@ h1 { margin: 2px 0 12px; font-size: 1.38rem; color: #e0ac4c; letter-spacing: .4p
 .modal-photos img { width: 104px; height: 104px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(224,172,76,.5); }
 .modal-sub { font-size: .82rem; color: #dfd4c2; margin-bottom: 10px; }
 
+.readonly-details { display: grid; gap: 8px; font-size: .88rem; color: #efe6d6; }
+.readonly-row { padding: 8px 10px; border-radius: 10px; background: #1c1712; border: 1px solid rgba(224,172,76,.35); }
+.readonly-row b { color: #e0ac4c; display: block; font-size: .76rem; text-transform: uppercase; margin-bottom: 2px; }
+
 .edit-form { display: grid; gap: 10px; }
 label.field { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; font-weight: 700; color: #f5ecdc; }
 input, select, textarea {
@@ -238,14 +247,17 @@ nav a.nav-add .chalice-plus {
 
 <main>
   <section class="box">
-    <h1>LE MIE BIRRE BEVUTE</h1>
+    <h1 id="titoloPagina">LE MIE BIRRE BEVUTE</h1>
+    <p class="readonly-banner" id="bannerSolaLettura" hidden>
+      Stai consultando le birre degustate di <span id="nomeAmicoBanner">questo utente</span> (sola lettura) · <a id="tornaProfiloAmico" href="profilo.html" style="text-decoration:underline">Torna al profilo</a>
+    </p>
 
     <div class="search-wrap">
       <input id="ricerca" type="search" placeholder="Cerca nome, produttore, stile, luogo..." autocomplete="off">
       <button type="button" class="search-clear" id="pulisciRicerca" aria-label="Pulisci ricerca" hidden>✕</button>
     </div>
 
-    <div class="grid-top">
+    <div class="grid-top" id="gridTopPropria">
       <a class="tile tile-stili" href="stili.html">
         <span>STILI BEVUTI</span>
       </a>
@@ -284,6 +296,8 @@ nav a.nav-add .chalice-plus {
     </div>
     <div class="modal-photos" id="modalFoto"></div>
     <div class="modal-sub" id="modalMeta"></div>
+
+    <div class="readonly-details" id="readonlyDetails" hidden></div>
 
     <form class="edit-form" id="formModifica">
       <div class="voto-fav-row">
@@ -406,6 +420,17 @@ const CALICE = '<svg viewBox="0 0 24 24"><path d="M8 3h8c2 5 1 10-4 10S6 8 8 3zM
 const $ = id => document.getElementById(id);
 const pulito = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+const params = new URLSearchParams(location.search);
+const targetUserId = params.get('id');
+const isReadOnly = Boolean(targetUserId);
+
+if (isReadOnly) {
+  $('titoloPagina').textContent = 'BIRRE DEGUSTATE';
+  $('bannerSolaLettura').hidden = false;
+  $('tornaProfiloAmico').href = `profilo.html?id=${encodeURIComponent(targetUserId)}`;
+  $('gridTopPropria').hidden = true;
+}
+
 $('editBicchiere').innerHTML += BICCHIERI.map(([k, nome]) => `<option value="${k}">${pulito(nome)}</option>`).join('');
 $('editVoto').innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="Voto ${n}">${CALICE}</button>`).join('');
 
@@ -419,6 +444,7 @@ function leggiStore() {
 }
 
 function salvaStore(raw) {
+  if (isReadOnly) return;
   localStorage.setItem('ibs_stili', JSON.stringify(raw));
   const preferiteIdx = [];
   Object.entries(raw).forEach(([key, arr]) => {
@@ -430,7 +456,7 @@ function salvaStore(raw) {
 }
 
 function aggiornaBicchiereStore(fileKey, fotoMini) {
-  if (!fileKey) return;
+  if (isReadOnly || !fileKey) return;
   let bStore = {};
   try { bStore = JSON.parse(localStorage.getItem('ibs_bicchieri')) || {}; } catch (e) {}
   const att = bStore[fileKey] || { n: 0, foto: fotoMini };
@@ -472,6 +498,8 @@ function caricaAssaggiLocali() {
 }
 
 function caricaAssaggi() {
+  if (targetUserId === 'locale') return caricaAssaggiLocali();
+  if (isReadOnly) return Array.isArray(cloudAssaggi) ? cloudAssaggi : [];
   if (cloudCaricato && Array.isArray(cloudAssaggi)) return cloudAssaggi;
   return caricaAssaggiLocali();
 }
@@ -501,11 +529,12 @@ function caricaPubVisitatiLocali() {
 }
 
 function caricaPubVisitati() {
+  if (targetUserId === 'locale') return caricaPubVisitatiLocali();
+  if (isReadOnly) return Array.isArray(cloudPubs) ? cloudPubs : [];
   if (cloudPubsCaricato && Array.isArray(cloudPubs)) return cloudPubs;
   return caricaPubVisitatiLocali();
 }
 
-const params = new URLSearchParams(location.search);
 let vista = params.get('vista') === 'preferite' ? 'preferite' : (params.get('vista') === 'pub' ? 'pub' : 'cronologia');
 let ordinaPer = vista === 'preferite' ? 'voto' : 'data';
 let schedaAperta = null;
@@ -541,7 +570,9 @@ function disegna() {
     $('titoloElenco').textContent = q ? `Pub e birrifici trovati (${pubs.length})` : `Pub e birrifici visitati (${pubs.length})`;
 
     if (!pubs.length) {
-      $('lista').innerHTML = `<div class="empty">Nessun pub o birrificio recensito ancora. Apri <a href="pub-birrifici.html" style="color:#f7d27c;text-decoration:underline">Pub e Birrifici</a> e salva "La mia scheda".</div>`;
+      $('lista').innerHTML = isReadOnly
+        ? '<div class="empty">Nessun pub o birrificio recensito visibile per questo utente.</div>'
+        : `<div class="empty">Nessun pub o birrificio recensito ancora. Apri <a href="pub-birrifici.html" style="color:#f7d27c;text-decoration:underline">Pub e Birrifici</a> e salva "La mia scheda".</div>`;
       return;
     }
 
@@ -553,7 +584,7 @@ function disegna() {
           <span>${pulito(p.citta)}${p.data ? ` · ${pulito(p.data)}` : ''}</span><br>
           <span class="beer-meta">${pulito([...p.tag, p.nota].filter(Boolean).join(' · ') || 'Nessuna nota')}</span>
         </div>
-        <a class="pub-link-btn" href="pub-birrifici.html">Apri</a>
+        ${isReadOnly ? '' : '<a class="pub-link-btn" href="pub-birrifici.html">Apri</a>'}
       </article>
     `).join('');
     return;
@@ -578,9 +609,11 @@ function disegna() {
 
   if (!items.length) {
     $('lista').innerHTML = `<div class="empty">${
-      vista === 'preferite'
-        ? 'Nessuna birra segnata tra le preferite.'
-        : 'Nessuna degustazione trovata. Tocca "+ Aggiungi birra" per iniziare.'
+      isReadOnly
+        ? 'Nessuna degustazione visibile per questo utente.'
+        : (vista === 'preferite'
+          ? 'Nessuna birra segnata tra le preferite.'
+          : 'Nessuna degustazione trovata. Tocca "+ Aggiungi birra" per iniziare.')
     }</div>`;
     return;
   }
@@ -630,6 +663,26 @@ function apriScheda(id) {
     ? item.foto.map(f => `<img src="${f}" alt="">`).join('')
     : '<span style="font-size:.8rem;color:#c7b9a5">Nessuna foto</span>';
 
+  if (isReadOnly) {
+    $('formModifica').hidden = true;
+    const ro = $('readonlyDetails');
+    ro.hidden = false;
+    const bicInfo = BICCHIERI.find(b => b[0] === item.bicchiere);
+    const bicNome = bicInfo ? bicInfo[1] : item.bicchiere;
+    ro.innerHTML = `
+      <div class="readonly-row"><b>Voto</b>${item.voto || 0}/5 ${item.preferita ? ' · <span style="color:#ffd43b">♥ Preferita</span>' : ''}</div>
+      ${item.produttore ? `<div class="readonly-row"><b>Produttore</b>${pulito(item.produttore)}</div>` : ''}
+      ${item.dove ? `<div class="readonly-row"><b>Dove</b>${pulito(item.dove)}</div>` : ''}
+      ${bicNome ? `<div class="readonly-row"><b>Bicchiere</b>${pulito(bicNome)}</div>` : ''}
+      ${item.commento ? `<div class="readonly-row"><b>Note / commento</b>${pulito(item.commento)}</div>` : ''}
+    `;
+    $('modalScheda').hidden = false;
+    return;
+  }
+
+  $('readonlyDetails').hidden = true;
+  $('formModifica').hidden = false;
+
   segnaEditVoto(item.voto || 1);
   editPrefVal = Boolean(item.preferita);
   $('editPreferita').classList.toggle('on', editPrefVal);
@@ -649,18 +702,19 @@ $('lista').onclick = e => {
   if (art) apriScheda(art.dataset.id);
 };
 $('chiudiModal').onclick = () => { $('modalScheda').hidden = true; schedaAperta = null; };
-$('editVoto').onclick = e => { const b = e.target.closest('button'); if (b) segnaEditVoto(+b.dataset.n); };
+$('editVoto').onclick = e => { const b = e.target.closest('button'); if (b && !isReadOnly) segnaEditVoto(+b.dataset.n); };
 $('editPreferita').onclick = () => {
+  if (isReadOnly) return;
   editPrefVal = !editPrefVal;
   $('editPreferita').classList.toggle('on', editPrefVal);
   $('editPreferita').setAttribute('aria-pressed', String(editPrefVal));
 };
-$('editBtnCasa').onclick = () => { $('editDove').value = 'A casa'; };
+$('editBtnCasa').onclick = () => { if (!isReadOnly) $('editDove').value = 'A casa'; };
 $('editBicchiere').onchange = aggiornaAnteprimaEditBicchiere;
 
 $('formModifica').onsubmit = async e => {
   e.preventDefault();
-  if (!schedaAperta) return;
+  if (isReadOnly || !schedaAperta) return;
 
   const glassKey = $('editBicchiere').value;
   const aggiornato = {
@@ -698,7 +752,7 @@ $('formModifica').onsubmit = async e => {
 };
 
 $('btnEliminaScheda').onclick = async () => {
-  if (!schedaAperta || !confirm('Eliminare definitivamente questa degustazione?')) return;
+  if (isReadOnly || !schedaAperta || !confirm('Eliminare definitivamente questa degustazione?')) return;
 
   const raw = leggiStore();
   const arr = raw[schedaAperta.key];
@@ -816,8 +870,10 @@ disegna();
       : null);
   if (client && !window.supabaseClient) window.supabaseClient = client;
 
+  const targetId = new URLSearchParams(location.search).get('id');
+
   window.__ibsSyncUpdateTasting = async (id, patch, currentItem = {}) => {
-    if (!client || !id) return;
+    if (targetId || !client || !id) return;
     const dataTag = currentItem.data ? `data:${currentItem.data}` : null;
     const tags = [
       patch.dove ? `dove:${patch.dove}` : null,
@@ -840,13 +896,44 @@ disegna();
   };
 
   window.__ibsSyncDeleteTasting = async (id) => {
-    if (!client || !id) return;
+    if (targetId || !client || !id) return;
     const { error } = await client.from('tastings').delete().eq('id', id);
     if (error) throw error;
   };
 
   async function caricaDaCloud() {
     if (!client) return;
+
+    if (targetId) {
+      if (targetId === 'locale') {
+        try {
+          const p = JSON.parse(localStorage.getItem('ibs_profilo')) || {};
+          const elNome = document.getElementById('nomeAmicoBanner');
+          if (elNome && p.nome) elNome.textContent = p.nome;
+        } catch (e) {}
+        return;
+      }
+
+      const [profRes, tastingsRes, pubsRes] = await Promise.allSettled([
+        client.from('profiles').select('nickname').eq('id', targetId).maybeSingle(),
+        client.from('tastings').select('*').eq('user_id', targetId).order('created_at', { ascending: false }),
+        client.from('pub_visits').select('*').eq('user_id', targetId).order('created_at', { ascending: false })
+      ]);
+
+      if (profRes.status === 'fulfilled' && profRes.value.data?.nickname) {
+        const elNome = document.getElementById('nomeAmicoBanner');
+        if (elNome) elNome.textContent = profRes.value.data.nickname;
+      }
+
+      const tastings = tastingsRes.status === 'fulfilled' && !tastingsRes.value.error ? tastingsRes.value.data : [];
+      const pubVisits = pubsRes.status === 'fulfilled' && !pubsRes.value.error ? pubsRes.value.data : [];
+
+      if (typeof window.__ibsApplyCloudData === 'function') {
+        window.__ibsApplyCloudData({ tastings, pubVisits, fromCloud: true });
+      }
+      return;
+    }
+
     const sessionUser = (await client.auth.getSession()).data?.session?.user || null;
     const user = sessionUser || await getCurrentUser().catch(() => null);
     if (!user) return;
@@ -865,9 +952,11 @@ disegna();
   }
 
   caricaDaCloud();
-  client?.auth?.onAuthStateChange((_ev, session) => {
-    if (session?.user) caricaDaCloud();
-  });
+  if (!targetId) {
+    client?.auth?.onAuthStateChange((_ev, session) => {
+      if (session?.user) caricaDaCloud();
+    });
+  }
 </script>
 </body>
 </html>
