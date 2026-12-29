@@ -13,7 +13,7 @@ html, body { margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; color:
 body {
   min-height: 100vh;
   background: linear-gradient(rgba(0,0,0,.68), rgba(0,0,0,.68)), url('sfondo-birra-scuola.webp') center / cover fixed, #15110d;
-  padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  padding-bottom: calc(148px + env(safe-area-inset-bottom));
 }
 a { color: inherit; text-decoration: none; }
 svg.ui { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -153,7 +153,8 @@ summary::-webkit-details-marker { display: none; }
   font: 700 .78rem 'Quicksand', sans-serif; cursor: pointer;
 }
 .btn-gmaps { background: #1c1712; color: #f7d27c; }
-.btn-scheda { background: #e0ac4c; color: #111; }
+.btn-scheda { background: #d8d3cb; color: #5c554c; }
+.btn-scheda.is-compiled { background: #e0ac4c; color: #111; }
 
 /* MODALE SCHEDA PERSONALE */
 .modal-backdrop {
@@ -192,10 +193,16 @@ nav a { display: flex; flex-direction: column; align-items: center; justify-cont
 nav a svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 nav a img.nav-school-logo { height: 24px; width: auto; display: block; border-radius: 4px; }
 nav a[aria-current] { color: #e0ac4c; }
-nav a.nav-add { position: relative; margin-top: -22px; color: #f7d27c; padding-top: 0; }
-nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; background: #e0ac4c; color: #111; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,.8), 0 0 0 3px #080705; margin-bottom: 2px; }
+nav a.nav-add {
+  position: relative; margin-top: -92px; color: #f7d27c; padding-top: 0; z-index: 2;
+}
+nav a.nav-add .chalice-wrap {
+  width: 132px; height: 102px; display: flex; align-items: center; justify-content: center;
+  margin-bottom: -2px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.92)); pointer-events: none;
+}
+nav a.nav-add .chalice-wrap svg { width: 132px; height: 102px; }
 
-#cookie { position: fixed; left: 8px; right: 8px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 20; max-width: 520px; margin: 0 auto; background: #181818; border: 1px solid #e0ac4c; border-radius: 14px; padding: 14px; text-align: center; font-size: .85rem; }
+#cookie { position: fixed; left: 8px; right: 8px; bottom: calc(148px + env(safe-area-inset-bottom)); z-index: 20; max-width: 520px; margin: 0 auto; background: #181818; border: 1px solid #e0ac4c; border-radius: 14px; padding: 14px; text-align: center; font-size: .85rem; }
 #cookie button { font: 700 1rem 'Quicksand', sans-serif; min-height: 44px; padding: 8px 22px; margin: 0 4px; border-radius: 10px; border: 1px solid #e0ac4c; background: transparent; color: #f7d27c; cursor: pointer; }
 #cookie button[data-scelta="si"] { background: #e0ac4c; color: #111; }
 </style>
@@ -275,13 +282,47 @@ nav a.nav-add .plus-circle { width: 50px; height: 50px; border-radius: 50%; back
 
 <nav aria-label="Menu principale">
   <a href="https://italianbeerschool.it" target="_blank" rel="noopener">
-    <img class="nav-school-logo" src="logonew.png" alt="IBS Italian Beer School">
-    <span>Home Scuola</span>
+    <img class="nav-school-logo" src="logonew.png" alt="Logo IBS Italian Beer School Firenze">
+    <span>HOME SCUOLA</span>
   </a>
-  <a href="le-mie-birre.html"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg><span>Le mie birre</span></a>
-  <a href="aggiungi-stile.html" class="nav-add" aria-label="Aggiungi birra"><span class="plus-circle"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>+ Aggiungi birra</span></a>
-  <a href="stili.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg><span>Stili, Paesi</span></a>
-  <a href="mappa.html" aria-current="page"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Pub</span></a>
+
+  <a href="le-mie-birre.html">
+    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    <span>BIRRE BEVUTE</span>
+  </a>
+
+  <a href="aggiungi-stile.html" class="nav-add" aria-label="Aggiungi birra">
+    <span class="chalice-wrap" aria-hidden="true">
+      <svg viewBox="0 0 120 94" fill="none">
+        <defs>
+          <linearGradient id="logoChaliceGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f7d27c"/>
+            <stop offset="55%" stop-color="#e0ac4c"/>
+            <stop offset="100%" stop-color="#9e6210"/>
+          </linearGradient>
+        </defs>
+        <path d="M36 16 C36 42, 43 53, 60 53 C77 53, 84 42, 84 16 Z"
+              fill="url(#logoChaliceGold)" stroke="#f5e6c4" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M34 19 C34 12, 41 9, 48 12 C52 7, 68 7, 72 12 C79 9, 86 12, 86 19 C86 24, 81 26, 76 25 C70 27, 50 27, 44 25 C39 26, 34 24, 34 19 Z"
+              fill="#fffdf7" stroke="#e5cfa0" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M60 53 L60 76" stroke="#e5cfa0" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M40 81 Q60 73 80 81 Q82 85 78 86 L42 86 Q38 85 40 81 Z"
+              fill="url(#logoChaliceGold)" stroke="#f5e6c4" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M60 28.5 L60 44.5 M52 36.5 L68 36.5" stroke="#2c1705" stroke-width="4.2" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <span>AGGIUNGI BIRRA</span>
+  </a>
+
+  <a href="stili.html">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>
+    <span>PAESI E STILI</span>
+  </a>
+
+  <a href="pub-birrifici.html" aria-current="page">
+    <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+    <span>PUB E BIRRIFICI</span>
+  </a>
 </nav>
 
 <div id="cookie" hidden>
@@ -508,9 +549,10 @@ function disegna() {
       const cards = pubs.map(p => {
         const key = `${codice(citta)}__${codice(p.nome)}`;
         const sc = schede[key];
+        const isCompilata = Boolean(sc && (sc.voto > 0 || (sc.tag && sc.tag.length > 0) || (sc.nota && sc.nota.trim().length > 0)));
         const etichettaTipo = p.tipo === 'birrificio' ? 'Birrificio' : 'Pub';
-        const badgeVisita = sc ? `<span class="badge-visitato">Visitato · ${sc.voto || 0}/5</span>` : '';
-        const anteprimaNota = sc && (sc.nota || (sc.tag && sc.tag.length))
+        const badgeVisita = isCompilata ? `<span class="badge-visitato">Visitato · ${sc.voto || 0}/5</span>` : '';
+        const anteprimaNota = isCompilata && (sc.nota || (sc.tag && sc.tag.length))
           ? `<div class="pub-note-preview">${(sc.tag || []).join(' · ')}${sc.tag && sc.tag.length && sc.nota ? ' — ' : ''}${sc.nota || ''}</div>`
           : '';
 
@@ -522,7 +564,7 @@ function disegna() {
               ${anteprimaNota}
             </div>
             <div class="pub-actions">
-              <button type="button" class="btn-scheda" data-open-scheda="${key}" data-nome="${p.nome.replace(/"/g, '&quot;')}" data-sub="${citta} (${paese}) · ${etichettaTipo}">La mia scheda</button>
+              <button type="button" class="btn-scheda${isCompilata ? ' is-compiled' : ''}" data-open-scheda="${key}" data-nome="${p.nome.replace(/"/g, '&quot;')}" data-sub="${citta} (${paese}) · ${etichettaTipo}">La mia scheda</button>
               <a class="btn-gmaps" href="${mapsSearchUrl(p)}" target="_blank" rel="noopener">Google Maps</a>
             </div>
           </div>
@@ -592,12 +634,17 @@ $('modalScheda').onclick = e => { if (e.target === $('modalScheda')) $('modalSch
 $('salvaScheda').onclick = () => {
   if (!localeAttivoKey) return;
   const schede = leggiSchede();
-  schede[localeAttivoKey] = {
-    voto: votoDraft,
-    tag: tagDraft,
-    nota: $('modalNota').value.trim(),
-    aggiornato: new Date().toISOString().slice(0, 10)
-  };
+  const notaTrim = $('modalNota').value.trim();
+  if (votoDraft > 0 || tagDraft.length > 0 || notaTrim) {
+    schede[localeAttivoKey] = {
+      voto: votoDraft,
+      tag: tagDraft,
+      nota: notaTrim,
+      aggiornato: new Date().toISOString().slice(0, 10)
+    };
+  } else {
+    delete schede[localeAttivoKey];
+  }
   salvaSchede(schede);
   $('modalScheda').hidden = true;
   disegna();
