@@ -51,40 +51,52 @@ button.on { background: #e0ac4c; color: #111; }
 
 .riga, .regola {
   position: relative;
-  display: flex; gap: 12px; align-items: center;
-  padding: 10px 12px; margin-bottom: 7px; border-radius: 12px; text-align: left;
+  display: flex; gap: 10px; align-items: center;
+  padding: 9px 12px; margin-bottom: 7px; border-radius: 12px; text-align: left;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   border: 1px solid rgba(224,172,76,.55); background: #1c1712;
 }
 a.riga:hover, a.riga:focus-visible { border-color: #f7d27c; background: #261f18; outline: none; }
-.riga, #livelli .regola { padding-left: 36px; }
+.riga, #livelli .regola { padding-left: 34px; }
 .riga { color: #efe6d6; font-weight: 700; }
-.riga span, .regola span { flex: 1; min-width: 0; }
-.riga b { color: #f7d27c; font-size: .95rem; white-space: nowrap; }
+.riga .info, .regola .info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.riga b { color: #f7d27c; font-size: .92rem; white-space: nowrap; }
 .regola { font-size: .86rem; color: #efe6d6; }
 .regola > b { color: #f7d27c; min-width: 44px; font-size: .95rem; }
 
 .rank-pos {
-  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-  width: 20px; text-align: center;
-  font-size: 1.05rem; font-weight: 800; color: #e0ac4c; line-height: 1;
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  width: 18px; text-align: center;
+  font-size: 1.02rem; font-weight: 800; color: #e0ac4c; line-height: 1;
 }
 
-/* MEDAGLIONI / SCUDI LIVELLI */
-.emblem {
-  position: relative; flex: none; width: 60px; height: 60px;
+/* AVATAR A SINISTRA */
+.avatar-circle {
+  flex: none; width: 42px; height: 42px; border-radius: 50%;
+  border: 2px solid #e0ac4c; background: #2a2118;
+  overflow: hidden; display: inline-flex; align-items: center; justify-content: center;
+}
+.avatar-circle img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+
+/* SCUDO LIVELLO A DESTRA */
+.shield-badge {
+  flex: none; width: 46px; height: 46px;
   display: inline-flex; align-items: center; justify-content: center;
 }
-.emblem img {
+.shield-badge img {
   width: 100%; height: 100%; object-fit: contain; display: block;
-  transform: scale(1.22);
+  transform: scale(1.18);
 }
-.emblem.is-avatar img {
-  width: 48px; height: 48px; object-fit: cover; border-radius: 50%;
-  border: 2px solid #e0ac4c; transform: none;
+.shield-badge .num {
+  font-size: 1rem; font-weight: 800; color: #f7d27c;
 }
-.emblem .num {
-  font-size: 1.05rem; font-weight: 800; color: #f7d27c;
+
+.metal-tag {
+  display: inline-block; margin-left: 5px; padding: 1px 7px; border-radius: 999px;
+  font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .3px;
+  background: rgba(224,172,76,.16); border: 1px solid rgba(224,172,76,.45); color: #f7d27c;
 }
 
 .nota { font-size: .84rem; line-height: 1.5; color: #dfd4c2; margin: 8px 0; }
@@ -148,11 +160,11 @@ nav a.nav-add .chalice-plus {
 
     <div id="regole-classifica">
       <h2>Regole della classifica</h2>
-      <div class="regola"><b>+3</b><span>Novità con foto: stile, bicchiere o pub</span></div>
-      <div class="regola"><b>+3</b><span>Nuovo birrificio</span></div>
-      <div class="regola"><b>+1</b><span>Nuovo assaggio dello stesso stile o nuova foto dello stesso bicchiere</span></div>
-      <div class="regola"><b>+10</b><span>Quiz settimanale</span></div>
-      <div class="regola"><b>+20</b><span>Quiz del mese</span></div>
+      <div class="regola"><b>+3</b><span class="info">Novità con foto: stile, bicchiere o pub</span></div>
+      <div class="regola"><b>+3</b><span class="info">Nuovo birrificio</span></div>
+      <div class="regola"><b>+1</b><span class="info">Nuovo assaggio dello stesso stile o nuova foto dello stesso bicchiere</span></div>
+      <div class="regola"><b>+10</b><span class="info">Quiz settimanale</span></div>
+      <div class="regola"><b>+20</b><span class="info">Quiz del mese</span></div>
     </div>
   </section>
 </main>
@@ -203,6 +215,7 @@ const $ = id => document.getElementById(id);
 const leggi = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
 const pulito = s => String(s || '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 const codice = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const VUOTA = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#8d7866"><circle cx="12" cy="9" r="4"/><path d="M4 22c0-10 16-10 16 0z"/></svg>');
 
 const PAESI = [
   'Witbier,Lambic,Gueuze,Kriek,Framboise,Flanders Red Ale,Saison,Belgian Golden Strong Ale,Belgian Single,Belgian Dubbel,Belgian Tripel,Belgian Dark Strong Ale',
@@ -213,32 +226,39 @@ const PAESI = [
   'California Common,American IPA,Hazy IPA,Double IPA,American Pale Ale'
 ];
 
-// nome, fileWebp, punti, stili, bicchieri, Paesi, pub
+// nome, fileWebp, punti, stili, bicchieri, Paesi, pub, metallo
 const LIVELLI = [
-  ['Studentello/a di birra', 'livello-1-studentello.webp', 0, 0, 0, 0, 0],
-  ['Assetato/a in carriera', 'livello-2-assetato.webp', 30, 7, 3, 3, 1],
-  ['Appassionato/a', 'livello-3-appassionato.webp', 95, 15, 8, 6, 4],
-  ['Viaggiatore/trice', 'livello-4-viaggiatore.webp', 240, 28, 16, 9, 9],
-  ['Guru della Birra', 'livello-5-guru.webp', 520, 38, 19, 9, 15]
+  ['Studentello/a di birra', 'livello-1-studentello.webp', 0, 0, 0, 0, 0, 'Ferro'],
+  ['Assetato/a in carriera', 'livello-2-assetato.webp', 30, 7, 3, 3, 1, 'Bronzo'],
+  ['Appassionato/a', 'livello-3-appassionato.webp', 95, 15, 8, 6, 4, 'Argento'],
+  ['Viaggiatore/trice', 'livello-4-viaggiatore.webp', 240, 28, 16, 9, 9, 'Oro'],
+  ['Guru della Birra', 'livello-5-guru.webp', 520, 38, 19, 9, 15, 'Platino']
 ];
 
-function isValidAvatar(url) {
-  const s = String(url || '').trim();
-  return Boolean(s && (/^(https?:\/\/|data:image\/)/i.test(s) || /^[a-z0-9_./-]+\.(webp|png|jpe?g|gif|svg)$/i.test(s)));
+function avatarHtml(customAvatar) {
+  const s = String(customAvatar || '').trim();
+  const valid = Boolean(s && (/^(https?:\/\/|data:image\/)/i.test(s) || /^[a-z0-9_./-]+\.(webp|png|jpe?g|gif|svg)$/i.test(s)));
+  const src = valid ? s : VUOTA;
+  return `<span class="avatar-circle" aria-hidden="true">
+    <img src="${pulito(src)}" alt="" referrerpolicy="no-referrer" draggable="false" onerror="this.onerror=null;this.src='${VUOTA}';">
+  </span>`;
 }
 
-function emblema(i, customAvatar) {
+function scudoHtml(i) {
   const idx = Math.max(0, Math.min(4, Number(i) || 0));
   const file = LIVELLI[idx][1];
-  const hasAvatar = isValidAvatar(customAvatar);
-  const src = hasAvatar ? customAvatar : `${CARTELLA_LIVELLI}${file}`;
-  return `<span class="emblem ${hasAvatar ? 'is-avatar' : ''}" aria-hidden="true">
+  const src = `${CARTELLA_LIVELLI}${file}`;
+  return `<span class="shield-badge" aria-hidden="true" title="Scudo ${pulito(LIVELLI[idx][7])}">
     <img src="${pulito(src)}" alt="" draggable="false" onerror="this.remove();this.parentElement.innerHTML='<span class=num>${idx + 1}</span>';">
   </span>`;
 }
 
 $('livelli').innerHTML = LIVELLI.map((l, i) =>
-  `<div class="regola">${emblema(i)}<span><b>${pulito(l[0])}</b> • ${l[2]} punti<br>${i ? `${l[3]} stili, ${l[4]} bicchieri, ${l[5]} Paesi, almeno ${l[6]} pub` : 'Ingresso nell\'app'}</span></div>`
+  `<div class="regola">
+    <span class="rank-pos">${i + 1}</span>
+    <span class="info"><b>${pulito(l[0])}</b><span class="metal-tag">${pulito(l[7])}</span> • ${l[2]} punti<br>${i ? `${l[3]} stili, ${l[4]} bicchieri, ${l[5]} Paesi, almeno ${l[6]} pub` : 'Ingresso nell\'app'}</span>
+    ${scudoHtml(i)}
+  </div>`
 ).join('');
 
 let filtro = 'Generale';
@@ -270,9 +290,14 @@ function disegna() {
   };
   p.Generale = p.Stili + p.Bicchieri + p.Pub + birrCount * 3 + puntiQuiz;
 
-  // Allinea i punti generali con Supabase se l'utente è loggato
-  if (mioProfiloCloud && typeof mioProfiloCloud.points === 'number') {
-    p.Generale = mioProfiloCloud.points;
+  const prof = leggi('ibs_profilo');
+  const profiloCloudRiferimento = mioProfiloCloud
+    || (Array.isArray(cloudClassifica) && prof.nome
+      ? cloudClassifica.find(u => String(u.nickname || '').trim().toLowerCase() === String(prof.nome).trim().toLowerCase())
+      : null);
+
+  if (profiloCloudRiferimento && typeof profiloCloudRiferimento.points === 'number') {
+    p.Generale = profiloCloudRiferimento.points;
   }
 
   const ho = [
@@ -284,20 +309,19 @@ function disegna() {
   ];
 
   let liv = 0;
-  while (liv < 4 && LIVELLI[liv + 1].slice(2).every((v, i) => ho[i] >= v)) liv++;
-  if (mioProfiloCloud && typeof mioProfiloCloud.level === 'number' && mioProfiloCloud.level > 0) {
-    liv = Math.max(0, Math.min(4, mioProfiloCloud.level - 1));
+  while (liv < 4 && LIVELLI[liv + 1].slice(2, 7).every((v, i) => ho[i] >= v)) liv++;
+  if (profiloCloudRiferimento && typeof profiloCloudRiferimento.level === 'number' && profiloCloudRiferimento.level > 0) {
+    liv = Math.max(0, Math.min(4, profiloCloudRiferimento.level - 1));
   }
 
   $('filtri').innerHTML = ['Generale', 'Stili', 'Bicchieri', 'Pub']
     .map(f => `<button type="button" class="${f === filtro ? 'on' : ''}" data-f="${f}">${f}</button>`).join('');
 
-  const prof = leggi('ibs_profilo');
-  const nomeUtente = pulito(mioProfiloCloud?.nickname || prof.nome || 'Tu');
-  const avatarUtente = mioProfiloCloud?.avatar_url || prof.foto || '';
-  const rigaUtente = `${emblema(liv, avatarUtente)}<span>${nomeUtente}<br><small style="color:#d4b374">${pulito(LIVELLI[liv][0])}</small></span><b>${p[filtro]} pt</b>`;
+  const nomeUtente = pulito(profiloCloudRiferimento?.nickname || prof.nome || 'Tu');
+  const avatarUtente = profiloCloudRiferimento?.avatar_url || prof.foto || '';
+  const mioContenuto = `${avatarHtml(avatarUtente)}<span class="info">${nomeUtente}<br><small style="color:#d4b374">${pulito(LIVELLI[liv][0])} · ${pulito(LIVELLI[liv][7])}</small></span><b>${p[filtro]} pt</b>${scudoHtml(liv)}`;
 
-  $('mieiPunti').innerHTML = `<a class="riga" href="profilo.html">${rigaUtente}</a>`;
+  $('mieiPunti').innerHTML = `<a class="riga" style="padding-left:12px" href="profilo.html">${mioContenuto}</a>`;
 
   if (Array.isArray(cloudClassifica) && cloudClassifica.length) {
     $('lista').innerHTML = cloudClassifica.slice(0, 5).map((u, idx) => {
@@ -305,10 +329,16 @@ function disegna() {
       const nome = pulito(u.nickname || 'Utente');
       const pt = Number(u.points) || 0;
       const href = u.id ? `profilo.html?id=${encodeURIComponent(u.id)}` : 'profilo.html';
-      return `<a class="riga" href="${href}"><span class="rank-pos">${idx + 1}</span>${emblema(livCloud, u.avatar_url)}<span>${nome}<br><small style="color:#d4b374">Livello ${livCloud + 1} · ${pulito(LIVELLI[livCloud][0])}</small></span><b>${pt} pt</b></a>`;
+      return `<a class="riga" href="${href}">
+        <span class="rank-pos">${idx + 1}</span>
+        ${avatarHtml(u.avatar_url)}
+        <span class="info">${nome}<br><small style="color:#d4b374">Lv.${livCloud + 1} · ${pulito(LIVELLI[livCloud][0])}</small></span>
+        <b>${pt} pt</b>
+        ${scudoHtml(livCloud)}
+      </a>`;
     }).join('');
   } else {
-    $('lista').innerHTML = `<a class="riga" href="profilo.html"><span class="rank-pos">1</span>${rigaUtente}</a>`;
+    $('lista').innerHTML = `<a class="riga" href="profilo.html"><span class="rank-pos">1</span>${mioContenuto}</a>`;
   }
 }
 
@@ -330,17 +360,24 @@ disegna();
         : null);
     if (!client) return;
 
-    const { data: sessionData } = await client.auth.getSession();
-    const myId = sessionData?.session?.user?.id || null;
-
-    if (myId) {
+    async function aggiornaDaSessione(user) {
+      if (!user) return;
       const { data: mio } = await client
         .from('profiles')
         .select('id, nickname, avatar_url, points, level')
-        .eq('id', myId)
+        .eq('id', user.id)
         .maybeSingle();
-      if (mio) mioProfiloCloud = mio;
+      if (mio) {
+        mioProfiloCloud = mio;
+        disegna();
+      }
     }
+
+    const { data: sessionData } = await client.auth.getSession();
+    await aggiornaDaSessione(sessionData?.session?.user || null);
+    client.auth.onAuthStateChange((_ev, session) => {
+      if (session?.user) aggiornaDaSessione(session.user);
+    });
 
     const { data, error } = await client
       .from('profiles')
@@ -351,8 +388,8 @@ disegna();
 
     if (!error && Array.isArray(data) && data.length) {
       cloudClassifica = data;
+      disegna();
     }
-    disegna();
   } catch (e) {}
 })();
 
