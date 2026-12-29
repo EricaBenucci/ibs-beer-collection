@@ -78,11 +78,12 @@ progress { width: 100%; height: 8px; accent-color: #e0ac4c; margin: 4px 0 2px; }
 .manca { margin: 0 0 8px; font-size: .78rem; color: #dfd4c2; }
 
 .btn-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-button {
+button, .btn-link {
   font: 700 .9rem 'Quicksand', sans-serif; min-height: 40px; padding: 6px 16px;
   border-radius: 10px; border: 1px solid #e0ac4c; background: #e0ac4c; color: #111; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
 }
-button.ghost { background: transparent; color: #f7d27c; }
+button.ghost, .btn-link.ghost { background: transparent; color: #f7d27c; }
 
 /* ACCOUNT / GOOGLE AUTH */
 .auth-box {
@@ -132,6 +133,24 @@ h2 { font-size: .95rem; color: #e0ac4c; text-transform: uppercase; margin: 14px 
   width: 54px; height: 54px; margin: 0 auto 4px; border-radius: 50%;
   background: linear-gradient(#f7d27c, #b97f22); color: #2a1607; font-size: 1.25rem;
 }
+
+/* LISTA DEGUSTAZIONI IN SOLA LETTURA */
+.tastings-readonly { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(224,172,76,.3); text-align: left; }
+.tastings-readonly h2 { text-align: center; margin-top: 0; }
+.tasting-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; margin-bottom: 8px; border-radius: 12px;
+  background: rgba(255, 248, 236, .08); border: 1px solid rgba(224,172,76,.42);
+}
+.tasting-thumb {
+  width: 56px; height: 56px; border-radius: 9px; object-fit: cover; flex-shrink: 0;
+  background: #241d15; border: 1px solid rgba(224,172,76,.4);
+  display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+}
+.tasting-body { flex: 1; min-width: 0; font-size: .82rem; line-height: 1.35; overflow-wrap: anywhere; }
+.tasting-body strong { font-size: .92rem; color: #fff; }
+.tasting-meta { color: #dfd4c2; font-size: .76rem; }
+.tasting-note { color: #efe6d6; font-size: .78rem; margin-top: 3px; font-style: italic; }
 
 footer { text-align: center; padding: 14px; font-size: .74rem; background: rgba(0,0,0,.88); margin-top: 10px; }
 footer a, #cookie a { color: #e0ac4c; }
@@ -248,6 +267,14 @@ nav a.nav-add .chalice-plus {
 
     <h2>Badge e traguardi</h2>
     <div class="griglia" id="medaglie"></div>
+
+    <section class="tastings-readonly" id="sezioneDegustazioniAltro" hidden>
+      <h2 id="titoloDegustazioniAltro">Birre degustate</h2>
+      <div id="listaDegustazioniAltro"></div>
+      <div class="btn-row" style="margin-top:10px">
+        <a class="btn-link ghost" id="linkTutteBirreAltro" href="le-mie-birre.html">Vedi tutte le birre degustate ›</a>
+      </div>
+    </section>
   </section>
 </main>
 
@@ -333,6 +360,7 @@ let isAltroUtente = false;
 let profilo = leggi('ibs_profilo');
 let profiloAltro = null;
 let statsAltro = null;
+let degustazioniAltro = [];
 let bozzaFoto = '';
 
 function renderPresetGrid() {
@@ -368,6 +396,38 @@ function calcolaPuntiELivello(stili, bicchieri, puntiQuizOverride, pubCountOverr
   return { punti, liv, nStili, nBic, nPaesi, pub, ho, puntiQuiz };
 }
 
+function renderDegustazioniAltro() {
+  const sec = $('sezioneDegustazioniAltro');
+  if (!isAltroUtente) {
+    sec.hidden = true;
+    return;
+  }
+  sec.hidden = false;
+  $('titoloDegustazioniAltro').textContent = `Birre degustate (${degustazioniAltro.length})`;
+  $('linkTutteBirreAltro').href = `le-mie-birre.html?id=${encodeURIComponent(requestedId || '')}`;
+
+  if (!degustazioniAltro.length) {
+    $('listaDegustazioniAltro').innerHTML = '<p style="text-align:center;color:#d5c8b4;font-size:.86rem">Nessuna birra degustata visibile.</p>';
+    $('linkTutteBirreAltro').hidden = true;
+    return;
+  }
+
+  $('linkTutteBirreAltro').hidden = false;
+  $('listaDegustazioniAltro').innerHTML = degustazioniAltro.slice(0, 6).map(x => `
+    <article class="tasting-card">
+      ${x.foto
+        ? `<img class="tasting-thumb" src="${pulito(x.foto)}" alt="">`
+        : `<div class="tasting-thumb">🍺</div>`}
+      <div class="tasting-body">
+        <strong>${pulito(x.birra || x.stile)}</strong>${x.preferita ? ' <span style="color:#ffd43b">♥</span>' : ''}<br>
+        <span>${pulito(x.stile)} · ${x.voto}/5</span><br>
+        <span class="tasting-meta">${pulito([x.data, x.produttore, x.dove].filter(Boolean).join(' · '))}</span>
+        ${x.commento ? `<div class="tasting-note">“${pulito(x.commento)}”</div>` : ''}
+      </div>
+    </article>
+  `).join('');
+}
+
 function disegna() {
   const attivo = isAltroUtente && profiloAltro ? profiloAltro : profilo;
   const stili = isAltroUtente ? (statsAltro?.stili || {}) : leggi('ibs_stili');
@@ -393,6 +453,8 @@ function disegna() {
   $('authBox').hidden = isAltroUtente;
   $('azioniProprie').hidden = isAltroUtente;
   $('avatarBadge').hidden = isAltroUtente;
+  $('avatarLabel').style.cursor = isAltroUtente ? 'default' : 'pointer';
+  $('fFoto').disabled = isAltroUtente;
   if (isAltroUtente) {
     $('presetBox').hidden = true;
     $('modulo').hidden = true;
@@ -412,23 +474,80 @@ function disegna() {
   const manca = prossimo.map((v, i) => v > ho[i] ? `${v - ho[i]} ${nomi[i]}` : '').filter(Boolean);
   $('manca').textContent = manca.length ? `Per il livello ${livMostrato + 2} mancano: ${manca.join(', ')}` : 'Hai raggiunto il massimo!';
 
-  $('medaglie').innerHTML = [
-    ['stili.html', nStili, 'Stili'],
-    ['bicchieri.html', nBic, 'Bicchieri'],
-    ['pub-birrifici.html', pub, 'Pub'],
-    ['paesi.html', nPaesi, 'Paesi']
-  ].map(([u, n, t]) => `<a class="medaglia" href="${u}"><b>${n}</b>${t}</a>`).join('');
+  const medaglieCfg = isAltroUtente
+    ? [
+        [`le-mie-birre.html?id=${encodeURIComponent(requestedId || '')}`, nStili, 'Stili'],
+        ['bicchieri.html', nBic, 'Bicchieri'],
+        [`le-mie-birre.html?id=${encodeURIComponent(requestedId || '')}&vista=pub`, pub, 'Pub'],
+        ['paesi.html', nPaesi, 'Paesi']
+      ]
+    : [
+        ['stili.html', nStili, 'Stili'],
+        ['bicchieri.html', nBic, 'Bicchieri'],
+        ['pub-birrifici.html', pub, 'Pub'],
+        ['paesi.html', nPaesi, 'Paesi']
+      ];
 
+  $('medaglie').innerHTML = medaglieCfg.map(([u, n, t]) => `<a class="medaglia" href="${u}"><b>${n}</b>${t}</a>`).join('');
+
+  renderDegustazioniAltro();
   renderPresetGrid();
+}
+
+function estraiTagMeta(tags) {
+  const arr = Array.isArray(tags) ? tags : [];
+  let dove = '', data = '', preferita = false;
+  arr.forEach(t => {
+    const s = String(t || '');
+    if (s.startsWith('dove:')) dove = s.slice(5);
+    else if (s.startsWith('data:')) data = s.slice(5);
+    else if (s === 'preferita') preferita = true;
+  });
+  return { dove, data, preferita };
 }
 
 async function caricaProfiloAltro(uid) {
   isAltroUtente = true;
+
+  if (uid === 'locale') {
+    const p = leggi('ibs_profilo');
+    const stiliLocali = leggi('ibs_stili');
+    profiloAltro = {
+      nome: p.nome || 'Nickname',
+      foto: p.foto || '',
+      genere: p.genere || '',
+      bio: p.bio || '',
+      tappa: p.tappa || '',
+      points: Number(localStorage.getItem('ibs_quiz_punti')) || 0,
+      level: 1
+    };
+    statsAltro = {
+      stili: stiliLocali,
+      bicchieri: leggi('ibs_bicchieri')
+    };
+    degustazioniAltro = Object.entries(stiliLocali).flatMap(([k, arr]) =>
+      (Array.isArray(arr) ? arr : []).map(a => ({
+        stile: a.stile || k.replace(/-/g, ' '),
+        birra: a.birra || '',
+        produttore: a.produttore || '',
+        voto: Number(a.voto) || 0,
+        dove: a.dove || '',
+        commento: a.commento || '',
+        data: a.data || '',
+        preferita: Boolean(a.preferita),
+        foto: Array.isArray(a.foto) && a.foto[0] ? a.foto[0] : ''
+      }))
+    ).reverse();
+    disegna();
+    return;
+  }
+
   if (!sb) {
     profiloAltro = { nome: 'Utente', points: 0, level: 1 };
     disegna();
     return;
   }
+
   const { data: row } = await sb
     .from('profiles')
     .select('id, nickname, avatar_url, gender, bio, next_stop, points, level')
@@ -445,19 +564,34 @@ async function caricaProfiloAltro(uid) {
       points: row.points ?? 0,
       level: row.level ?? 1
     };
+
     const { data: tastings } = await sb
       .from('tastings')
-      .select('style_id, brewery_name, pub_id, glass_id')
-      .eq('user_id', uid);
+      .select('id, style_id, beer_name, brewery_name, rating, glass_id, comment, photo_url_1, tags, created_at')
+      .eq('user_id', uid)
+      .order('created_at', { ascending: false });
+
     const stiliMap = {};
     const pubSet = new Set();
     const bicMap = {};
-    (tastings || []).forEach(t => {
+    degustazioniAltro = (tastings || []).map(t => {
       const k = t.style_id || 'altro';
+      const meta = estraiTagMeta(t.tags);
       if (!stiliMap[k]) stiliMap[k] = [];
-      stiliMap[k].push({ produttore: t.brewery_name || '', dove: t.pub_id || '' });
-      if (t.pub_id) pubSet.add(String(t.pub_id));
+      stiliMap[k].push({ produttore: t.brewery_name || '', dove: meta.dove || '' });
+      if (meta.dove) pubSet.add(meta.dove.toLowerCase());
       if (t.glass_id) bicMap[String(t.glass_id)] = { n: 1 };
+      return {
+        stile: k.replace(/-/g, ' '),
+        birra: t.beer_name || '',
+        produttore: t.brewery_name || '',
+        voto: Number(t.rating) || 0,
+        dove: meta.dove,
+        commento: t.comment || '',
+        data: meta.data || (t.created_at ? new Date(t.created_at).toLocaleDateString('it-IT') : ''),
+        preferita: meta.preferita,
+        foto: t.photo_url_1 || ''
+      };
     });
     statsAltro = { stili: stiliMap, bicchieri: bicMap, pubCountOverride: pubSet.size };
   } else {
@@ -678,14 +812,34 @@ $('modulo').onsubmit = async e => {
 addEventListener('pageshow', disegna);
 disegna();
 
-if (requestedId) {
-  caricaProfiloAltro(requestedId);
-} else if (sb) {
-  sb.auth.getSession().then(({ data }) => aggiornaStatoAuth(data?.session?.user || null));
-  sb.auth.onAuthStateChange((_event, session) => aggiornaStatoAuth(session?.user || null));
-} else {
-  aggiornaStatoAuth(null);
-}
+(async function initProfilo() {
+  if (requestedId) {
+    if (sb) {
+      const { data } = await sb.auth.getSession();
+      const session = data?.session || null;
+      const myId = session?.user?.id;
+      if (myId && myId === requestedId) {
+        history.replaceState(null, '', location.pathname);
+        await aggiornaStatoAuth(session.user);
+        sb.auth.onAuthStateChange((_event, s) => aggiornaStatoAuth(s?.user || null));
+        return;
+      }
+      sb.auth.onAuthStateChange((_event, s) => {
+        if (!isAltroUtente) aggiornaStatoAuth(s?.user || null);
+      });
+    }
+    caricaProfiloAltro(requestedId);
+    return;
+  }
+
+  if (sb) {
+    const { data } = await sb.auth.getSession();
+    await aggiornaStatoAuth(data?.session?.user || null);
+    sb.auth.onAuthStateChange((_event, session) => aggiornaStatoAuth(session?.user || null));
+  } else {
+    aggiornaStatoAuth(null);
+  }
+})();
 
 (function () {
   const GA = 'G-1Z1LYHFBGN', banner = $('cookie');
