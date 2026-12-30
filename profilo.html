@@ -232,10 +232,8 @@ nav a.nav-add .chalice-plus {
       </div>
 
       <div class="preset-box" id="presetBox" hidden>
-        <div style="font-size:.8rem;color:#f7d27c;font-weight:700">Carica una foto dal dispositivo oppure torna all'avatar predefinito:</div>
-        <div class="btn-row" style="margin-top:8px">
+        <div class="btn-row">
           <button type="button" class="ghost" id="btnFileLocale">Carica da dispositivo</button>
-          <button type="button" class="ghost" id="btnResetFoto">Usa iniziale / default</button>
         </div>
       </div>
     </div>
@@ -358,7 +356,6 @@ let statsAltro = null;
 let degustazioniAltro = [];
 let bozzaFoto = '';
 let bozzaAvatarBlob = null;
-let rimuoviFotoRichiesto = false;
 
 function inizialeDefault(testo) {
   const s = String(testo || '').trim();
@@ -481,9 +478,7 @@ function disegna() {
     $('modulo').hidden = true;
   }
 
-  const srcAvatar = (!isAltroUtente && rimuoviFotoRichiesto)
-    ? ''
-    : ((!isAltroUtente && bozzaFoto) ? bozzaFoto : (attivo.foto || ''));
+  const srcAvatar = (!isAltroUtente && bozzaFoto) ? bozzaFoto : (attivo.foto || '');
   const etichettaAvatar = attivo.nome || utenteCorrente?.email || '?';
   impostaAvatarUI(srcAvatar, etichettaAvatar);
 
@@ -734,29 +729,10 @@ $('btnFileLocale').onclick = () => {
   if (!isAltroUtente) $('fFoto').click();
 };
 
-$('btnResetFoto').onclick = async () => {
-  if (isAltroUtente) return;
-  bozzaFoto = '';
-  bozzaAvatarBlob = null;
-  rimuoviFotoRichiesto = true;
-  profilo = { ...profilo, foto: '' };
-  try { localStorage.setItem('ibs_profilo', JSON.stringify(profilo)); } catch (e) {}
-  if (sb && utenteCorrente) {
-    const { error } = await sb.from('profiles').update({
-      avatar_url: null,
-      updated_at: new Date().toISOString()
-    }).eq('id', utenteCorrente.id);
-    if (error) alert('Foto rimossa in locale, ma errore su Supabase: ' + error.message);
-  }
-  $('presetBox').hidden = true;
-  disegna();
-};
-
 function apriModifica() {
   if (isAltroUtente) return;
   bozzaFoto = '';
   bozzaAvatarBlob = null;
-  rimuoviFotoRichiesto = false;
   $('modulo').hidden = false;
   $('fNome').hidden = false;
   $('nome').hidden = true;
@@ -772,7 +748,6 @@ function apriModifica() {
 function chiudiModifica() {
   bozzaFoto = '';
   bozzaAvatarBlob = null;
-  rimuoviFotoRichiesto = false;
   $('modulo').hidden = true;
   $('fNome').hidden = true;
   $('nome').hidden = false;
@@ -824,7 +799,6 @@ $('fFoto').onchange = async () => {
     const rid = await riduciBlobAvatar(f);
     bozzaFoto = rid.dataUrl;
     bozzaAvatarBlob = rid.blob;
-    rimuoviFotoRichiesto = false;
     impostaAvatarUI(bozzaFoto, $('fNome').value || profilo.nome || utenteCorrente?.email || '?');
     if ($('modulo').hidden) apriModifica();
   } catch (e) {
@@ -837,7 +811,7 @@ $('modulo').onsubmit = async e => {
   if (isAltroUtente) return;
   try {
     const genere = $('chkM').checked ? 'm' : ($('chkF').checked ? 'f' : '');
-    let fotoFinale = rimuoviFotoRichiesto ? '' : (bozzaFoto || profilo.foto || '');
+    let fotoFinale = bozzaFoto || profilo.foto || '';
     let uploadOk = false;
 
     if (sb && utenteCorrente && bozzaAvatarBlob) {
@@ -884,9 +858,7 @@ $('modulo').onsubmit = async e => {
         level: livelloReale,
         updated_at: new Date().toISOString()
       };
-      if (rimuoviFotoRichiesto) {
-        payload.avatar_url = null;
-      } else if (uploadOk || (fotoFinale && !fotoFinale.startsWith('data:'))) {
+      if (uploadOk || (fotoFinale && !fotoFinale.startsWith('data:'))) {
         payload.avatar_url = fotoFinale;
       }
       const { error } = await sb.from('profiles').upsert(payload, { onConflict: 'id' });
