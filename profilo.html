@@ -40,9 +40,16 @@ main { max-width: 620px; margin: 0 auto; padding: 10px; }
 .avatar-picker {
   position: relative; width: 96px; height: 96px; border-radius: 50%; cursor: pointer; display: block;
 }
+.foto-wrap {
+  width: 96px; height: 96px; border-radius: 50%; overflow: hidden;
+  border: 3px solid #e0ac4c; background: #3B2314;
+  display: flex; align-items: center; justify-content: center;
+}
 .foto {
-  width: 96px; height: 96px; border-radius: 50%; object-fit: cover;
-  border: 3px solid #e0ac4c; background: #3B2314; display: block;
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.foto-lettera {
+  font-size: 2.3rem; font-weight: 700; color: #f7d27c; line-height: 1; user-select: none;
 }
 .avatar-badge {
   position: absolute; right: -2px; bottom: -2px;
@@ -56,13 +63,6 @@ main { max-width: 620px; margin: 0 auto; padding: 10px; }
   width: 100%; max-width: 440px; margin-top: 6px; padding: 10px;
   border-radius: 12px; background: #1c1712; border: 1px solid rgba(224,172,76,.35);
 }
-.preset-grid { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.preset-btn {
-  padding: 4px; border-radius: 50%; width: 52px; height: 52px; min-height: 52px;
-  background: #120f0c; border: 2px solid rgba(224,172,76,.5); overflow: hidden;
-}
-.preset-btn.is-selected { border-color: #f7d27c; box-shadow: 0 0 0 2px rgba(247,210,124,.35); }
-.preset-btn img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
 
 h1 { margin: 2px 0; font-size: 1.45rem; color: #fff; }
 .nick-input {
@@ -198,7 +198,10 @@ nav a.nav-add .chalice-plus {
   <section class="box">
     <div class="hero-compact">
       <label class="avatar-picker" id="avatarLabel" for="fFoto" title="Cambia foto profilo">
-        <img class="foto" id="avatar" alt="Foto profilo">
+        <span class="foto-wrap">
+          <img class="foto" id="avatar" alt="Foto profilo" hidden>
+          <span class="foto-lettera" id="avatarLettera">?</span>
+        </span>
         <span class="avatar-badge" id="avatarBadge">Foto</span>
       </label>
       <input id="fFoto" type="file" accept="image/*">
@@ -229,10 +232,10 @@ nav a.nav-add .chalice-plus {
       </div>
 
       <div class="preset-box" id="presetBox" hidden>
-        <div style="font-size:.8rem;color:#f7d27c;font-weight:700">Scegli un avatar condiviso (PC e cell) o carica una foto locale:</div>
-        <div class="preset-grid" id="presetGrid"></div>
+        <div style="font-size:.8rem;color:#f7d27c;font-weight:700">Carica una foto dal dispositivo oppure torna all'avatar predefinito:</div>
         <div class="btn-row" style="margin-top:8px">
           <button type="button" class="ghost" id="btnFileLocale">Carica da dispositivo</button>
+          <button type="button" class="ghost" id="btnResetFoto">Usa iniziale / default</button>
         </div>
       </div>
     </div>
@@ -335,14 +338,7 @@ const TITOLI = {
   f: ['Studentella di birra','Assetata in carriera','Appassionata','Viaggiatrice','Guru della Birra']
 };
 
-const AVATAR_PRESET = [
-  'LogoMyBeersCollection.webp',
-  'immagini-sito/livello-1-studentello.webp',
-  'immagini-sito/livello-2-assetato.webp',
-  'immagini-sito/livello-3-appassionato.webp',
-  'immagini-sito/livello-4-viaggiatore.webp',
-  'immagini-sito/livello-5-guru.webp'
-];
+const BUCKET_AVATAR = 'avatars';
 
 const sb = (window.supabase && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_KEY !== 'undefined')
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
@@ -352,7 +348,6 @@ const $ = id => document.getElementById(id);
 const codice = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const pulito = s => String(s || '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 const leggi = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
-const VUOTA = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#8d7866"><circle cx="12" cy="9" r="4"/><path d="M4 22c0-10 16-10 16 0z"/></svg>');
 
 const requestedId = new URLSearchParams(location.search).get('id');
 let utenteCorrente = null;
@@ -362,13 +357,35 @@ let profiloAltro = null;
 let statsAltro = null;
 let degustazioniAltro = [];
 let bozzaFoto = '';
+let bozzaAvatarBlob = null;
+let rimuoviFotoRichiesto = false;
 
-function renderPresetGrid() {
-  const corrente = bozzaFoto || profilo.foto || '';
-  $('presetGrid').innerHTML = AVATAR_PRESET.map(src => {
-    const sel = corrente === src ? 'is-selected' : '';
-    return `<button type="button" class="preset-btn ${sel}" data-src="${pulito(src)}" title="${pulito(src)}"><img src="${pulito(src)}" alt=""></button>`;
-  }).join('');
+function inizialeDefault(testo) {
+  const s = String(testo || '').trim();
+  return s ? s[0].toUpperCase() : '?';
+}
+
+function impostaAvatarUI(src, etichetta) {
+  const img = $('avatar');
+  const lett = $('avatarLettera');
+  const url = String(src || '').trim();
+  lett.textContent = inizialeDefault(etichetta);
+  if (!url) {
+    img.hidden = true;
+    img.removeAttribute('src');
+    lett.hidden = false;
+    return;
+  }
+  img.referrerPolicy = 'no-referrer';
+  img.onload = () => {
+    img.hidden = false;
+    lett.hidden = true;
+  };
+  img.onerror = () => {
+    img.hidden = true;
+    lett.hidden = false;
+  };
+  img.src = url;
 }
 
 function leggiPuntiQuiz() {
@@ -464,7 +481,12 @@ function disegna() {
     $('modulo').hidden = true;
   }
 
-  $('avatar').src = (!isAltroUtente && bozzaFoto) ? bozzaFoto : (attivo.foto || VUOTA);
+  const srcAvatar = (!isAltroUtente && rimuoviFotoRichiesto)
+    ? ''
+    : ((!isAltroUtente && bozzaFoto) ? bozzaFoto : (attivo.foto || ''));
+  const etichettaAvatar = attivo.nome || utenteCorrente?.email || '?';
+  impostaAvatarUI(srcAvatar, etichettaAvatar);
+
   $('nome').textContent = attivo.nome || 'Nickname';
   $('grado').textContent = `${titoli[livMostrato]} • Livello ${livMostrato + 1}`;
   $('punti').innerHTML = `<strong>${puntiMostrati}</strong> punti` + (!isAltroUtente && puntiQuiz ? ` <span style="font-size:.78rem;color:#dfd4c2">(di cui ${puntiQuiz} quiz)</span>` : '');
@@ -498,7 +520,6 @@ function disegna() {
   $('medaglie').innerHTML = medaglieCfg.map(([u, n, t]) => `<a class="medaglia" href="${u}"><b>${n}</b>${t}</a>`).join('');
 
   renderDegustazioniAltro();
-  renderPresetGrid();
 }
 
 function estraiTagMeta(tags) {
@@ -628,11 +649,13 @@ async function sincronizzaDaSupabase(user) {
   const calc = calcolaPuntiELivello(stiliLocali, bicLocali, undefined, undefined, rows?.points ?? undefined);
   const livelloReale = Math.max(calc.liv + 1, Number(rows?.level) || 1);
 
+  const fotoLocaleBase64 = (profilo.foto && profilo.foto.startsWith('data:')) ? profilo.foto : '';
+
   if (!errProf && rows) {
     profilo = {
       ...profilo,
       nome: rows.nickname || profilo.nome || fallbackNick,
-      foto: rows.avatar_url || profilo.foto || fallbackAvatar || '',
+      foto: fotoLocaleBase64 || rows.avatar_url || '',
       genere: rows.gender || profilo.genere || '',
       bio: rows.bio || profilo.bio || '',
       tappa: rows.next_stop || profilo.tappa || '',
@@ -650,14 +673,14 @@ async function sincronizzaDaSupabase(user) {
     profilo = {
       ...profilo,
       nome: profilo.nome || fallbackNick,
-      foto: profilo.foto || fallbackAvatar || '',
+      foto: fotoLocaleBase64 || fallbackAvatar || '',
       points: calc.punti,
       level: livelloReale
     };
     await sb.from('profiles').upsert({
       id: user.id,
       nickname: profilo.nome,
-      avatar_url: profilo.foto || null,
+      avatar_url: (profilo.foto && !profilo.foto.startsWith('data:')) ? profilo.foto : null,
       gender: profilo.genere || null,
       bio: profilo.bio || null,
       next_stop: profilo.tappa || null,
@@ -705,33 +728,35 @@ $('logoutGoogle').onclick = async () => {
 $('btnCambiaFoto').onclick = () => {
   if (isAltroUtente) return;
   $('presetBox').hidden = !$('presetBox').hidden;
-  renderPresetGrid();
 };
 
 $('btnFileLocale').onclick = () => {
   if (!isAltroUtente) $('fFoto').click();
 };
 
-$('presetGrid').onclick = async e => {
-  const btn = e.target.closest('.preset-btn');
-  if (!btn || isAltroUtente) return;
-  const src = btn.dataset.src;
-  bozzaFoto = src;
-  profilo = { ...profilo, foto: src };
-  try { localStorage.setItem('ibs_profilo', JSON.stringify(profilo)); } catch (err) {}
+$('btnResetFoto').onclick = async () => {
+  if (isAltroUtente) return;
+  bozzaFoto = '';
+  bozzaAvatarBlob = null;
+  rimuoviFotoRichiesto = true;
+  profilo = { ...profilo, foto: '' };
+  try { localStorage.setItem('ibs_profilo', JSON.stringify(profilo)); } catch (e) {}
   if (sb && utenteCorrente) {
     const { error } = await sb.from('profiles').update({
-      avatar_url: src,
+      avatar_url: null,
       updated_at: new Date().toISOString()
     }).eq('id', utenteCorrente.id);
-    if (error) alert('Avatar salvato in locale, errore Supabase: ' + error.message);
+    if (error) alert('Foto rimossa in locale, ma errore su Supabase: ' + error.message);
   }
+  $('presetBox').hidden = true;
   disegna();
 };
 
 function apriModifica() {
   if (isAltroUtente) return;
   bozzaFoto = '';
+  bozzaAvatarBlob = null;
+  rimuoviFotoRichiesto = false;
   $('modulo').hidden = false;
   $('fNome').hidden = false;
   $('nome').hidden = true;
@@ -746,6 +771,8 @@ function apriModifica() {
 
 function chiudiModifica() {
   bozzaFoto = '';
+  bozzaAvatarBlob = null;
+  rimuoviFotoRichiesto = false;
   $('modulo').hidden = true;
   $('fNome').hidden = true;
   $('nome').hidden = false;
@@ -766,17 +793,26 @@ $('chipTappa').onclick = e => {
 $('chkM').onchange = () => { if ($('chkM').checked) $('chkF').checked = false; };
 $('chkF').onchange = () => { if ($('chkF').checked) $('chkM').checked = false; };
 
-function riduci(file) {
+function riduciBlobAvatar(file) {
   return new Promise((ok, no) => {
     const img = new Image();
+    const url = URL.createObjectURL(file);
     img.onload = () => {
-      const c = document.createElement('canvas'), l = Math.min(img.width, img.height);
+      const c = document.createElement('canvas');
+      const l = Math.min(img.width, img.height);
       c.width = c.height = 300;
       c.getContext('2d').drawImage(img, (img.width - l) / 2, (img.height - l) / 2, l, l, 0, 0, 300, 300);
-      ok(c.toDataURL('image/jpeg', .8));
+      URL.revokeObjectURL(url);
+      c.toBlob(blob => {
+        if (!blob) return no(new Error('Conversione avatar fallita'));
+        const reader = new FileReader();
+        reader.onload = () => ok({ blob, dataUrl: reader.result });
+        reader.onerror = no;
+        reader.readAsDataURL(blob);
+      }, 'image/jpeg', 0.8);
     };
     img.onerror = no;
-    img.src = URL.createObjectURL(file);
+    img.src = url;
   });
 }
 
@@ -785,8 +821,11 @@ $('fFoto').onchange = async () => {
   const f = $('fFoto').files && $('fFoto').files[0];
   if (!f) return;
   try {
-    bozzaFoto = await riduci(f);
-    $('avatar').src = bozzaFoto;
+    const rid = await riduciBlobAvatar(f);
+    bozzaFoto = rid.dataUrl;
+    bozzaAvatarBlob = rid.blob;
+    rimuoviFotoRichiesto = false;
+    impostaAvatarUI(bozzaFoto, $('fNome').value || profilo.nome || utenteCorrente?.email || '?');
     if ($('modulo').hidden) apriModifica();
   } catch (e) {
     alert('Non sono riuscito a leggere la foto.');
@@ -798,7 +837,26 @@ $('modulo').onsubmit = async e => {
   if (isAltroUtente) return;
   try {
     const genere = $('chkM').checked ? 'm' : ($('chkF').checked ? 'f' : '');
-    const fotoFinale = bozzaFoto || profilo.foto || '';
+    let fotoFinale = rimuoviFotoRichiesto ? '' : (bozzaFoto || profilo.foto || '');
+    let uploadOk = false;
+
+    if (sb && utenteCorrente && bozzaAvatarBlob) {
+      const path = `${utenteCorrente.id}/avatar-${Date.now()}.jpg`;
+      const { error: upErr } = await sb.storage.from(BUCKET_AVATAR).upload(path, bozzaAvatarBlob, {
+        contentType: 'image/jpeg',
+        upsert: true
+      });
+      if (!upErr) {
+        const { data: pub } = sb.storage.from(BUCKET_AVATAR).getPublicUrl(path);
+        if (pub?.publicUrl) {
+          fotoFinale = pub.publicUrl;
+          uploadOk = true;
+        }
+      } else {
+        alert('Foto salvata in locale, ma upload su Storage non riuscito: ' + upErr.message);
+      }
+    }
+
     const calc = calcolaPuntiELivello(leggi('ibs_stili'), leggi('ibs_bicchieri'), undefined, undefined, profilo.points);
     const livelloReale = Math.max(calc.liv + 1, Number(profilo.level) || 1);
 
@@ -826,13 +884,16 @@ $('modulo').onsubmit = async e => {
         level: livelloReale,
         updated_at: new Date().toISOString()
       };
-      if (fotoFinale && !fotoFinale.startsWith('data:')) {
+      if (rimuoviFotoRichiesto) {
+        payload.avatar_url = null;
+      } else if (uploadOk || (fotoFinale && !fotoFinale.startsWith('data:'))) {
         payload.avatar_url = fotoFinale;
       }
       const { error } = await sb.from('profiles').upsert(payload, { onConflict: 'id' });
       if (error) alert('Salvato in locale, ma errore su Supabase: ' + error.message);
     }
 
+    $('presetBox').hidden = true;
     chiudiModifica();
   } catch (x) {
     alert('Non sono riuscito a salvare: prova con un\'altra foto.');
