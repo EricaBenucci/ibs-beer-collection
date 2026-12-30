@@ -379,8 +379,8 @@ function leggiPuntiQuiz() {
   return Number(profilo.puntiQuiz) || 0;
 }
 
-function calcolaPuntiELivello(stili, bicchieri, puntiQuizOverride, pubCountOverride) {
-  const assaggi = Object.values(stili).flat();
+function calcolaPuntiELivello(stili, bicchieri, puntiQuizOverride, pubCountOverride, puntiCloudOverride) {
+  const assaggi = Object.values(stili).filter(Array.isArray).flat();
   const nStili = Object.values(stili).filter(l => Array.isArray(l) && l.length).length;
   const nBic = Object.keys(bicchieri).length;
   const nPaesi = PAESI.filter(p => p.some(s => (stili[codice(s)] || []).length)).length;
@@ -388,7 +388,8 @@ function calcolaPuntiELivello(stili, bicchieri, puntiQuizOverride, pubCountOverr
   const pub = typeof pubCountOverride === 'number' ? pubCountOverride : (diversi('dove') || diversi('pub'));
   const birrifici = diversi('produttore') || diversi('birrificio');
   const puntiQuiz = typeof puntiQuizOverride === 'number' ? puntiQuizOverride : leggiPuntiQuiz();
-  const punti = assaggi.length + nStili * 2 + Object.values(bicchieri).reduce((t, b) => t + 2 + (b.n || 0), 0) + (pub + birrifici) * 3 + puntiQuiz;
+  const puntiCalcolati = assaggi.length + nStili * 2 + Object.values(bicchieri).reduce((t, b) => t + 2 + (b.n || 0), 0) + (pub + birrifici) * 3 + puntiQuiz;
+  const punti = typeof puntiCloudOverride === 'number' ? Math.max(puntiCalcolati, puntiCloudOverride) : puntiCalcolati;
 
   const ho = [punti, nStili, nBic, nPaesi, pub];
   let liv = 0;
@@ -437,15 +438,18 @@ function disegna() {
   const pubOverride = isAltroUtente && typeof statsAltro?.pubCountOverride === 'number'
     ? statsAltro.pubCountOverride
     : undefined;
+  const puntiCloudOverride = usaRemoti && typeof attivo.points === 'number' ? attivo.points : undefined;
 
   const { punti, liv, nStili, nBic, nPaesi, pub, ho, puntiQuiz } = calcolaPuntiELivello(
     stili,
     bicchieri,
     isAltroUtente ? 0 : undefined,
-    pubOverride
+    pubOverride,
+    puntiCloudOverride
   );
-  const puntiMostrati = usaRemoti && typeof attivo.points === 'number' && (isAltroUtente || attivo.points > 0) ? attivo.points : punti;
-  const livMostrato = usaRemoti && typeof attivo.level === 'number' && attivo.level > 0 ? attivo.level - 1 : liv;
+  const puntiMostrati = punti;
+  const livDb = usaRemoti && typeof attivo.level === 'number' && attivo.level > 0 ? attivo.level - 1 : 0;
+  const livMostrato = Math.max(liv, livDb);
   const prossimo = LIVELLI[Math.min(livMostrato + 1, 4)];
   const titoli = TITOLI[attivo.genere || ''] || TITOLI[''];
 
@@ -468,11 +472,14 @@ function disegna() {
   $('bio').hidden = !attivo.bio;
   $('tappa').textContent = attivo.tappa ? 'La tua prossima tappa? ' + attivo.tappa : '';
   $('tappa').hidden = !attivo.tappa;
-  $('barra').value = Math.min(100, (puntiMostrati / prossimo[0]) * 100);
+  $('barra').value = livMostrato >= 4 ? 100 : Math.min(100, (puntiMostrati / prossimo[0]) * 100);
 
   const nomi = ['punti','stili','bicchieri','Paesi','pub'];
-  const manca = prossimo.map((v, i) => v > ho[i] ? `${v - ho[i]} ${nomi[i]}` : '').filter(Boolean);
-  $('manca').textContent = manca.length ? `Per il livello ${livMostrato + 2} mancano: ${manca.join(', ')}` : 'Hai raggiunto il massimo!';
+  const hoAggiornati = [puntiMostrati, ho[1], ho[2], ho[3], ho[4]];
+  const manca = prossimo.map((v, i) => v > hoAggiornati[i] ? `${v - hoAggiornati[i]} ${nomi[i]}` : '').filter(Boolean);
+  $('manca').textContent = (livMostrato < 4 && manca.length)
+    ? `Per il livello ${livMostrato + 2} mancano: ${manca.join(', ')}`
+    : 'Hai raggiunto il massimo!';
 
   const medaglieCfg = isAltroUtente
     ? [
@@ -616,6 +623,11 @@ async function sincronizzaDaSupabase(user) {
     .eq('id', user.id)
     .maybeSingle();
 
+  const stiliLocali = leggi('ibs_stili');
+  const bicLocali = leggi('ibs_bicchieri');
+  const calc = calcolaPuntiELivello(stiliLocali, bicLocali, undefined, undefined, rows?.points ?? undefined);
+  const livelloReale = Math.max(calc.liv + 1, Number(rows?.level) || 1);
+
   if (!errProf && rows) {
     profilo = {
       ...profilo,
@@ -624,14 +636,23 @@ async function sincronizzaDaSupabase(user) {
       genere: rows.gender || profilo.genere || '',
       bio: rows.bio || profilo.bio || '',
       tappa: rows.next_stop || profilo.tappa || '',
-      points: rows.points ?? profilo.points ?? 0,
-      level: rows.level ?? profilo.level ?? 1
+      points: calc.punti,
+      level: livelloReale
     };
+    if ((Number(rows.points) || 0) !== calc.punti || (Number(rows.level) || 1) !== livelloReale) {
+      await sb.from('profiles').update({
+        points: calc.punti,
+        level: livelloReale,
+        updated_at: new Date().toISOString()
+      }).eq('id', user.id);
+    }
   } else {
     profilo = {
       ...profilo,
       nome: profilo.nome || fallbackNick,
-      foto: profilo.foto || fallbackAvatar || ''
+      foto: profilo.foto || fallbackAvatar || '',
+      points: calc.punti,
+      level: livelloReale
     };
     await sb.from('profiles').upsert({
       id: user.id,
@@ -640,6 +661,8 @@ async function sincronizzaDaSupabase(user) {
       gender: profilo.genere || null,
       bio: profilo.bio || null,
       next_stop: profilo.tappa || null,
+      points: calc.punti,
+      level: livelloReale,
       updated_at: new Date().toISOString()
     }, { onConflict: 'id' });
   }
@@ -776,13 +799,18 @@ $('modulo').onsubmit = async e => {
   try {
     const genere = $('chkM').checked ? 'm' : ($('chkF').checked ? 'f' : '');
     const fotoFinale = bozzaFoto || profilo.foto || '';
+    const calc = calcolaPuntiELivello(leggi('ibs_stili'), leggi('ibs_bicchieri'), undefined, undefined, profilo.points);
+    const livelloReale = Math.max(calc.liv + 1, Number(profilo.level) || 1);
+
     const nuovo = {
       ...profilo,
       nome: $('fNome').value.trim(),
       genere,
       bio: $('fBio').value.trim(),
       tappa: $('fTappa').value.trim(),
-      foto: fotoFinale
+      foto: fotoFinale,
+      points: calc.punti,
+      level: livelloReale
     };
     localStorage.setItem('ibs_profilo', JSON.stringify(nuovo));
     profilo = nuovo;
@@ -794,6 +822,8 @@ $('modulo').onsubmit = async e => {
         gender: genere || null,
         bio: nuovo.bio || null,
         next_stop: nuovo.tappa || null,
+        points: calc.punti,
+        level: livelloReale,
         updated_at: new Date().toISOString()
       };
       if (fotoFinale && !fotoFinale.startsWith('data:')) {
