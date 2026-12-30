@@ -25,6 +25,7 @@ header {
 }
 header a { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-height: 48px; text-align: center; line-height: 1.05; }
 header a span { font-size: .58rem; font-weight: 700; letter-spacing: .2px; text-transform: uppercase; }
+header a[aria-current] { color: #f7d27c; }
 header .logo-center { padding: 0 4px; }
 header .logo-center img { height: 64px; width: auto; display: block; clip-path: ellipse(45.9% 44.3% at 50.7% 50.8%); }
 .quiz-link.is-active svg, .quiz-link.is-active span { color: #f7d27c; animation: pulseQuiz 1.4s infinite; }
@@ -311,6 +312,17 @@ Bière de Garde|6.0-8.5|Dorato - Ramato|2|18-28
 Piwo Grodziskie|2.5-3.3|Paglierino - Dorato chiaro|0|10-20
 Sahti|7.0-11.0|Dorato - Bruno|1|10-20`.split('\n').map(r => r.split('|'));
 
+const PAESI = [
+  'Witbier,Lambic,Gueuze,Kriek,Framboise,Flanders Red Ale,Saison,Belgian Golden Strong Ale,Belgian Single,Belgian Dubbel,Belgian Tripel,Belgian Dark Strong Ale',
+  'Sahti','Bière de Garde',
+  'German Pils,Munich Helles,Festbier,Märzen,Rauchbier,Doppelbock,Eisbock,Munich Dunkel,Schwarzbier,Weissbier,Kölsch,Berliner Weisse,Gose',
+  'English IPA,Best Bitter,English Porter,Sweet Stout,English Barley Wine,Imperial Stout,Wee Heavy,Scottish Export,Irish Stout,Irish Red Ale',
+  'Italian Pilsner,Italian Grape Ale','Piwo Grodziskie','Czech Pilsner,Czech Dark Lager',
+  'California Common,American IPA,Hazy IPA,Double IPA,American Pale Ale'
+].map(p => p.split(','));
+
+const LIVELLI = [[0,0,0,0,0],[30,7,3,3,1],[95,15,8,6,4],[240,28,16,9,9],[520,38,19,9,15]];
+
 const BICCHIERI = `BelgianTulip|Tulipano belga|Belgio|Belgian Golden Strong Ale
 CanGlass|Can glass|Stati Uniti|Hazy IPA
 Chalice|Calice|Belgio|Belgian Dubbel
@@ -363,6 +375,60 @@ const CALICE = '<svg viewBox="0 0 24 24"><path d="M8 3h8c2 5 1 10-4 10S6 8 8 3zM
 $('stileSelect').innerHTML = '<option value="">Stile</option>' + DATI.map(d => `<option value="${codice(d[0])}">${pulito(d[0])}</option>`).join('');
 $('bicchiere').innerHTML += BICCHIERI.map(([file, nome]) => `<option value="${file}">${pulito(nome)}</option>`).join('');
 $('voto').innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="Voto ${n}">${CALICE}</button>`).join('');
+
+function calcolaPuntiELivelloLocali() {
+  const stili = tutti || {};
+  const bicchieri = bicchieriStore || {};
+  const assaggi = Object.values(stili).filter(Array.isArray).flat();
+  const nStili = Object.values(stili).filter(l => Array.isArray(l) && l.length).length;
+  const nBic = Object.keys(bicchieri).length;
+  const nPaesi = PAESI.filter(p => p.some(s => (stili[codice(s)] || []).length)).length;
+  const diversi = k => new Set(assaggi.map(a => (a[k] || '').trim().toLowerCase()).filter(Boolean)).size;
+  const pub = diversi('dove') || diversi('pub');
+  const birrifici = diversi('produttore') || diversi('birrificio');
+  let puntiQuiz = 0;
+  try {
+    const n = Number(localStorage.getItem('ibs_quiz_punti'));
+    if (Number.isFinite(n) && n >= 0) puntiQuiz = n;
+  } catch (e) {}
+
+  const points = assaggi.length
+    + nStili * 2
+    + Object.values(bicchieri).reduce((t, b) => t + 2 + (b.n || 0), 0)
+    + (pub + birrifici) * 3
+    + puntiQuiz;
+
+  const ho = [points, nStili, nBic, nPaesi, pub];
+  let liv = 0;
+  while (liv < 4 && LIVELLI[liv + 1].every((v, i) => ho[i] >= v)) liv++;
+  return { points, level: liv + 1 };
+}
+
+async function sincronizzaPuntiELivelloCloud() {
+  if (!sb || !utenteCorrente) return;
+  try {
+    const { points, level } = calcolaPuntiELivelloLocali();
+    const { data: profRow } = await sb
+      .from('profiles')
+      .select('points, level')
+      .eq('id', utenteCorrente.id)
+      .maybeSingle();
+
+    const finalPoints = Math.max(points, Number(profRow?.points) || 0);
+    const finalLevel = Math.max(level, Number(profRow?.level) || 1);
+
+    await sb
+      .from('profiles')
+      .update({
+        points: finalPoints,
+        level: finalLevel,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', utenteCorrente.id);
+  } catch (err) {
+    console.warn('Sync punti/livello non riuscita:', err?.message || err);
+  }
+}
 
 function aggiornaIndiciLocali(raw) {
   const pref = [];
@@ -687,6 +753,7 @@ $('modulo').onsubmit = async e => {
           assaggio.cloud_id = inserted.id;
           localStorage.setItem('ibs_stili', JSON.stringify(tutti));
         }
+        await sincronizzaPuntiELivelloCloud();
         if (erroreUpload) {
           alert('Assaggio salvato su Supabase, ma upload foto fallito: ' + erroreUpload);
         } else {
@@ -726,6 +793,7 @@ $('assaggi').onclick = async e => {
   if (sb && utenteCorrente && corrente?.cloud_id) {
     try {
       await sb.from('tastings').delete().eq('id', corrente.cloud_id);
+      await sincronizzaPuntiELivelloCloud();
     } catch (err) {
       console.warn('Eliminazione su Supabase non riuscita:', err?.message || err);
     }
@@ -734,17 +802,19 @@ $('assaggi').onclick = async e => {
 };
 
 if (sb) {
-  sb.auth.getSession().then(({ data }) => {
+  sb.auth.getSession().then(async ({ data }) => {
     utenteCorrente = data?.session?.user || null;
     $('statoSync').textContent = utenteCorrente
       ? `Collegato: ${utenteCorrente.email} (salvataggio su Supabase attivo)`
       : 'Modalità locale (accedi in Profilo per salvare su Supabase)';
+    if (utenteCorrente) await sincronizzaPuntiELivelloCloud();
   });
-  sb.auth.onAuthStateChange((_ev, session) => {
+  sb.auth.onAuthStateChange(async (_ev, session) => {
     utenteCorrente = session?.user || null;
     $('statoSync').textContent = utenteCorrente
       ? `Collegato: ${utenteCorrente.email} (salvataggio su Supabase attivo)`
       : 'Modalità locale (accedi in Profilo per salvare su Supabase)';
+    if (utenteCorrente) await sincronizzaPuntiELivelloCloud();
   });
 }
 
