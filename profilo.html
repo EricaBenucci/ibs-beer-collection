@@ -85,8 +85,10 @@ button, .btn-link {
 }
 button.ghost, .btn-link.ghost { background: transparent; color: #f7d27c; }
 
-/* ACCOUNT / GOOGLE AUTH */
+/* ACCOUNT / AUTH */
 .auth-box {
+  width: 100%;
+  max-width: 440px;
   margin: 10px 0 4px;
   padding: 10px 12px;
   border-radius: 12px;
@@ -107,6 +109,24 @@ button.ghost, .btn-link.ghost { background: transparent; color: #f7d27c; }
   color: #111;
   border-color: #fff;
 }
+.email-auth-form {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(224,172,76,.22);
+  text-align: left;
+}
+.email-auth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+@media (max-width: 480px) {
+  .email-auth-grid { grid-template-columns: 1fr; }
+}
+.auth-hint { margin: 0; font-size: .74rem; color: #dfd4c2; text-align: center; }
 
 /* FORM MODIFICA */
 form { display: grid; gap: 8px; text-align: left; font-weight: 700; font-size: .84rem; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(224,172,76,.3); }
@@ -223,6 +243,17 @@ nav a.nav-add .chalice-plus {
         <div class="btn-row">
           <button type="button" class="btn-google" id="loginGoogle">Accedi / Registrati con Google</button>
           <button type="button" class="ghost" id="logoutGoogle" hidden>Esci</button>
+        </div>
+        <div class="email-auth-form" id="emailAuthForm">
+          <div class="email-auth-grid">
+            <input id="authEmail" type="email" autocomplete="email" placeholder="Email (es. nome@esempio.it)">
+            <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Password (min. 6 caratteri)">
+          </div>
+          <div class="btn-row">
+            <button type="button" id="loginEmail">Accedi con email</button>
+            <button type="button" class="ghost" id="signupEmail">Registrati</button>
+          </div>
+          <p class="auth-hint">Oppure usa email e password se non hai un account Google.</p>
         </div>
       </div>
 
@@ -693,15 +724,17 @@ async function aggiornaStatoAuth(user) {
   utenteCorrente = user || null;
   if (isAltroUtente) return;
   if (user) {
-    $('statoAuth').innerHTML = `Collegato con Google: <strong>${pulito(user.email || '')}</strong>`;
+    $('statoAuth').innerHTML = `Collegato: <strong>${pulito(user.email || '')}</strong>`;
     $('loginGoogle').hidden = true;
+    $('emailAuthForm').hidden = true;
     $('logoutGoogle').hidden = false;
     await sincronizzaDaSupabase(user);
   } else {
     $('statoAuth').textContent = sb
       ? 'Account non collegato (salvataggio solo locale)'
-      : 'Configura config.js per attivare Google';
+      : 'Configura config.js per attivare l’account';
     $('loginGoogle').hidden = false;
+    $('emailAuthForm').hidden = false;
     $('logoutGoogle').hidden = true;
     disegna();
   }
@@ -712,6 +745,29 @@ $('loginGoogle').onclick = async () => {
   const redirectTo = window.location.origin + window.location.pathname;
   const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
   if (error) alert('Errore accesso Google: ' + error.message);
+};
+
+$('loginEmail').onclick = async () => {
+  if (!sb) return alert('Manca configurazione Supabase in config.js.');
+  const email = $('authEmail').value.trim();
+  const password = $('authPassword').value;
+  if (!email || !password) return alert('Inserisci email e password.');
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) alert('Errore accesso email: ' + error.message);
+};
+
+$('signupEmail').onclick = async () => {
+  if (!sb) return alert('Manca configurazione Supabase in config.js.');
+  const email = $('authEmail').value.trim();
+  const password = $('authPassword').value;
+  if (!email || password.length < 6) return alert('Inserisci un’email valida e una password di almeno 6 caratteri.');
+  const { data, error } = await sb.auth.signUp({ email, password });
+  if (error) return alert('Errore registrazione: ' + error.message);
+  if (data?.session) {
+    alert('Registrazione completata e accesso effettuato.');
+  } else {
+    alert('Registrazione inviata: controlla la posta (anche spam) per confermare l’email, poi accedi.');
+  }
 };
 
 $('logoutGoogle').onclick = async () => {
